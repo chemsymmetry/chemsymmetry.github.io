@@ -2,17 +2,18 @@
 module.exports = {
   sk: {
     paths: { home: '', mol: 'molekuly/', sol: 'soli/', grp: 'bodove-grupy/', lew: 'lewisove-vzorce/', nam: 'nazvoslovie/', abo: 'o-aplikacii/' },
-    nav: { mol: 'Molekuly', sol: 'Soli a tuhé látky', grp: 'Bodové grupy', lew: 'Lewisove vzorce', nam: 'Názvoslovie', abo: 'O aplikácii' },
+    nav: { mol: 'Molekuly', sol: 'Soli a tuhé látky', grp: 'Symetria', lew: 'Lewisove vzorce', nam: 'Názvoslovie', abo: 'O aplikácii' },
+    start: { sym: n => `Otvoriť ${n} molekúl a iónov v 3D`, lew: n => `Otvoriť ${n} vzorcov`, nam: n => `Otvoriť názvy ${n} látok` },
     menu: 'Menu', main: 'Hlavná navigácia', open: 'Otvoriť aplikáciu', skip: 'Preskočiť na obsah', homeL: 'ChemSymmetry, úvod', langL: 'Jazyk', footL: 'Stránky', report: 'Nahlásiť chybu', tag: 'Symetria, Lewisove vzorce a názvoslovie molekúl.',
     home: {
       title: 'ChemSymmetry: symetria molekúl, Lewisove vzorce a názvoslovie', desc: n => `Bezplatná webová pomôcka pre vysokoškolskú chémiu. Prvky symetrie v 3D, bodové grupy, Lewisove vzorce, vibrácie a názvoslovie ${n} molekúl a iónov v slovenčine a češtine.`,
-      h1: ['Symetria molekúl,', 'Lewisove vzorce a názvoslovie'], lead: n => `Nájdite si jednu z ${n} látok a pozrite si jej symetriu, vzorec a slovenský aj český názov. Zadarmo a bez registrácie.`, ask: 'Nájsť látku', ph: 'Názov alebo vzorec', find: 'Hľadať', browse: 'Prezrieť všetky molekuly', try: 'Vyskúšať', read: 'Pravidlá',
-      five: ['Jedna molekula,', 'päť pohľadov'], fiveT: 'Všetko nižšie patrí k jednej látke, k fluoridu xenoničitému. Rovnako si v aplikácii otvoríte aj ostatné molekuly.', none: 'neaktívna',
+      h1: ['Symetria molekúl,', 'Lewisove vzorce a názvoslovie'], lead: n => `Nájdite si jednu z ${n} látok. Každá má slovenský aj český názov, mnohé aj symetriu v 3D a Lewisov vzorec. Zadarmo a bez registrácie.`, ask: 'Nájsť látku', ph: 'Názov alebo vzorec', find: 'Hľadať', browse: 'Prezrieť všetky molekuly', try: 'Vyskúšať', read: 'Pravidlá',
+      five: ['Tri časti,', 'každá zvlášť'], fiveT: 'V každej časti nájdete iba látky, ktoré do nej patria. Ukážka je na fluoride xenoničitom, ktorý je vo všetkých troch.', partT: { sym: n => `${n} molekúl a iónov v 3D`, lew: n => `${n} vzorcov`, nam: n => `${n} látok vrátane solí` }, partO: 'Otvoriť', none: 'neaktívna',
       rows: {
         sym: ['Prvky symetrie', 'Vyberte operáciu a sledujte, kam sa ktorý atóm presunie.', 'Model fluoridu xenoničitého s očíslovanými atómami fluóru', 'Operácie symetrie', ['<b>C<sub>4</sub></b> otočenie o 90° okolo hlavnej osi', '<b>σ<sub>h</sub></b> zrkadlenie v rovine molekuly, atómy zostanú na mieste', '<b>σ<sub>v</sub></b> zrkadlenie v rovine cez dva atómy fluóru, ďalšie dva si vymenia miesta', '<b>i</b> každý atóm prejde cez stred na opačnú stranu', '<b>S<sub>4</sub></b> otočenie o 90° a potom zrkadlenie v rovine molekuly']],
         det: ['Určenie bodovej grupy', 'Odpovedáte na otázky krok za krokom. Pri chybe aplikácia vysvetlí, čo ste prehliadli, a ukáže to v modeli.', 'Výsledok'],
-        lew: ['Lewisov vzorec', 'Zo 36 valenčných elektrónov zostanú na xenóne dva voľné páry, preto je molekula štvorcová.'],
-        nam: ['Názvoslovie', 'Každá látka má slovenský aj český názov. Pri väčšine je aj vysvetlenie, ako názov vzniká.', [['fluorid', 'fluór s oxidačným číslom −I'], ['xenon', 'stredový atóm xenón'], ['ičitý', 'prípona pre oxidačné číslo IV']]],
+        lew: ['', 'Vo fluoride xenoničitom zostanú zo 36 valenčných elektrónov na xenóne dva voľné páry, preto je molekula štvorcová.'],
+        nam: ['', 'Každá látka má slovenský aj český názov. Pri väčšine je aj vysvetlenie, ako názov vzniká.', [['fluorid', 'fluór s oxidačným číslom −I'], ['xenon', 'stredový atóm xenón'], ['ičitý', 'prípona pre oxidačné číslo IV']]],
         vib: ['Vibrácie', 'Aplikácia rozloží vibrácie na reprezentácie a ukáže, ktoré sú aktívne v IČ a Ramanovom spektre. Fluorid xenoničitý ich má deväť.']
       },
       start: ['Začnite', 'známou molekulou'], all: n => `Všetkých ${n} molekúl a iónov`, allS: n => `${n} solí a tuhých látok`, index: n => [`${n} látok`, 'podľa druhu'], tabs: n => `${n} tabuliek charakterov`, data: 'Odkiaľ sú údaje', dataT: 'Slovenské názvy anorganických látok sa riadia sprievodcom názvoslovím od IUPAC a boli porovnané s oxidačnými číslami. Bodové grupy a vibrácie počíta aplikácia priamo zo súradníc atómov. Geometrie sú vypočítané alebo idealizované, nie namerané.', dataL: 'Zdroje a overenie'
@@ -45,17 +46,18 @@ module.exports = {
   },
   cs: {
     paths: { home: 'cs/', mol: 'cs/molekuly/', sol: 'cs/soli/', grp: 'cs/bodove-grupy/', lew: 'cs/lewisovy-vzorce/', nam: 'cs/nazvoslovi/', abo: 'cs/o-aplikaci/' },
-    nav: { mol: 'Molekuly', sol: 'Soli a pevné látky', grp: 'Bodové grupy', lew: 'Lewisovy vzorce', nam: 'Názvosloví', abo: 'O aplikaci' },
+    nav: { mol: 'Molekuly', sol: 'Soli a pevné látky', grp: 'Symetrie', lew: 'Lewisovy vzorce', nam: 'Názvosloví', abo: 'O aplikaci' },
+    start: { sym: n => `Otevřít ${n} molekul a iontů ve 3D`, lew: n => `Otevřít ${n} vzorců`, nam: n => `Otevřít názvy ${n} látek` },
     menu: 'Menu', main: 'Hlavní navigace', open: 'Otevřít aplikaci', skip: 'Přeskočit na obsah', homeL: 'ChemSymmetry, úvod', langL: 'Jazyk', footL: 'Stránky', report: 'Nahlásit chybu', tag: 'Symetrie, Lewisovy vzorce a názvosloví molekul.',
     home: {
       title: 'ChemSymmetry: symetrie molekul, Lewisovy vzorce a názvosloví', desc: n => `Bezplatná webová pomůcka pro vysokoškolskou chemii. Prvky symetrie ve 3D, bodové grupy, Lewisovy vzorce, vibrace a názvosloví ${n} molekul a iontů v češtině a slovenštině.`,
-      h1: ['Symetrie molekul,', 'Lewisovy vzorce a názvosloví'], lead: n => `Najděte si jednu z ${n} látek a prohlédněte si její symetrii, vzorec a český i slovenský název. Zdarma a bez registrace.`, ask: 'Najít látku', ph: 'Název nebo vzorec', find: 'Hledat', browse: 'Prohlédnout všechny molekuly', try: 'Vyzkoušet', read: 'Pravidla',
-      five: ['Jedna molekula,', 'pět pohledů'], fiveT: 'Vše níže patří k jedné látce, k fluoridu xenoničitému. Stejně si v aplikaci otevřete i ostatní molekuly.', none: 'neaktivní',
+      h1: ['Symetrie molekul,', 'Lewisovy vzorce a názvosloví'], lead: n => `Najděte si jednu z ${n} látek. Každá má český i slovenský název, mnohé i symetrii ve 3D a Lewisův vzorec. Zdarma a bez registrace.`, ask: 'Najít látku', ph: 'Název nebo vzorec', find: 'Hledat', browse: 'Prohlédnout všechny molekuly', try: 'Vyzkoušet', read: 'Pravidla',
+      five: ['Tři části,', 'každá zvlášť'], fiveT: 'V každé části najdete jen látky, které do ní patří. Ukázka je na fluoridu xenoničitém, který je ve všech třech.', partT: { sym: n => `${n} molekul a iontů ve 3D`, lew: n => `${n} vzorců`, nam: n => `${n} látek včetně solí` }, partO: 'Otevřít', none: 'neaktivní',
       rows: {
         sym: ['Prvky symetrie', 'Vyberte operaci a sledujte, kam se který atom přesune.', 'Model fluoridu xenoničitého s očíslovanými atomy fluoru', 'Operace symetrie', ['<b>C<sub>4</sub></b> otočení o 90° kolem hlavní osy', '<b>σ<sub>h</sub></b> zrcadlení v rovině molekuly, atomy zůstanou na místě', '<b>σ<sub>v</sub></b> zrcadlení v rovině přes dva atomy fluoru, další dva si vymění místa', '<b>i</b> každý atom přejde přes střed na opačnou stranu', '<b>S<sub>4</sub></b> otočení o 90° a potom zrcadlení v rovině molekuly']],
         det: ['Určení bodové grupy', 'Odpovídáte na otázky krok za krokem. Při chybě aplikace vysvětlí, co jste přehlédli, a ukáže to v modelu.', 'Výsledek'],
-        lew: ['Lewisův vzorec', 'Ze 36 valenčních elektronů zůstanou na xenonu dva volné páry, proto je molekula čtvercová.'],
-        nam: ['Názvosloví', 'Každá látka má český i slovenský název. U většiny je i vysvětlení, jak název vzniká.', [['fluorid', 'fluor s oxidačním číslem −I'], ['xenon', 'středový atom xenon'], ['ičitý', 'přípona pro oxidační číslo IV']]],
+        lew: ['', 'Ve fluoridu xenoničitém zůstanou ze 36 valenčních elektronů na xenonu dva volné páry, proto je molekula čtvercová.'],
+        nam: ['', 'Každá látka má český i slovenský název. U většiny je i vysvětlení, jak název vzniká.', [['fluorid', 'fluor s oxidačním číslem −I'], ['xenon', 'středový atom xenon'], ['ičitý', 'přípona pro oxidační číslo IV']]],
         vib: ['Vibrace', 'Aplikace rozloží vibrace na reprezentace a ukáže, které jsou aktivní v IČ a Ramanově spektru. Fluorid xenoničitý jich má devět.']
       },
       start: ['Začněte', 'známou molekulou'], all: n => `Všech ${n} molekul a iontů`, allS: n => `${n} solí a pevných látek`, index: n => [`${n} látek`, 'podle druhu'], tabs: n => `${n} tabulek charakterů`, data: 'Odkud jsou údaje', dataT: 'Názvy byly porovnány s oxidačními čísly a se strukturou látek. Bodové grupy a vibrace počítá aplikace přímo ze souřadnic atomů. Geometrie jsou vypočtené nebo idealizované, ne naměřené.', dataL: 'Zdroje a ověření'

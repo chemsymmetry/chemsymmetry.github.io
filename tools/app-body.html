@@ -1,5 +1,5 @@
 <header>
-  <h1><a id="homel" href="../"><svg viewBox="0 0 64 64" aria-hidden="true"><path class="l1" d="M28.5 10 11 20v24l17.5 10z"/><path class="l2" d="M35.5 10 53 20v24L35.5 54"/><path class="l3" d="M32 3v58"/></svg><span>ChemSymmetry</span></a></h1>
+  <h1><a id="homel" href="../../"><svg viewBox="0 0 64 64" aria-hidden="true"><path class="l1" d="M28.5 10 11 20v24l17.5 10z"/><path class="l2" d="M35.5 10 53 20v24L35.5 54"/><path class="l3" d="M32 3v58"/></svg><span>ChemSymmetry</span></a></h1>
   <nav id="tabs"></nav>
   <div class="end"><button id="about"></button><div class="seg" id="lang" role="group"><button data-l="sk" lang="sk">SK</button><button data-l="cs" lang="cs">CZ</button></div></div>
 </header>
@@ -14,14 +14,15 @@
   </aside>
   <section class="stage" id="stage">
     <div class="pick"><button id="open"></button><button id="prev">‹</button><button id="next">›</button></div>
-    <div class="cap"><div><p id="formula"></p><p id="name"></p></div><p id="group"></p></div>
-    <div class="view"><canvas id="c" tabindex="0" role="img"></canvas><p id="wait"></p><p id="nomol" hidden></p></div>
+    <div class="cap"><div><p id="formula"></p><p id="name"></p><p id="links"></p></div><p id="group"></p><span class="seg" id="lwv" role="group" hidden><button data-d3=""></button><button data-d3="1"></button></span></div>
+    <div class="view"><canvas id="c" tabindex="0" role="img"></canvas><p id="wait"></p><p id="nomol" hidden></p><div id="lw"></div></div>
+    <div id="lwt"></div>
     <p id="say" aria-live="polite"></p>
     <div class="tools"><button id="zin">+</button><button id="zout">−</button><button id="nums" aria-pressed="false"><span class="l"></span><span class="s">123</span></button><button id="axes" aria-pressed="false"><span class="l"></span><span class="s">xyz</span></button><button id="home"><span class="l"></span><svg class="s" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v5h5M5.6 10a7.5 7.5 0 1 1-.9 5"/></svg></button></div>
   </section>
   <section class="side" id="side" tabindex="-1">
-    <h2>Molekuly v 3D</h2>
-    <p>Vyberte si molekulu a pozrite sa na jej prvky symetrie, Lewisov vzorec, názov, bodovú grupu a vibrácie.</p>
+    <h2>{{h}}</h2>
+    <p>{{p}}</p>
     <noscript><p>Aplikácia potrebuje zapnutý JavaScript.</p></noscript>
   </section>
 </main>

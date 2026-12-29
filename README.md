@@ -16,7 +16,7 @@ Geometrie molekúl sú vypočítané alebo idealizované, nie namerané. Použit
 
 - `index.html`, `molekuly/`, `soli/`, `bodove-grupy/`, `lewisove-vzorce/`, `nazvoslovie/`, `o-aplikacii/` a `cs/` sú statické stránky. Vytvára ich `node tools/build.js`, ručne ich neupravujte.
 - `tools/content.js` obsahuje texty stránok v slovenčine a češtine.
-- `aplikacia/` je samotná aplikácia, molekuly sú v `aplikacia/molecules.json`, soli a tuhé látky v `aplikacia/soli.json`.
+- `aplikacia/` je samotná aplikácia. Má tri časti s vlastnou adresou: `symetria/` (iba látky, ktoré majú aspoň jeden prvok symetrie), `lewisove-vzorce/` a `nazvoslovie/`. Kód je spoločný, molekuly sú v `aplikacia/molecules.json`, soli a tuhé látky v `aplikacia/soli.json`.
 - `assets/` obsahuje štýl, písmo, logo, obrázky a `hero.js` (živé 3D modely na úvodnej stránke).
 - `googlee86a9cf2ea9e2e96.html` je overovací súbor pre Google Search Console, nemazať.
 
