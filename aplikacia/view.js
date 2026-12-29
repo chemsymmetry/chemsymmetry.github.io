@@ -21,7 +21,7 @@ const View = (() => {
   const fit = () => { const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.setSize(w, h, false); cam.aspect = w / h; draw(); };
   const ro = new ResizeObserver(fit); ro.observe(cv);
   const label = (t, col, s, bg) => {
-    const c = document.createElement('canvas'); c.width = 128; c.height = 64; const g = c.getContext('2d');
+    const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d'); g.scale(2, 2);
     if (bg) { g.fillStyle = bg; g.beginPath(); g.arc(64, 32, 27, 0, 7); g.fill(); }
     g.fillStyle = col; g.font = '500 ' + (bg ? 34 : 44) + 'px Geist,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, 64, 34);
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true })); sp.scale.set(s * 2, s, 1); sp.renderOrder = 9; return sp;
@@ -101,7 +101,8 @@ const View = (() => {
     if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) setZoom(d / pinch); pinch = d; }
   });
   for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, e => { pts.delete(e.pointerId); pinch = 0; });
-  cv.addEventListener('wheel', e => { if (!e.ctrlKey) return; e.preventDefault(); setZoom(Math.exp(-e.deltaY * .01)); }, { passive: false });
+  cv.addEventListener('wheel', e => { if (!e.ctrlKey && document.documentElement.scrollHeight > innerHeight + 2) return; // kde sa stránka posúva, koliesko nepribližuje
+    e.preventDefault(); setZoom(Math.exp(-e.deltaY * .01)); }, { passive: false });
   cv.addEventListener('keydown', e => { const k = { ArrowLeft: [-.12, 0], ArrowRight: [.12, 0], ArrowUp: [0, -.12], ArrowDown: [0, .12] }[e.key]; if (k) { e.preventDefault(); turn(...k); } });
   $('zin').onclick = () => setZoom(1.25); $('zout').onclick = () => setZoom(.8); $('home').onclick = () => { world.quaternion.copy(HOME); zoom = 1; draw(); };
   $('nums').onclick = e => { showN = !showN; e.currentTarget.setAttribute('aria-pressed', showN); nums(); };

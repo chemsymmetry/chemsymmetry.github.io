@@ -3,6 +3,7 @@
 const BASE = 'https://chemsymmetry.github.io/', REPO = 'https://github.com/chemsymmetry/chemsymmetry.github.io', DATE = process.env.DATE || new Date().toISOString().slice(0, 10);
 const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..'), A = path.join(root, 'aplikacia/');
 const C = require('./content.js'), Sym = require(A + 'engine.js'), Lewis = require(A + 'lewis.js'), { T, LIG, SOURCES, MORE } = require(A + 'i18n.js'), M = JSON.parse(fs.readFileSync(A + 'molecules.json', 'utf8')), N = M.length, by = Object.fromEntries(M.map(x => [x.id, x]));
+const ver = f => '?v=' + require('crypto').createHash('md5').update(fs.readFileSync(f)).digest('hex').slice(0, 8); // aby prehliadač po zmene nepoužil starý súbor
 const get = id => { if (!by[id]) throw Error('chýba molekula ' + id); return by[id]; };
 const esc = s => String(s).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
 const chem = f => { const [a, q] = f.split('^'); return esc(a).replace(/([A-Za-z)\]])(\d+)/g, '$1<sub>$2</sub>') + (q ? `<sup>${q.replace('-', '−')}</sup>` : ''); };
@@ -11,7 +12,7 @@ const grp = g => `${g[0]}<sub>${g.slice(1)}</sub>`, sup = s => s.replace(/<sub>|
 const irrep = n => { const m = /^([A-ZΣΠ])([\dgu]*)(['⁺]*)$/.exec(n); return m ? m[1] + (m[2] ? `<sub>${m[2]}</sub>` : '') + m[3] : n; };
 const col = l => l.replace(/^([CS])(\d+)/, '$1<sub>$2</sub>').replace(/^σ([hvd])/, 'σ<sub>$1</sub>');
 const num = x => { const r = Math.round(x); return Math.abs(x - r) < 1e-6 ? String(r).replace('-', '−') : x.toFixed(3).replace('.', ',').replace('-', '−'); };
-const table = (h, rows, cls = '') => `<div class="scroll" tabindex="0" role="region" aria-label="${esc(sup(h[0]))}"><table class="${cls}"><thead><tr>${h.map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const table = (h, rows, cls = '') => `<div class="scroll" tabindex="0" role="region" aria-label="${esc(sup(h[0]))}"><table class="${cls}"><thead><tr>${h.map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((x, i) => `<td${cls.includes('grps') ? ` data-l="${esc(sup(h[i]))}"` : ''}>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 const LOGO = '<svg viewBox="0 0 64 64" aria-hidden="true"><path class="l1" d="M28.5 10 11 20v24l17.5 10z"/><path class="l2" d="M35.5 10 53 20v24L35.5 54"/><path class="l3" d="M32 3v58"/></svg>';
 
 /* ---------- tabuľka charakterov a Lewisov vzorec ---------- */
@@ -50,7 +51,7 @@ function page(l, key, title, desc, body, extra = '') {
 <link rel="alternate" hreflang="sk" href="${BASE + C.sk.paths[key]}"><link rel="alternate" hreflang="cs" href="${BASE + C.cs.paths[key]}"><link rel="alternate" hreflang="x-default" href="${BASE + C.sk.paths[key]}">
 <link rel="icon" type="image/png" sizes="192x192" href="${up}assets/icon-192.png"><link rel="apple-touch-icon" href="${up}assets/icon-192.png">
 <meta property="og:site_name" content="ChemSymmetry"><meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${BASE + url}"><meta property="og:image" content="${BASE}assets/og.png"><meta property="og:locale" content="${l === 'sk' ? 'sk_SK' : 'cs_CZ'}"><meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="${up}assets/site.css">
+<link rel="stylesheet" href="${up}assets/site.css${ver(path.join(root, 'assets/site.css'))}">
 ${crumb}${extra}</head><body>
 <a class="skip" href="#obsah">${c.skip}</a>
 <header><div class="in">
@@ -156,17 +157,17 @@ ${cats.map(k => `<section class="cat" id="${k}"><h2>${t.cat[k]}</h2><ul class="m
 /* ---------- aplikácia, chybová stránka, mapa stránky ---------- */
 const appT = 'Aplikácia ChemSymmetry: molekuly v 3D', appD = `Otočte si ${N} molekúl a iónov v 3D, spustite operácie symetrie, určite bodovú grupu, pozrite si Lewisov vzorec, názov a vibrácie. V slovenčine a češtine.`;
 fs.writeFileSync(A + 'index.html', `<!DOCTYPE html>
-<html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${appT}</title>
 <meta name="description" content="${appD}">
 <link rel="canonical" href="${BASE}aplikacia/">
 <link rel="icon" type="image/png" sizes="192x192" href="../assets/icon-192.png"><link rel="apple-touch-icon" href="../assets/icon-192.png">
 <meta name="apple-mobile-web-app-title" content="ChemSymmetry">
 <meta property="og:site_name" content="ChemSymmetry"><meta property="og:type" content="website"><meta property="og:title" content="${appT}"><meta property="og:description" content="${appD}"><meta property="og:url" content="${BASE}aplikacia/"><meta property="og:image" content="${BASE}assets/og.png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css${ver(A + 'style.css')}">
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebApplication', name: 'ChemSymmetry', url: BASE + 'aplikacia/', image: BASE + 'assets/icon-1024.png', inLanguage: ['sk', 'cs'], applicationCategory: 'EducationalApplication', operatingSystem: 'Web', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' }, description: appD })}</script>
 </head><body>
-${fs.readFileSync(path.join(__dirname, 'app-body.html'), 'utf8')}`);
+${fs.readFileSync(path.join(__dirname, 'app-body.html'), 'utf8').replace(/src="([\w.]+\.js)"/g, (x, f) => `src="${f}${ver(A + f)}"`)}`);
 const nf = C.sk.nf, nfc = C.cs.nf;
 fs.writeFileSync(path.join(root, '404.html'), `<!DOCTYPE html>
 <html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${nf[0]} | ChemSymmetry</title><link rel="stylesheet" href="${BASE}assets/site.css"></head><body>

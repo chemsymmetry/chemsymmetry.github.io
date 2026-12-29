@@ -11,6 +11,7 @@
   const rowSym = r => r.t === 'i' ? 'i' : r.t === 's' ? 'σ' + sfx('s', r.sfx) : `${r.t}<sub>${r.n}</sub>${r.sfx}`;
   const kk = (o, t) => t === 'S' && o.n % 2 && o.k % 2 === 0 ? o.k + o.n : o.k; // S3⁵, nie S3²
   const opSym = o => { const t = Sym.kind(o); return t === 'E' || t === 'i' ? t : t === 's' ? 'σ' + sfx('s', o.sfx || '') : `${t}<sub>${o.n}</sub>${o.sfx || ''}${kk(o, t) > 1 ? `<sup>${kk(o, t)}</sup>` : ''}`; };
+  const ICON = { prvky: 'M12 3v18M9 7 4 9.5v5L9 17zM15 7l5 2.5v5L15 17', lewis: 'M9 12h6M5 9.5v5M19 9.5v5M4 6h3M4 18h3M17 6h3M17 18h3', nazvy: 'M3.5 18 8.5 6l5 12M5.2 14h6.6M20.5 11v7M20.5 14.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0', urcenie: 'M12 4v5M12 9 6 14M12 9l6 5M6 14v5M18 14v5M3.5 19h5M15.5 19h5', vibracie: 'M3 12c1.5-8 3-8 4.500 0s3 8 4.500 0 3-8 4.500 0 3 8 4.500 0' }; // ikony spodnej lišty na telefóne
   const TABS = ['prvky', 'lewis', 'nazvy', 'urcenie', 'vibracie'], ROM = ['0', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
 
   let list = [], LIB = 0, NL = 0, L = (/[?&]jazyk=(sk|cs)\b/.exec(location.search) || [])[1] || store('lang'), t, li, m, s; const cache = new Map();
@@ -60,15 +61,17 @@
     const all = s.rows.filter(r => r.t !== 'S').flatMap(r => r.els.map(e => ({ ...e, name: elName(r) }))); // spoločná os Cn a Sn sa popíše raz
     return S.all === false ? [] : all.length > 16 && S.all === undefined ? [] : all;
   };
+  const toTop = () => { $('side').scrollTop = 0; scrollTo(0, Math.min(scrollY, $('main').offsetTop)); }; // na telefóne sa posúva celá stránka
   const paint = () => View.show(shown());
-  const note = () => say(m.note ? nm(m.note[li]) : t.drag);
+  const note = () => say(m.note ? nm(m.note[li]) : matchMedia('(pointer: coarse)').matches ? t.touch : t.drag);
   function head() {
+    $('open').innerHTML = `<span><b>${m.f ? chem(m.f) : esc(m.name)}</b> ${m.f ? nm(name(m)) : ''}<small>${t.pickN(list.length)}</small></span>`;
     $('formula').innerHTML = m.f ? chem(m.f) : esc(m.name); $('name').innerHTML = m.f ? nm(name(m)) : '';
     $('group').innerHTML = S.tab === 'urcenie' && !S.finished ? '?' : grp(s.group);
   }
   function load(id) {
     S.mol = id; m = list.find(x => x.id === id); s = sym(m); S.row = -1; S.el = 0; S.all = undefined; S.hist = []; S.total = s.linear ? null : s.E; W.k = 0; W.oct = false; restart();
-    View.set(s.P, m.b && !m.tol ? m.b : null); render(); note(); mark(true); save(); $('side').scrollTop = 0;
+    View.set(s.P, m.b && !m.tol ? m.b : null); render(); note(); mark(true); save(); toTop();
   }
   function restart() { S.step = 0; S.msg = ''; S.wrong = 0; S.finished = false; }
   const same = (a, b) => a.every((r, i) => r.every((c, j) => Math.abs(c - b[i][j]) < .06));
@@ -194,28 +197,30 @@
   /* ---------- vykreslenie ---------- */
   function render() {
     document.querySelectorAll('nav a').forEach(a => a.hash === '#' + S.tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-    S.finished = S.tab === 'urcenie' && S.step >= steps().length; head(); $('main').classList.toggle('wide', S.tab === 'vibracie');
+    S.finished = S.tab === 'urcenie' && S.step >= steps().length; head(); $('main').classList.toggle('wide', S.tab === 'vibracie'); $('main').dataset.tab = S.tab;
     $('side').innerHTML = (s.ok ? '' : `<p class="bad">${t.bad}</p>`) + { prvky: elements, lewis, nazvy: names, urcenie: flow, vibracie: vibr }[S.tab](); paint();
   }
   function texts() {
     t = T[L]; li = L === 'sk' ? 0 : 1; document.documentElement.lang = L; $('homel').href = L === 'sk' ? '../' : '../cs/'; $('homel').title = L === 'sk' ? 'Úvodná stránka' : 'Úvodní stránka';
-    const tx = { about: t.about, own: t.own, home: t.home, nums: t.nums, axes: t.axes, lclose: t.close, zclose: t.close, abclose: t.close, zt: t.lw, abh: t.ab, dt: t.ownT, dp: t.ownP, ln: t.name, lx: t.coords, lt: t.tol, iok: t.calc, ino: t.close, open: `${t.mols} (${list.length})` }; for (const k in tx) $(k).textContent = tx[k];
+    const tx = { about: t.about, own: t.own, lclose: t.close, zclose: t.close, abclose: t.close, zt: t.lw, abh: t.ab, dt: t.ownT, dp: t.ownP, ln: t.name, lx: t.coords, lt: t.tol, iok: t.calc, ino: t.close }; for (const k in tx) $(k).textContent = tx[k];
+    for (const k of ['nums', 'axes', 'home']) { $(k).querySelector('.l').textContent = $(k).title = t[k]; $(k).setAttribute('aria-label', t[k]); }
     const al = { tabs: t.parts, q: t.searchL, fc: t.kindL, fg: t.groupL, prev: t.prev, next: t.next, zin: t.zin, zout: t.zout, c: t.canvas, stage: t.stage, list: t.mols, lang: t.lang, zoom: t.lw, ab: t.ab }; for (const k in al) $(k).setAttribute('aria-label', al[k]);
     $('q').placeholder = t.search; [...$('itol').options].forEach((o, i) => { o.textContent = t.tols[i]; });
-    $('tabs').innerHTML = TABS.map(k => `<a href="#${k}"><span class="l">${t.tabs[k][0]}</span><span class="s">${t.tabs[k][1]}</span></a>`).join('');
+    $('tabs').innerHTML = TABS.map(k => `<a href="#${k}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg><span class="l">${t.tabs[k][0]}</span><span class="s">${t.tabs[k][1]}</span></a>`).join('');
     $('lang').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === L)); const w = $('wait').dataset.k; $('wait').textContent = w ? t[w] : t.load;
     $('foot').innerHTML = LIB ? `<span>${t.foot(LIB, NL)}</span><button class="link" id="about2">${t.ab}</button>` : ''; if (list.length) { filters(); drawList(); }
     $('abbody').innerHTML = t.abT.map(([h, p]) => `<h3>${h}</h3><p>${p}</p>`).join('') + `<h3>${t.srcs}</h3><ul>${SOURCES.map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join('')}</ul><p>${t.more} <a href="${MORE[1]}" target="_blank" rel="noopener">${esc(MORE[0])}</a>.</p>`;
   }
 
   /* ---------- ovládanie ---------- */
-  const route = () => { if (!m) return; const { tab: h, id } = fromUrl(); if (id && id !== S.mol) { if (h) S.tab = h; load(id); } else if (h && h !== S.tab) { S.tab = h; S.row = -1; restart(); View.reset(); S.hist = []; S.total = s.linear ? null : s.E; render(); note(); $('side').scrollTop = 0; } save(); };
+  const route = () => { if (!m) return; const { tab: h, id } = fromUrl(); if (id && id !== S.mol) { if (h) S.tab = h; load(id); } else if (h && h !== S.tab) { S.tab = h; S.row = -1; restart(); View.reset(); S.hist = []; S.total = s.linear ? null : s.E; render(); note(); toTop(); } save(); };
   addEventListener('hashchange', route);
   const random = () => { const o = list.filter(x => x.id !== S.mol), l = o.filter(x => !S.solved.includes(x.id)), p = l.length ? l : o; load(p[Math.floor(Math.random() * p.length)].id); };
   const focusOn = q => { const x = $('side').querySelector(q); x && x.focus({ preventScroll: true }); };
+  const see = q => { const x = $('side').querySelector(q); x && x.scrollIntoView({ block: 'nearest' }); return x; };
   $('side').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-    if (d.row) { const i = +d.row; S.row = S.row === i ? -1 : i; S.el = 0; S.all = S.row < 0 ? undefined : S.all; render(); focusOn(`[data-row="${i}"]`); }
+    if (d.row) { const i = +d.row; S.row = S.row === i ? -1 : i; S.el = 0; S.all = S.row < 0 ? undefined : S.all; render(); focusOn(`[data-row="${i}"]`); see('.el.on'); }
     else if (d.step) { const n = s.rows[S.row].els.length; S.el = (S.el + +d.step + n) % n; render(); focusOn(`[data-step="${d.step}"]`); }
     else if (d.op) play(s.rows[S.row].els[S.el].ops[+d.op]);
     else if (d.look) { const r = s.rows[S.row]; View.look(r.els[S.el].axis, r.t === 's'); }
@@ -224,7 +229,7 @@
     else if (d.ans) {
       if (+d.ans === steps()[S.step].a) { S.step++; S.msg = ''; if (S.step >= steps().length && !S.wrong && !S.solved.includes(S.mol)) { S.solved.push(S.mol); store('solved', S.solved); } }
       else { S.wrong++; S.msg = 'x'; }
-      render(); focusOn('button');
+      render(); focusOn('button'); see('.bad') || see('.q');
     }
     else if (b.id === 'big') { const d = Lewis.draw(m.l, lwOpt()); $('zbody').innerHTML = d.svg.replace('<svg ', `<svg style="width:${Math.round(d.w * 2.6)}px" `); $('zoom').showModal(); }
     else if (b.id === 'all') { const on = S.row < 0 && shown().length; S.row = -1; S.all = !on; render(); focusOn('#all'); }

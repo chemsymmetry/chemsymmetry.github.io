@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Aplikácia ChemSymmetry: molekuly v 3D</title>
 <meta name="description" content="Otočte si 499 molekúl a iónov v 3D, spustite operácie symetrie, určite bodovú grupu, pozrite si Lewisov vzorec, názov a vibrácie. V slovenčine a češtine.">
 <link rel="canonical" href="https://chemsymmetry.github.io/aplikacia/">
 <link rel="icon" type="image/png" sizes="192x192" href="../assets/icon-192.png"><link rel="apple-touch-icon" href="../assets/icon-192.png">
 <meta name="apple-mobile-web-app-title" content="ChemSymmetry">
 <meta property="og:site_name" content="ChemSymmetry"><meta property="og:type" content="website"><meta property="og:title" content="Aplikácia ChemSymmetry: molekuly v 3D"><meta property="og:description" content="Otočte si 499 molekúl a iónov v 3D, spustite operácie symetrie, určite bodovú grupu, pozrite si Lewisov vzorec, názov a vibrácie. V slovenčine a češtine."><meta property="og:url" content="https://chemsymmetry.github.io/aplikacia/"><meta property="og:image" content="https://chemsymmetry.github.io/assets/og.png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=a85dd2c0">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"ChemSymmetry","url":"https://chemsymmetry.github.io/aplikacia/","image":"https://chemsymmetry.github.io/assets/icon-1024.png","inLanguage":["sk","cs"],"applicationCategory":"EducationalApplication","operatingSystem":"Web","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"description":"Otočte si 499 molekúl a iónov v 3D, spustite operácie symetrie, určite bodovú grupu, pozrite si Lewisov vzorec, názov a vibrácie. V slovenčine a češtine."}</script>
 </head><body>
 <header>
@@ -28,7 +28,7 @@
     <div class="cap"><div><p id="formula"></p><p id="name"></p></div><p id="group"></p></div>
     <div class="view"><canvas id="c" tabindex="0" role="img"></canvas><p id="wait"></p></div>
     <p id="say" aria-live="polite"></p>
-    <div class="tools"><button id="zin">+</button><button id="zout">−</button><button id="nums" aria-pressed="false"></button><button id="axes" aria-pressed="false"></button><button id="home"></button></div>
+    <div class="tools"><button id="zin">+</button><button id="zout">−</button><button id="nums" aria-pressed="false"><span class="l"></span><span class="s">123</span></button><button id="axes" aria-pressed="false"><span class="l"></span><span class="s">xyz</span></button><button id="home"><span class="l"></span><svg class="s" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v5h5M5.6 10a7.5 7.5 0 1 1-.9 5"/></svg></button></div>
   </section>
   <section class="side" id="side" tabindex="-1">
     <h2>Molekuly v 3D</h2>
@@ -48,6 +48,6 @@
   <p id="ierr" class="bad" role="alert"></p>
   <div class="row"><button id="iok" class="go" value="ok"></button><button id="ino" type="button"></button></div>
 </form></dialog>
-<script src="three.min.js"></script>
-<script src="i18n.js"></script><script src="tokens.js"></script><script src="engine.js"></script><script src="lewis.js"></script><script src="view.js"></script><script src="app.js"></script>
+<script src="three.min.js?v=eb854986"></script>
+<script src="i18n.js?v=921ad9e8"></script><script src="tokens.js?v=f0ae23a2"></script><script src="engine.js?v=fa34bf0a"></script><script src="lewis.js?v=36d1aa32"></script><script src="view.js?v=ad56b414"></script><script src="app.js?v=3705c25a"></script>
 </body></html>
