@@ -4,6 +4,7 @@ const BASE = 'https://chemsymmetry.github.io/', REPO = 'https://github.com/chems
 const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..'), A = path.join(root, 'aplikacia/');
 const C = require('./content.js'), Sym = require(A + 'engine.js'), Lewis = require(A + 'lewis.js'), { T, LIG, SOURCES, MORE } = require(A + 'i18n.js'), M = JSON.parse(fs.readFileSync(A + 'molecules.json', 'utf8')), N = M.length, SO = JSON.parse(fs.readFileSync(A + 'soli.json', 'utf8')).s, NS = SO.length, by = Object.fromEntries(M.map(x => [x.id, x]));
 const ver = f => '?v=' + require('crypto').createHash('md5').update(fs.readFileSync(f)).digest('hex').slice(0, 8); // aby prehliadač po zmene nepoužil starý súbor
+const ICO = ver(path.join(root, 'assets/icon-192.png'));
 const get = id => { if (!by[id]) throw Error('chýba molekula ' + id); return by[id]; };
 const esc = s => String(s).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
 const chem = f => { const [a, q] = f.split('^'); return esc(a).replace(/([A-Za-z)\]])(\d+)/g, '$1<sub>$2</sub>') + (q ? `<sup>${q.replace('-', '−')}</sup>` : ''); };
@@ -38,7 +39,7 @@ function page(l, key, title, desc, body, extra = '') {
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${BASE + url}">
 <link rel="alternate" hreflang="sk" href="${BASE + C.sk.paths[key]}"><link rel="alternate" hreflang="cs" href="${BASE + C.cs.paths[key]}"><link rel="alternate" hreflang="x-default" href="${BASE + C.sk.paths[key]}">
-<link rel="icon" type="image/png" sizes="192x192" href="${up}assets/icon-192.png"><link rel="apple-touch-icon" href="${up}assets/icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="${up}assets/icon-192.png${ICO}"><link rel="apple-touch-icon" href="${up}assets/icon-192.png${ICO}">
 <meta property="og:site_name" content="ChemSymmetry"><meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${BASE + url}"><meta property="og:image" content="${BASE}assets/og.png"><meta property="og:locale" content="${l === 'sk' ? 'sk_SK' : 'cs_CZ'}"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="${up}assets/site.css${ver(path.join(root, 'assets/site.css'))}">
 ${crumb}${extra}<meta name="color-scheme" content="dark"><meta name="theme-color" content="#161616"></head><body${key === 'home' ? ' class="home"' : ''}>
@@ -172,7 +173,7 @@ fs.writeFileSync(A + 'index.html', `<!DOCTYPE html>
 <title>${appT}</title>
 <meta name="description" content="${appD}">
 <link rel="canonical" href="${BASE}aplikacia/">
-<link rel="icon" type="image/png" sizes="192x192" href="../assets/icon-192.png"><link rel="apple-touch-icon" href="../assets/icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../assets/icon-192.png${ICO}"><link rel="apple-touch-icon" href="../assets/icon-192.png${ICO}">
 <meta name="apple-mobile-web-app-title" content="ChemSymmetry">
 <meta property="og:site_name" content="ChemSymmetry"><meta property="og:type" content="website"><meta property="og:title" content="${appT}"><meta property="og:description" content="${appD}"><meta property="og:url" content="${BASE}aplikacia/"><meta property="og:image" content="${BASE}assets/og.png">
 <link rel="stylesheet" href="style.css${ver(A + 'style.css')}">
