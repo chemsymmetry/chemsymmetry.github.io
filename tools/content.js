@@ -6,16 +6,16 @@ module.exports = {
     menu: 'Menu', main: 'Hlavná navigácia', open: 'Otvoriť aplikáciu', skip: 'Preskočiť na obsah', homeL: 'ChemSymmetry, úvod', langL: 'Jazyk', footL: 'Stránky', report: 'Nahlásiť chybu', tag: 'Symetria, Lewisove vzorce a názvoslovie molekúl.',
     home: {
       title: 'ChemSymmetry: symetria molekúl, Lewisove vzorce a názvoslovie', desc: n => `Bezplatná webová pomôcka pre vysokoškolskú chémiu. Prvky symetrie v 3D, bodové grupy, Lewisove vzorce, vibrácie a názvoslovie ${n} molekúl a iónov v slovenčine a češtine.`,
-      h1: 'Symetria, Lewisove vzorce a názvy molekúl', lead: n => `Pomôcka pre vysokoškolskú chémiu. Pri ${n} molekulách a iónoch si pozriete prvky symetrie v 3D, štruktúru aj slovenský a český názov.`, second: 'Zoznam molekúl', free: 'Zadarmo a bez registrácie.',
-      hero: 'Benzén rozdelený rovinou zrkadlenia, vľavo ako model a vpravo ako Lewisov vzorec', what: 'Čo v aplikácii urobíte', try: 'Vyskúšať', read: 'Pravidlá',
+      h1: 'Symetria molekúl, Lewisove vzorce a názvoslovie', lead: n => `Pomôcka pre vysokoškolskú chémiu. Vyberte si z ${n} látok a pozrite si tvar molekuly, prvky symetrie a slovenský aj český názov.`, ask: 'Nájsť látku', ph: 'kofeín alebo H2SO4', find: 'Hľadať', second: 'otvorte aplikáciu', or: 'Alebo rovno', free: 'Zadarmo a bez registrácie.',
+      hero: 'Model fluoridu sírového pri zrkadle, odraz dopĺňa druhú polovicu molekuly', heroC: 'Fluorid sírový: pred zrkadlom je polovica modelu, druhú dopĺňa odraz.', try: 'Vyskúšať', read: 'Pravidlá',
       rows: {
         sym: ['Uvidíte prvky symetrie', 'Osi, roviny aj stred inverzie sú priamo v 3D modeli. Operáciu spustíte a sledujete, kam sa ktorý atóm presunie.', 'Fluorid xenoničitý s osami a rovinami symetrie'],
         det: ['Určíte bodovú grupu', 'Odpovedáte na otázky krok za krokom. Pri chybe aplikácia vysvetlí, čo ste prehliadli, a ukáže to v modeli.'],
         lew: ['Pozriete si Lewisov vzorec', 'Voľné páry čiarkami alebo bodkami, formálne náboje, rezonančné štruktúry a tvar podľa VSEPR.'],
-        nam: ['Naučíte sa názov', 'Každá látka má slovenský aj český názov. Pri väčšine je aj vysvetlenie, ako názov vzniká.', 'Slovensky', 'Česky'],
-        vib: ['Rozložíte vibrácie', 'Tabuľka charakterov, rozklad vibrácií na reprezentácie a ich aktivita v IČ a Ramanovom spektre.']
+        nam: ['Naučíte sa názov', 'Každá látka má slovenský aj český názov. Pri väčšine je aj vysvetlenie, ako názov vzniká.', 'Slovensky', 'Česky', [['fluorid', 'fluór s oxidačným číslom −I'], ['xenon', 'stredový atóm xenón'], ['ičitý', 'prípona pre oxidačné číslo IV']]],
+        vib: ['Rozložíte vibrácie', 'Aplikácia rozloží vibrácie na reprezentácie a ukáže, ktoré sú aktívne v IČ a Ramanovom spektre. Voda má tri, všetky sú aktívne v oboch.', ['symetrická valenčná', 'deformačná', 'antisymetrická valenčná']]
       },
-      start: 'Začnite známou molekulou', all: n => `Všetkých ${n} molekúl a iónov`, allS: n => `${n} solí a tuhých látok`, data: 'Odkiaľ sú údaje', dataT: 'Bodové grupy a vibrácie počíta aplikácia priamo zo súradníc atómov. Názvy boli porovnané s oxidačnými číslami a so štruktúrou látok. Geometrie sú vypočítané alebo idealizované, nie namerané.', dataL: 'Zdroje a overenie'
+      start: 'Začnite známou molekulou', all: n => `Všetkých ${n} molekúl a iónov`, allS: n => `${n} solí a tuhých látok`, nums: ['molekúl a iónov v 3D', 'solí a tuhých látok', 'Lewisových vzorcov', 'tabuliek charakterov'], data: 'Odkiaľ sú údaje', dataT: 'Slovenské názvy anorganických látok sa riadia sprievodcom názvoslovím od IUPAC a boli porovnané s oxidačnými číslami. Bodové grupy a vibrácie počíta aplikácia priamo zo súradníc atómov. Geometrie sú vypočítané alebo idealizované, nie namerané.', dataL: 'Zdroje a overenie'
     },
     mol: { title: 'Molekuly a ióny: vzorec, názov a bodová grupa', desc: n => `Zoznam ${n} molekúl a iónov so vzorcom, slovenským názvom a bodovou grupou. Každú si otvoríte v 3D.`, h1: 'Molekuly a ióny', lead: n => `${n} látok podľa druhu. Po kliknutí sa látka otvorí v aplikácii.`, find: 'Hľadať podľa názvu, vzorca alebo grupy', none: 'Nič sa nenašlo. Skúste kratší výraz.', cats: 'Druhy látok' },
     sol: { title: 'Soli a tuhé látky: vzorec a názov', desc: n => `Zoznam ${n} solí, oxidov, hydroxidov a iných tuhých látok so vzorcom a slovenským názvom.`, h1: 'Soli a tuhé látky', lead: n => `${n} látok, ktoré netvoria samostatné molekuly. V aplikácii pri nich nájdete slovenský aj český názov, ióny a pri známych štruktúrach aj symetriu kryštálu.`, find: 'Hľadať podľa názvu alebo vzorca' },
@@ -39,7 +39,7 @@ module.exports = {
     },
     abo: {
       title: 'O aplikácii ChemSymmetry, zdroje a overenie', desc: 'Pre koho je ChemSymmetry, z akých zdrojov čerpá, ako boli údaje overené a čo ešte overené nie je.', h1: 'O aplikácii', lead: 'ChemSymmetry je webová pomôcka pre študentov chémie na vysokej škole. Funguje v prehliadači na počítači, tablete aj mobile.',
-      priv: 'Súkromie', privT: 'Na stránke nie sú reklamy ani meranie návštevnosti. Nastavenia a vlastná molekula zostávajú uložené iba vo vašom prehliadači. Stránku prevádzkuje služba GitHub Pages.', ver: 'Ako boli údaje overené', err: 'Našli ste chybu?', errT: 'Napíšte, pri ktorej látke je a čo má byť správne.', errL: 'Nahlásiť chybu na GitHube', lic: 'Použitý softvér', licT: '3D model kreslí knižnica three.js (licencia MIT), písmo je Geist (licencia OFL).'
+      priv: 'Súkromie', privT: 'Na stránke nie sú reklamy ani meranie návštevnosti. Nastavenia a vlastná molekula zostávajú uložené iba vo vašom prehliadači. Stránku prevádzkuje služba GitHub Pages.', ver: 'Ako boli údaje overené', err: 'Našli ste chybu?', errT: 'Napíšte, pri ktorej látke je a čo má byť správne.', errL: 'Nahlásiť chybu na GitHube', lic: 'Použitý softvér', licT: '3D model kreslí knižnica three.js (licencia MIT), písmo je Archivo (licencia OFL), obrázky molekúl sú vykreslené v programe Blender.'
     },
     nf: ['Stránka sa nenašla', 'Skúste úvod alebo zoznam molekúl.', 'Prejsť na úvod']
   },
@@ -49,16 +49,16 @@ module.exports = {
     menu: 'Menu', main: 'Hlavní navigace', open: 'Otevřít aplikaci', skip: 'Přeskočit na obsah', homeL: 'ChemSymmetry, úvod', langL: 'Jazyk', footL: 'Stránky', report: 'Nahlásit chybu', tag: 'Symetrie, Lewisovy vzorce a názvosloví molekul.',
     home: {
       title: 'ChemSymmetry: symetrie molekul, Lewisovy vzorce a názvosloví', desc: n => `Bezplatná webová pomůcka pro vysokoškolskou chemii. Prvky symetrie ve 3D, bodové grupy, Lewisovy vzorce, vibrace a názvosloví ${n} molekul a iontů v češtině a slovenštině.`,
-      h1: 'Symetrie, Lewisovy vzorce a názvy molekul', lead: n => `Pomůcka pro vysokoškolskou chemii. U ${n} molekul a iontů si prohlédnete prvky symetrie ve 3D, strukturu i český a slovenský název.`, second: 'Seznam molekul', free: 'Zdarma a bez registrace.',
-      hero: 'Benzen rozdělený rovinou zrcadlení, vlevo jako model a vpravo jako Lewisův vzorec', what: 'Co v aplikaci uděláte', try: 'Vyzkoušet', read: 'Pravidla',
+      h1: 'Symetrie molekul, Lewisovy vzorce a názvosloví', lead: n => `Pomůcka pro vysokoškolskou chemii. Vyberte si z ${n} látek a prohlédněte si tvar molekuly, prvky symetrie a český i slovenský název.`, ask: 'Najít látku', ph: 'kofein nebo H2SO4', find: 'Hledat', second: 'otevřete aplikaci', or: 'Nebo rovnou', free: 'Zdarma a bez registrace.',
+      hero: 'Model fluoridu sírového u zrcadla, odraz doplňuje druhou polovinu molekuly', heroC: 'Fluorid sírový: před zrcadlem je polovina modelu, druhou doplňuje odraz.', try: 'Vyzkoušet', read: 'Pravidla',
       rows: {
         sym: ['Uvidíte prvky symetrie', 'Osy, roviny i střed inverze jsou přímo ve 3D modelu. Operaci spustíte a sledujete, kam se který atom přesune.', 'Fluorid xenoničitý s osami a rovinami symetrie'],
         det: ['Určíte bodovou grupu', 'Odpovídáte na otázky krok za krokem. Při chybě aplikace vysvětlí, co jste přehlédli, a ukáže to v modelu.'],
         lew: ['Prohlédnete si Lewisův vzorec', 'Volné páry čárkami nebo tečkami, formální náboje, rezonanční struktury a tvar podle VSEPR.'],
-        nam: ['Naučíte se název', 'Každá látka má český i slovenský název. U většiny je i vysvětlení, jak název vzniká.', 'Slovensky', 'Česky'],
-        vib: ['Rozložíte vibrace', 'Tabulka charakterů, rozklad vibrací na reprezentace a jejich aktivita v IČ a Ramanově spektru.']
+        nam: ['Naučíte se název', 'Každá látka má český i slovenský název. U většiny je i vysvětlení, jak název vzniká.', 'Slovensky', 'Česky', [['fluorid', 'fluor s oxidačním číslem −I'], ['xenon', 'středový atom xenon'], ['ičitý', 'přípona pro oxidační číslo IV']]],
+        vib: ['Rozložíte vibrace', 'Aplikace rozloží vibrace na reprezentace a ukáže, které jsou aktivní v IČ a Ramanově spektru. Voda má tři, všechny jsou aktivní v obou.', ['symetrická valenční', 'deformační', 'antisymetrická valenční']]
       },
-      start: 'Začněte známou molekulou', all: n => `Všech ${n} molekul a iontů`, allS: n => `${n} solí a pevných látek`, data: 'Odkud jsou údaje', dataT: 'Bodové grupy a vibrace počítá aplikace přímo ze souřadnic atomů. Názvy byly porovnány s oxidačními čísly a se strukturou látek. Geometrie jsou vypočtené nebo idealizované, ne naměřené.', dataL: 'Zdroje a ověření'
+      start: 'Začněte známou molekulou', all: n => `Všech ${n} molekul a iontů`, allS: n => `${n} solí a pevných látek`, nums: ['molekul a iontů ve 3D', 'solí a pevných látek', 'Lewisových vzorců', 'tabulek charakterů'], data: 'Odkud jsou údaje', dataT: 'Názvy byly porovnány s oxidačními čísly a se strukturou látek. Bodové grupy a vibrace počítá aplikace přímo ze souřadnic atomů. Geometrie jsou vypočtené nebo idealizované, ne naměřené.', dataL: 'Zdroje a ověření'
     },
     mol: { title: 'Molekuly a ionty: vzorec, název a bodová grupa', desc: n => `Seznam ${n} molekul a iontů se vzorcem, českým názvem a bodovou grupou. Každou si otevřete ve 3D.`, h1: 'Molekuly a ionty', lead: n => `${n} látek podle druhu. Po kliknutí se látka otevře v aplikaci.`, find: 'Hledat podle názvu, vzorce nebo grupy', none: 'Nic se nenašlo. Zkuste kratší výraz.', cats: 'Druhy látek' },
     sol: { title: 'Soli a pevné látky: vzorec a název', desc: n => `Seznam ${n} solí, oxidů, hydroxidů a jiných pevných látek se vzorcem a českým názvem.`, h1: 'Soli a pevné látky', lead: n => `${n} látek, které netvoří samostatné molekuly. V aplikaci u nich najdete český i slovenský název, ionty a u známých struktur i symetrii krystalu.`, find: 'Hledat podle názvu nebo vzorce' },
@@ -82,7 +82,7 @@ module.exports = {
     },
     abo: {
       title: 'O aplikaci ChemSymmetry, zdroje a ověření', desc: 'Pro koho je ChemSymmetry, z jakých zdrojů čerpá, jak byly údaje ověřeny a co ještě ověřeno není.', h1: 'O aplikaci', lead: 'ChemSymmetry je webová pomůcka pro studenty chemie na vysoké škole. Funguje v prohlížeči na počítači, tabletu i mobilu.',
-      priv: 'Soukromí', privT: 'Na stránce nejsou reklamy ani měření návštěvnosti. Nastavení a vlastní molekula zůstávají uložené jen ve vašem prohlížeči. Stránku provozuje služba GitHub Pages.', ver: 'Jak byly údaje ověřeny', err: 'Našli jste chybu?', errT: 'Napište, u které látky je a co má být správně.', errL: 'Nahlásit chybu na GitHubu', lic: 'Použitý software', licT: '3D model kreslí knihovna three.js (licence MIT), písmo je Geist (licence OFL).'
+      priv: 'Soukromí', privT: 'Na stránce nejsou reklamy ani měření návštěvnosti. Nastavení a vlastní molekula zůstávají uložené jen ve vašem prohlížeči. Stránku provozuje služba GitHub Pages.', ver: 'Jak byly údaje ověřeny', err: 'Našli jste chybu?', errT: 'Napište, u které látky je a co má být správně.', errL: 'Nahlásit chybu na GitHubu', lic: 'Použitý software', licT: '3D model kreslí knihovna three.js (licence MIT), písmo je Archivo (licence OFL), obrázky molekul jsou vykreslené v programu Blender.'
     },
     nf: ['Stránka se nenašla', 'Zkuste úvod nebo seznam molekul.', 'Přejít na úvod']
   }

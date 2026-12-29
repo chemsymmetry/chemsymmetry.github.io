@@ -2,7 +2,7 @@
 const View = (() => {
   const $ = id => document.getElementById(id), cv = $('c'), css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim(), off = k => { $('wait').dataset.k = k; $('wait').hidden = false; return { set() {}, show() {}, play(o, f) { f && f(); }, reset() {}, back() {}, look() {}, stop() {}, ok: false }; };
   // tlmené farby prvkov podľa zaužívaného CPK kľúča
-  const COL = { H: '#e3e8ea', Be: '#a9b89a', B: '#d3a294', C: '#474e54', N: '#5677b3', O: '#c25a50', F: '#86b27a', Mg: '#9fb48c', Al: '#a9a4ae', Si: '#bfa98a', P: '#cf8f4c', S: '#d8bd57', Cl: '#6ba56b', Ti: '#a3a9ae', V: '#9a9fae', Cr: '#8595a8', Mn: '#94809f', Fe: '#b5785a', Co: '#bb8299', Ni: '#7fa285', Ge: '#8fa3a3', As: '#a68aad', Se: '#cc9c58', Br: '#96584a', Kr: '#79b0bb', Mo: '#7fa6ab', Ru: '#6f959c', Ag: '#b9bfc4', Sn: '#8d9ea3', Sb: '#9379a3', Te: '#b98149', I: '#7b5a94', Xe: '#5f9dab', W: '#6c93b3', Re: '#718aa3', Os: '#6d84a0', Pt: '#b3bac0', Hg: '#aab1bd', U: '#7ea267', Li: '#a58fc0', Ca: '#8fae86', Sc: '#b4b9bd', Y: '#8fb3b5', Zr: '#93b3b3', Hf: '#83a7bd', Nb: '#86a9b5', Ta: '#7e9cc0', Tc: '#77a0a5', Rh: '#5f8f9e', Ir: '#5d7ba0', Pd: '#6c93a0', Cu: '#bf8360', Au: '#d3b04f', Zn: '#8c90b5', Cd: '#c9b98c', Ga: '#b99a97', In: '#a98a88', Tl: '#a07a72', Pb: '#7d8189', Bi: '#9a71a8', La: '#8ec0c9', Ce: '#c4c19a', Pr: '#aec3a0', Nd: '#a6bfae', Eu: '#90bfb0', Er: '#7fb79c', Th: '#7bb0bd', Np: '#7391b8', Pu: '#7084b5' };
+  const COL = { H: '#f1efea', Be: '#a9b89a', B: '#d3a294', C: '#34393d', N: '#3a62b8', O: '#c5402e', F: '#8ab567', Mg: '#9fb48c', Al: '#a9a4ae', Si: '#bfa98a', P: '#d5812f', S: '#e3b32c', Cl: '#55a05d', Ti: '#a3a9ae', V: '#9a9fae', Cr: '#8595a8', Mn: '#94809f', Fe: '#bf6a38', Co: '#bb8299', Ni: '#7fa285', Ge: '#8fa3a3', As: '#a68aad', Se: '#cc9c58', Br: '#934634', Kr: '#79b0bb', Mo: '#7fa6ab', Ru: '#6f959c', Ag: '#b9bfc4', Sn: '#8d9ea3', Sb: '#9379a3', Te: '#b98149', I: '#6f4896', Xe: '#3f97a6', W: '#6c93b3', Re: '#718aa3', Os: '#6d84a0', Pt: '#b3bac0', Hg: '#aab1bd', U: '#7ea267', Li: '#a58fc0', Ca: '#8fae86', Sc: '#b4b9bd', Y: '#8fb3b5', Zr: '#93b3b3', Hf: '#83a7bd', Nb: '#86a9b5', Ta: '#7e9cc0', Tc: '#77a0a5', Rh: '#5f8f9e', Ir: '#5d7ba0', Pd: '#6c93a0', Cu: '#bf8360', Au: '#d3b04f', Zn: '#8c90b5', Cd: '#c9b98c', Ga: '#b99a97', In: '#a98a88', Tl: '#a07a72', Pb: '#7d8189', Bi: '#9a71a8', La: '#8ec0c9', Ce: '#c4c19a', Pr: '#aec3a0', Nd: '#a6bfae', Eu: '#90bfb0', Er: '#7fb79c', Th: '#7bb0bd', Np: '#7391b8', Pu: '#7084b5' };
   const RAD = { H: .31, Be: .96, B: .84, C: .76, N: .71, O: .66, F: .57, Mg: 1.41, Al: 1.21, Si: 1.11, P: 1.07, S: 1.05, Cl: 1.02, Ti: 1.6, V: 1.53, Cr: 1.39, Mn: 1.39, Fe: 1.32, Co: 1.26, Ni: 1.24, Ge: 1.2, As: 1.19, Se: 1.2, Br: 1.2, Kr: 1.16, Mo: 1.54, Ru: 1.46, Ag: 1.45, Sn: 1.39, Sb: 1.39, Te: 1.38, I: 1.39, Xe: 1.4, W: 1.62, Re: 1.51, Os: 1.44, Pt: 1.36, Hg: 1.32, U: 1.96, Au: 1.36, Bi: 1.48, Ca: 1.76, Cd: 1.44, Ce: 2.04, Cu: 1.32, Er: 1.89, Eu: 1.98, Ga: 1.22, Hf: 1.75, In: 1.42, Ir: 1.41, La: 2.07, Li: 1.28, Nb: 1.64, Nd: 2.01, Np: 1.9, Pb: 1.46, Pd: 1.39, Pr: 2.03, Pu: 1.87, Rh: 1.42, Sc: 1.7, Ta: 1.7, Tc: 1.47, Th: 2.06, Tl: 1.45, Y: 1.9, Zn: 1.22, Zr: 1.75 }; // Cordero 2008
   const rad = e => RAD[e] || 1.35, ball = e => .16 + .28 * Math.sqrt(rad(e)) * (e === 'H' ? .75 : 1);
   if (!window.THREE) return off('no3');
@@ -10,9 +10,9 @@ const View = (() => {
   $('wait').hidden = true;
   const V = a => new THREE.Vector3(...a), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, .1, 200), world = new THREE.Group(), mol = new THREE.Group(), els = new THREE.Group(), xyz = new THREE.Group();
   scene.add(world); world.add(mol, els, xyz);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x9aa7ac, .72)); const sun = new THREE.DirectionalLight(0xffffff, .55); sun.position.set(-3, 5, 6); scene.add(sun);
-  const ballG = new THREE.SphereGeometry(1, 32, 20), stick = new THREE.CylinderGeometry(1, 1, 1, 14), up = new THREE.Vector3(0, 1, 0), mats = {};
-  const mat = c => mats[c] = mats[c] || new THREE.MeshStandardMaterial({ color: c, roughness: .55, metalness: 0 });
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8fa0a2, .62)); [[0xfff6ea, .62, -4, 6, 6], [0xe8f4ff, .22, 6, 1, 4], [0xffffff, .3, 2, 4, -6]].forEach(([c, i, ...p]) => { const l = new THREE.DirectionalLight(c, i); l.position.set(...p); scene.add(l); });
+  const ballG = new THREE.SphereGeometry(1, 48, 32), stick = new THREE.CylinderGeometry(1, 1, 1, 18), up = new THREE.Vector3(0, 1, 0), mats = {};
+  const mat = c => mats[c] = mats[c] || new THREE.MeshStandardMaterial({ color: c, roughness: .38, metalness: 0 });
   let size = 3, zoom = 1, atoms = [], bonds = [], pos = [], base = [], showN = false, raf = 0, anim = 0;
   const HOME = new THREE.Quaternion().setFromEuler(new THREE.Euler(-1.22, 0, -.6, 'XYZ'));
   world.quaternion.copy(HOME);
@@ -21,7 +21,7 @@ const View = (() => {
   const fit = () => { const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.setSize(w, h, false); cam.aspect = w / h; draw(); };
   const ro = new ResizeObserver(fit); ro.observe(cv);
   const label = (t, col, s, bg) => {
-    const c = document.createElement('canvas'); const g = c.getContext('2d'), F = '500 ' + (bg ? 34 : 44) + 'px Geist,sans-serif'; g.font = F; const w = Math.max(64, Math.ceil(g.measureText(t).width / 2) + 8); c.width = w * 4; c.height = 128; g.scale(2, 2);
+    const c = document.createElement('canvas'); const g = c.getContext('2d'), F = '500 ' + (bg ? 34 : 44) + 'px Archivo,sans-serif'; g.font = F; const w = Math.max(64, Math.ceil(g.measureText(t).width / 2) + 8); c.width = w * 4; c.height = 128; g.scale(2, 2);
     if (bg) { g.fillStyle = bg; g.beginPath(); g.arc(w, 32, 27, 0, 7); g.fill(); }
     g.fillStyle = col; g.font = F; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, w, 34);
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true })); sp.scale.set(s * w / 32, s, 1); sp.renderOrder = 9; return sp;
@@ -42,7 +42,7 @@ const View = (() => {
     const many = P.length > 40;
     atoms = P.map(a => { const m = new THREE.Mesh(ballG, mat(COL[a.el] || '#a0a8ad')); m.scale.setScalar(ball(a.el) * (many ? .75 : 1)); mol.add(m); return { m }; });
     bonds = [];
-    const link = (i, j) => { const mk = e => { const m = new THREE.Mesh(stick, mat(COL[e] || '#a0a8ad')); mol.add(m); return m; }; bonds.push({ i, j, a: mk(P[i].el), b: mk(P[j].el), r: many ? .065 : .08 }); };
+    const link = (i, j) => { const mk = e => { const m = new THREE.Mesh(stick, mat('#8d969b')); mol.add(m); return m; }; bonds.push({ i, j, a: mk(P[i].el), b: mk(P[j].el), r: many ? .065 : .08 }); };
     if (own) own.forEach(([i, j]) => link(i, j));
     else P.forEach((a, i) => P.forEach((b, j) => { if (j > i && !(a.el === 'H' && b.el === 'H') && Sym.len(a.p.map((c, k) => c - b.p[k])) < (rad(a.el) + rad(b.el)) * 1.25) link(i, j); }));
     cancelAnimationFrame(lk); world.quaternion.copy(HOME); zoom = 1;

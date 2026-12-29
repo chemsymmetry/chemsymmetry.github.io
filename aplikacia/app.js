@@ -313,6 +313,9 @@
     const own = store('own'); if (own && Array.isArray(own.atoms)) try { addOwn({ ...ownRec(own.name, own.atoms), tol: own.tol || .1 }); } catch (e) { /* uložená molekula sa nedá použiť */ }
     if (d) { if (d.lang) L = d.lang; if (d.mol) { S.mol = d.mol; S.sol = d.sol; } if (TABS.includes(d.tab)) S.tab = d.tab; if (d.F) Object.assign(F, d.F); }
     const h = fromUrl(); if (h.tab) S.tab = h.tab; let sol = isSalt(S.sol) && (!h.tab || h.tab === 'nazvy') ? S.sol : null; if (h.id) { if (isSalt(h.id)) sol = h.id; else { S.mol = h.id; sol = null; } } if (!TABS.includes(S.tab)) S.tab = 'prvky'; if (!list.some(x => x.id === S.mol)) S.mol = 'voda';
+    const ask = !d && new URLSearchParams(location.search).get('hladaj'); if (ask && !h.id) { // hľadanie z úvodnej stránky: otvorí najlepšiu zhodu, na telefóne aj zoznam
+      F.q = ask; const f = hits(), one = f.length === 1 || f[0] && (f[0].sf === norm(ask).replace(/[\s()[\]·.^]/g, '') || f[0].s.includes(norm(ask.trim()))); if (f[0]) { if (isSalt(f[0].id)) sol = f[0].id; else { S.mol = f[0].id; sol = null; } } if (sol) S.tab = 'nazvy'; $('q').value = F.q; texts(); load(sol || S.mol); if (!one && getComputedStyle($('open')).display !== 'none') openList(true); return;
+    }
     $('q').value = F.q; texts(); load(sol || S.mol);
     if (d && d.W) { Object.assign(W, d.W); S.step = d.step || 0; S.wrong = d.wrong || 0; render(); }
     if (d && d.f) { FI.forEach((k, i) => { $(k).value = d.f[i]; }); if (d.open) $('dlg').showModal(); }

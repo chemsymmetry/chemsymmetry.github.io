@@ -24,4 +24,4 @@ Web má na rovnakej adrese vlastné rozloženie pre telefón (nastojato aj nale�
 
 Pri zmene adresy webu stačí upraviť `BASE` v `tools/build.js` a stránky vytvoriť znova.
 
-Používa three.js (MIT, `three-LICENSE.txt`) a písmo Geist (OFL, `geist-LICENSE.txt`).
+Používa three.js (MIT, `three-LICENSE.txt`) a písmo Archivo (OFL, `archivo-LICENSE.txt`). Obrázky molekúl sú vykreslené v programe Blender z údajov aplikácie.
