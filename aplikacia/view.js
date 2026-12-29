@@ -1,6 +1,6 @@
 // 3D scéna: atómy, väzby, osi, roviny a animácia operácií.
 const View = (() => {
-  const $ = id => document.getElementById(id), cv = $('c'), css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim(), off = k => { $('wait').dataset.k = k; $('wait').hidden = false; return { set() {}, show() {}, play(o, f) { f && f(); }, reset() {}, look() {}, stop() {}, ok: false }; };
+  const $ = id => document.getElementById(id), cv = $('c'), css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim(), off = k => { $('wait').dataset.k = k; $('wait').hidden = false; return { set() {}, show() {}, play(o, f) { f && f(); }, reset() {}, back() {}, look() {}, stop() {}, ok: false }; };
   // tlmené farby prvkov podľa zaužívaného CPK kľúča
   const COL = { H: '#e3e8ea', Be: '#a9b89a', B: '#d3a294', C: '#474e54', N: '#5677b3', O: '#c25a50', F: '#86b27a', Mg: '#9fb48c', Al: '#a9a4ae', Si: '#bfa98a', P: '#cf8f4c', S: '#d8bd57', Cl: '#6ba56b', Ti: '#a3a9ae', V: '#9a9fae', Cr: '#8595a8', Mn: '#94809f', Fe: '#b5785a', Co: '#bb8299', Ni: '#7fa285', Ge: '#8fa3a3', As: '#a68aad', Se: '#cc9c58', Br: '#96584a', Kr: '#79b0bb', Mo: '#7fa6ab', Ru: '#6f959c', Ag: '#b9bfc4', Sn: '#8d9ea3', Sb: '#9379a3', Te: '#b98149', I: '#7b5a94', Xe: '#5f9dab', W: '#6c93b3', Re: '#718aa3', Os: '#6d84a0', Pt: '#b3bac0', Hg: '#aab1bd', U: '#7ea267' };
   const RAD = { H: .31, Be: .96, B: .84, C: .76, N: .71, O: .66, F: .57, Mg: 1.41, Al: 1.21, Si: 1.11, P: 1.07, S: 1.05, Cl: 1.02, Ti: 1.6, V: 1.53, Cr: 1.39, Mn: 1.39, Fe: 1.32, Co: 1.26, Ni: 1.24, Ge: 1.2, As: 1.19, Se: 1.2, Br: 1.2, Kr: 1.16, Mo: 1.54, Ru: 1.46, Ag: 1.45, Sn: 1.39, Sb: 1.39, Te: 1.38, I: 1.39, Xe: 1.4, W: 1.62, Re: 1.51, Os: 1.44, Pt: 1.36, Hg: 1.32, U: 1.96 }; // Cordero 2008
@@ -21,10 +21,10 @@ const View = (() => {
   const fit = () => { const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.setSize(w, h, false); cam.aspect = w / h; draw(); };
   const ro = new ResizeObserver(fit); ro.observe(cv);
   const label = (t, col, s, bg) => {
-    const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d'); g.scale(2, 2);
-    if (bg) { g.fillStyle = bg; g.beginPath(); g.arc(64, 32, 27, 0, 7); g.fill(); }
-    g.fillStyle = col; g.font = '500 ' + (bg ? 34 : 44) + 'px Geist,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, 64, 34);
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true })); sp.scale.set(s * 2, s, 1); sp.renderOrder = 9; return sp;
+    const c = document.createElement('canvas'); const g = c.getContext('2d'), F = '500 ' + (bg ? 34 : 44) + 'px Geist,sans-serif'; g.font = F; const w = Math.max(64, Math.ceil(g.measureText(t).width / 2) + 8); c.width = w * 4; c.height = 128; g.scale(2, 2);
+    if (bg) { g.fillStyle = bg; g.beginPath(); g.arc(w, 32, 27, 0, 7); g.fill(); }
+    g.fillStyle = col; g.font = F; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, w, 34);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true })); sp.scale.set(s * w / 32, s, 1); sp.renderOrder = 9; return sp;
   };
   const clear = g => { while (g.children.length) { const o = g.children[0]; g.remove(o); if (o.isSprite) { o.material.map.dispose(); o.material.dispose(); } } };
   const span = (m, a, b, r) => { const d = b.clone().sub(a), l = d.length(); m.visible = l > .01; m.position.copy(a).addScaledVector(d, .5); m.scale.set(r, l, r); if (l > .01) m.quaternion.setFromUnitVectors(up, d.normalize()); };
@@ -34,6 +34,7 @@ const View = (() => {
     draw();
   };
   const nums = () => { atoms.forEach((a, i) => { if (a.l) { mol.remove(a.l); a.l.material.map.dispose(); a.l = null; } if (showN) { a.l = label(i + 1, '#16191c', size * .17, '#ffffffe6'); mol.add(a.l); } }); place(); };
+  let auto = false, hush = false; const setN = v => { showN = v; $('nums').setAttribute('aria-pressed', v); nums(); };
   const sKey = o => Sym.kind(o);
 
   function set(P, own) {
@@ -44,7 +45,8 @@ const View = (() => {
     const link = (i, j) => { const mk = e => { const m = new THREE.Mesh(stick, mat(COL[e] || '#a0a8ad')); mol.add(m); return m; }; bonds.push({ i, j, a: mk(P[i].el), b: mk(P[j].el), r: many ? .065 : .08 }); };
     if (own) own.forEach(([i, j]) => link(i, j));
     else P.forEach((a, i) => P.forEach((b, j) => { if (j > i && !(a.el === 'H' && b.el === 'H') && Sym.len(a.p.map((c, k) => c - b.p[k])) < (rad(a.el) + rad(b.el)) * 1.25) link(i, j); }));
-    world.quaternion.copy(HOME); zoom = 1;
+    cancelAnimationFrame(lk); world.quaternion.copy(HOME); zoom = 1;
+    if (auto) { auto = false; showN = false; $('nums').setAttribute('aria-pressed', false); }
     frame(); nums();
   }
   function frame() {
@@ -57,13 +59,13 @@ const View = (() => {
     list.forEach(e => {
       const u = V(e.axis);
       if (e.t === 'C' || e.t === 'S') {
-        const m = new THREE.Mesh(stick, new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: many ? .6 : 1 })); span(m, u.clone().multiplyScalar(-L), u.clone().multiplyScalar(L), size * (many ? .005 : .009)); els.add(m);
+        const m = new THREE.Mesh(stick, new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: e.on || !list.some(x => x.on) ? (many ? .6 : 1) : .45 })); span(m, u.clone().multiplyScalar(-L), u.clone().multiplyScalar(L), size * (many ? .005 : e.on ? .016 : .009)); els.add(m);
         if (!many) { const l = label(e.name, c, size * .24); l.position.copy(u).multiplyScalar(L * 1.07); els.add(l); }
       }
       if (e.t === 's' || e.t === 'S') {
         const s = size * (e.t === 'S' ? .8 : 1.08), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), u);
-        const m = new THREE.Mesh(new THREE.CircleGeometry(s, 64), new THREE.MeshBasicMaterial({ color: pc, transparent: true, opacity: many ? .05 : list.length > 5 ? .1 : .2, side: THREE.DoubleSide, depthWrite: false }));
-        const r = new THREE.Mesh(new THREE.TorusGeometry(s, size * .006, 6, 96), new THREE.MeshBasicMaterial({ color: pc, transparent: true, opacity: many ? .35 : .8 })); m.quaternion.copy(q); r.quaternion.copy(q); m.renderOrder = 2; els.add(m, r);
+        const m = new THREE.Mesh(new THREE.CircleGeometry(s, 64), new THREE.MeshBasicMaterial({ color: pc, transparent: true, opacity: e.on ? .34 : many ? .05 : list.length > 5 ? .1 : list.some(x => x.on) ? .1 : .2, side: THREE.DoubleSide, depthWrite: false }));
+        const r = new THREE.Mesh(new THREE.TorusGeometry(s, size * .006, 6, 96), new THREE.MeshBasicMaterial({ color: pc, transparent: true, opacity: e.on ? 1 : many ? .35 : .8 })); m.quaternion.copy(q); r.quaternion.copy(q); m.renderOrder = 2; m.userData.n = u; els.add(m, r);
       }
       if (e.t === 'i') { const m = new THREE.Mesh(ballG, new THREE.MeshBasicMaterial({ color: pc, depthTest: false, transparent: true })); m.scale.setScalar(size * .055); m.renderOrder = 8; els.add(m); }
     });
@@ -73,7 +75,14 @@ const View = (() => {
   const stop = () => { if (anim) cancelAnimationFrame(anim); anim = 0; const f = finish; finish = null; if (f) f(); };
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   function play(o, done) {
-    stop(); const from = pos.map(p => p.clone()), u = V(o.axis), k = sKey(o), th = 2 * Math.PI * (o.k > o.n / 2 ? o.k - o.n : o.k) / o.n;
+    stop(); if (!showN && !hush && atoms.length <= 40) { auto = true; setN(true); } // čísla ukážu, kam sa ktorý atóm presunul
+    if (o.perm && o.perm.every((x, i) => x === i)) { // atómy ostávajú na mieste, zabliká iba rovina
+      const f = els.children.filter(x => x.userData.n && Math.abs(x.userData.n.dot(V(o.axis))) > .998), a0 = f.map(x => x.material.opacity), T0 = performance.now();
+      finish = () => { f.forEach((x, i) => { x.material.opacity = a0[i]; }); draw(); done && done(); };
+      const tk = n => { const t = Math.min(1, (n - T0) / 900); f.forEach((x, i) => { x.material.opacity = a0[i] + .4 * Math.sin(Math.PI * t); }); draw(); if (t < 1) anim = requestAnimationFrame(tk); else { anim = 0; stop(); } };
+      anim = requestAnimationFrame(tk); return;
+    }
+     const from = pos.map(p => p.clone()), u = V(o.axis), k = sKey(o), th = 2 * Math.PI * (o.k > o.n / 2 ? o.k - o.n : o.k) / o.n;
     const at = t => {
       const e = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }, two = k === 'S', a = e(two ? t * 2 : t), b = e(two ? t * 2 - 1 : t);
       from.forEach((p, i) => {
@@ -87,13 +96,23 @@ const View = (() => {
     const T0 = performance.now(), D = k === 'S' ? 2400 : k === 'E' ? 300 : 1500, tick = n => { const t = Math.min(1, (n - T0) / D); at(t); if (t < 1) anim = requestAnimationFrame(tick); else { anim = 0; stop(); } };
     anim = requestAnimationFrame(tick);
   }
+  // plynulý návrat každého atómu na jeho pôvodné miesto
+  const back = () => {
+    stop(); const from = pos.map(p => p.clone()), T0 = performance.now(), at = t => { const e = t * t * (3 - 2 * t); pos = from.map((p, i) => p.clone().lerp(base[i], e)); place(); };
+    finish = () => at(1); if (calm.matches) return stop();
+    const tk = n => { const t = Math.min(1, (n - T0) / 900); at(t); if (t < 1) anim = requestAnimationFrame(tk); else { anim = 0; stop(); } }; anim = requestAnimationFrame(tk);
+  };
   const reset = () => { finish = null; stop(); pos = base.map(p => p.clone()); place(); };
   // pohľad: pozdĺž osi, pri rovine zboku
-  const look = (axis, side) => { const q = new THREE.Quaternion().setFromUnitVectors(V(axis).applyQuaternion(world.quaternion).normalize(), side ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 0, 1)); world.quaternion.premultiply(q); draw(); };
+  let lk = 0; const look = (axis, side) => {
+    const u = V(axis).applyQuaternion(world.quaternion).normalize(), to = side ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 0, 1); if (u.dot(to) < 0) to.negate(); // kratšia cesta, os nemá smer
+    const q0 = world.quaternion.clone(), q1 = new THREE.Quaternion().setFromUnitVectors(u, to).multiply(q0), T0 = performance.now(), D = calm.matches ? 1 : 500; cancelAnimationFrame(lk);
+    const tk = n => { const t = Math.min(1, (n - T0) / D); world.quaternion.copy(q0).slerp(q1, t * t * (3 - 2 * t)); draw(); if (t < 1) lk = requestAnimationFrame(tk); }; lk = requestAnimationFrame(tk);
+  };
 
   const turn = (dx, dy) => { world.quaternion.premultiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(dy, dx, 0))); draw(); }, setZoom = f => { zoom = Math.max(.5, Math.min(4, zoom * f)); draw(); };
   const pts = new Map(); let pinch = 0;
-  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); pinch = 0; });
+  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); pinch = 0; cancelAnimationFrame(lk); });
   cv.addEventListener('pointermove', e => {
     const p = pts.get(e.pointerId); if (!p) return; const q = [e.clientX, e.clientY];
     if (pts.size === 1) turn((q[0] - p[0]) * .009, (q[1] - p[1]) * .009);
@@ -104,8 +123,8 @@ const View = (() => {
   cv.addEventListener('wheel', e => { if (!e.ctrlKey && document.documentElement.scrollHeight > innerHeight + 2) return; // kde sa stránka posúva, koliesko nepribližuje
     e.preventDefault(); setZoom(Math.exp(-e.deltaY * .01)); }, { passive: false });
   cv.addEventListener('keydown', e => { const k = { ArrowLeft: [-.12, 0], ArrowRight: [.12, 0], ArrowUp: [0, -.12], ArrowDown: [0, .12] }[e.key]; if (k) { e.preventDefault(); turn(...k); } });
-  $('zin').onclick = () => setZoom(1.25); $('zout').onclick = () => setZoom(.8); $('home').onclick = () => { world.quaternion.copy(HOME); zoom = 1; draw(); };
-  $('nums').onclick = e => { showN = !showN; e.currentTarget.setAttribute('aria-pressed', showN); nums(); };
+  $('zin').onclick = () => setZoom(1.25); $('zout').onclick = () => setZoom(.8); $('home').onclick = () => { cancelAnimationFrame(lk); world.quaternion.copy(HOME); zoom = 1; draw(); };
+  $('nums').onclick = () => { auto = false; hush = showN; setN(!showN); };
   $('axes').onclick = e => { xyz.userData.on = !xyz.userData.on; e.currentTarget.setAttribute('aria-pressed', xyz.userData.on); frame(); draw(); };
-  return { set, show, play, reset, look, stop, ok: true, busy: () => !!finish, retheme: frame };
+  return { set, show, play, reset, back, look, stop, ok: true, busy: () => !!finish, retheme: frame };
 })();

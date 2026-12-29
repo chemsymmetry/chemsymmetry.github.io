@@ -10,7 +10,7 @@
   const sfx = (t, s) => t === 's' ? s.replace(/^([hvd])/, '<sub>$1</sub>') : s;
   const rowSym = r => r.t === 'i' ? 'i' : r.t === 's' ? 'σ' + sfx('s', r.sfx) : `${r.t}<sub>${r.n}</sub>${r.sfx}`;
   const kk = (o, t) => t === 'S' && o.n % 2 && o.k % 2 === 0 ? o.k + o.n : o.k; // S3⁵, nie S3²
-  const opSym = o => { const t = Sym.kind(o); return t === 'E' || t === 'i' ? t : t === 's' ? 'σ' + sfx('s', o.sfx || '') : `${t}<sub>${o.n}</sub>${o.sfx || ''}${kk(o, t) > 1 ? `<sup>${kk(o, t)}</sup>` : ''}`; };
+  const opSym = o => { const t = Sym.kind(o); if (s.linear && (t === 'C' || t === 'S') && o.n === 5) return t + '<sub>∞</sub>'; return t === 'E' || t === 'i' ? t : t === 's' ? 'σ' + sfx('s', o.sfx || '') : `${t}<sub>${o.n}</sub>${o.sfx || ''}${kk(o, t) > 1 ? `<sup>${kk(o, t)}</sup>` : ''}`; };
   const ICON = { prvky: 'M12 3v18M9 7 4 9.5v5L9 17zM15 7l5 2.5v5L15 17', lewis: 'M9 12h6M5 9.5v5M19 9.5v5M4 6h3M4 18h3M17 6h3M17 18h3', nazvy: 'M3.5 18 8.5 6l5 12M5.2 14h6.6M20.5 11v7M20.5 14.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0', urcenie: 'M12 4v5M12 9 6 14M12 9l6 5M6 14v5M18 14v5M3.5 19h5M15.5 19h5', vibracie: 'M3 12c1.5-8 3-8 4.500 0s3 8 4.500 0 3-8 4.500 0 3 8 4.500 0' }; // ikony spodnej lišty na telefóne
   const TABS = ['prvky', 'lewis', 'nazvy', 'urcenie', 'vibracie'], ROM = ['0', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
 
@@ -55,12 +55,22 @@
 
   /* ---------- molekula a model ---------- */
   const elName = r => (r.t === 'C' || r.t === 'S' ? r.t + low(r.n) + r.sfx : '').replace(/\(.\)/, '');
+  // čo sa kreslí: zaškrtnuté triedy prvkov; os Cn a Sn v tom istom smere sa spojí do jednej s oboma názvami
+  const allRows = () => s.rows.map((_, i) => i), few = () => s.rows.reduce((a, r) => a + (r.t === 'S' ? 0 : r.els.length), 0) <= 16;
   const shown = () => {
     if (S.tab === 'lewis' || S.tab === 'nazvy' || S.tab === 'urcenie' && !S.finished) return [];
-    const one = s.rows[S.row]; if (one) return [{ ...one.els[S.el], name: elName(one) }];
-    const all = s.rows.filter(r => r.t !== 'S').flatMap(r => r.els.map(e => ({ ...e, name: elName(r) }))); // spoločná os Cn a Sn sa popíše raz
-    return S.all === false ? [] : all.length > 16 && S.all === undefined ? [] : all;
+    const out = [];
+    s.rows.forEach((r, i) => {
+      if (!S.vis.has(i)) return; const act = i === S.row, n = elName(r);
+      (act && S.one ? [r.els[S.el]] : r.els).forEach(e => {
+        const on = act && r.els.length > 1 && !S.one && e === r.els[S.el], same = (r.t === 'C' || r.t === 'S') && out.find(x => (x.t === 'C' || x.t === 'S') && Math.abs(Sym.dot(x.axis, e.axis)) > .998);
+        if (!same) out.push({ ...e, name: n, on }); else { if (!same.name.split(', ').includes(n)) same.name += ', ' + n; same.on = same.on || on; if (act && r.t === 'S') same.t = 'S'; }
+      });
+    });
+    return out;
   };
+  const still = o => !!o.perm && o.perm.every((x, i) => x === i), movable = () => s.rows.some(r => r.els.some(e => e.ops.some(o => !still(o)))), moved = () => S.at.some((x, i) => x !== i);
+  const home = () => { S.hist = []; S.at = s.P.map((_, i) => i); S.total = s.linear ? null : s.E; };
   const toTop = () => { $('side').scrollTop = 0; scrollTo(0, Math.min(scrollY, $('main').offsetTop)); }; // na telefóne sa posúva celá stránka
   const paint = () => View.show(shown());
   const note = () => say(m.note ? nm(m.note[li]) : matchMedia('(pointer: coarse)').matches ? t.touch : t.drag);
@@ -70,7 +80,7 @@
     $('group').innerHTML = S.tab === 'urcenie' && !S.finished ? '?' : grp(s.group);
   }
   function load(id) {
-    S.mol = id; m = list.find(x => x.id === id); s = sym(m); S.row = -1; S.el = 0; S.all = undefined; S.hist = []; S.total = s.linear ? null : s.E; W.k = 0; W.oct = false; restart();
+    S.mol = id; m = list.find(x => x.id === id); s = sym(m); S.row = -1; S.el = 0; S.one = false; S.vis = new Set(few() ? allRows() : []); home(); W.k = 0; W.oct = false; restart();
     View.set(s.P, m.b && !m.tol ? m.b : null); render(); note(); mark(true); save(); toTop();
   }
   function restart() { S.step = 0; S.msg = ''; S.wrong = 0; S.finished = false; }
@@ -78,9 +88,9 @@
   function play(o) {
     if (!o) return; View.stop();
     const total = S.total ? s.ops.find(x => same(x.m, Sym.mm(o.m, S.total.m))) : null; if (S.total) S.total = total || S.total;
-    S.hist.push(opSym(o)); const fixed = o.perm.filter((x, i) => x === i).length, moved = o.perm.length - fixed;
+    S.hist.push(opSym(o)); const fixed = o.perm.filter((x, i) => x === i).length, went = o.perm.length - fixed; S.at = S.at.map(x => o.perm[x]); const bk = $('back'); if (bk) bk.disabled = !moved();
     View.play(o, () => {
-      let h = t.moved(opSym(o), fixed, moved, pl);
+      let h = t.moved(opSym(o), fixed, went, pl);
       if (S.hist.length > 1 && total) h += `<br>${t.comp}: ${S.hist.length > 6 ? '… · ' : ''}${S.hist.slice(-6).reverse().join(' · ')} = <b>${opSym(total)}</b> (${t.rtl})`;
       say(h);
     });
@@ -91,12 +101,13 @@
     return `<h2>${t.elems}</h2>
     <p>${s.rows.length ? t.order(s.linear ? t.inf : s.h, s.linear ? '' : t.ops(s.h, pl)) : t.noEl}</p>
     ${s.rows.length ? `<p class="muted">${s.rows.some(r => r.t !== 'C') ? t.achiral : t.chiral}</p>
-    <div class="row"><button id="all" aria-pressed="${S.row < 0 && shown().length > 0}">${t.all}</button><button id="back">${t.back}</button></div>` : ''}
+    <div class="row"><button id="all" aria-pressed="${S.vis.size === s.rows.length}">${t.all}</button>${movable() ? `<button id="back"${moved() ? '' : ' disabled'}>${t.back}</button>` : ''}</div>` : ''}
     <div>${s.rows.map((r, i) => {
-      const on = S.row === i, e = r.els[on ? S.el : 0];
-      return `<div class="el ${on ? 'on' : ''}"><div class="top"><button class="sym" data-row="${i}" aria-expanded="${on}">${r.many ? '∞ ' : r.els.length > 1 ? r.els.length + ' ' : ''}${rowSym(r)} <small>${t.kind[r.t]}${r.note ? ', ' + t.note[r.note] : ''}</small></button>
-      ${on && r.els.length > 1 ? `<span class="row step"><button data-step="-1" aria-label="${t.prevE}">‹</button>${S.el + 1} ${t.of} ${r.els.length}<button data-step="1" aria-label="${t.nextE}">›</button></span>` : ''}</div>
-      ${on ? `<div class="row">${e.ops.map((o, k) => `<button class="go" data-op="${k}">${r.inf ? t.turn72 + (r.t === 'S' ? t.mir : '') : t.doOp + ' ' + opSym(o)}</button>`).join('')}${r.t === 'i' ? '' : `<button data-look="1">${r.t === 's' ? t.side : t.along}</button>`}</div>` : ''}</div>`;
+      const on = S.row === i, e = r.els[on ? S.el : 0], n = r.els.length, nm1 = `${r.many ? '∞ ' : n > 1 ? n + ' ' : ''}${rowSym(r)}`, dead = e.ops.every(still);
+      return `<div class="el ${on ? 'on' : ''}"><div class="top"><button class="sym" data-row="${i}" aria-expanded="${on}">${nm1} <small>${t.kind[r.t]}${r.note ? ', ' + t.note[r.note] : ''}</small></button>
+      <label class="vis" title="${t.vis}"><input type="checkbox" data-vis="${i}" aria-label="${t.vis}: ${nm1.replace(/<[^>]*>/g, '')}"${S.vis.has(i) ? ' checked' : ''}></label></div>
+      ${on ? `${n > 1 ? `<div class="row pickel"><span class="seg" role="group"><button data-one="" aria-pressed="${!S.one}">${t.every(n)}</button><button data-one="1" aria-pressed="${S.one}">${t.single}</button></span><span class="row step"><button data-step="-1" aria-label="${t.prevE}">‹</button>${S.el + 1} ${t.of} ${n}<button data-step="1" aria-label="${t.nextE}">›</button></span></div>${S.one ? '' : `<p class="muted">${t.act1}</p>`}` : ''}
+      ${dead ? `<p class="muted">${t.still[r.many ? 'sv' : r.t]}</p>` : ''}<div class="row">${dead && s.linear ? '' : e.ops.map((o, k) => `<button class="go" data-op="${k}">${r.inf && (r.t === 'C' || r.t === 'S') ? t.turn72 + (r.t === 'S' ? t.mir : '') : t.doOp + ' ' + opSym(o)}</button>`).join('')}${r.t === 'i' ? '' : `<button data-look="1">${r.t === 's' ? t.side : t.along}</button>`}</div>` : ''}</div>`;
     }).join('')}</div>${m.src || m.tol ? `<p class="muted">${t.src[m.tol ? 'o' : m.src]}</p>` : ''}`;
   }
 
@@ -155,7 +166,7 @@
     const odd = {}; l.e.forEach((e, i) => { const n = st.over[i], full = e === 'H' ? 2 : 8; if (n !== full) odd[e + n] = [e, n, n < full]; });
     const sg = (x, y) => `AX<sub>${x}</sub>${y ? 'E' + (y > 1 ? `<sub>${Math.ceil(y)}</sub>` : '') : ''}`;
     return hd + `<div class="draw">${d.svg.replace('<svg ', `<svg style="width:${Math.min(d.w * 1.25, 380).toFixed(0)}px" `)}</div>
-    <div class="opt"><div><span>${t.lp}</span>${seg('dots', W.dots, t.line, t.dots)}</div>
+    <div class="opt">${lp ? `<div><span>${t.lp}</span>${seg('dots', W.dots, t.line, t.dots)}</div>` : ''}
     ${can ? `<div><span>${t.octL}</span>${seg('oct', W.oct, t.ext, t.oct)}</div>` : ''}
     ${l.r.length ? `<div><span>${t.res}</span><span class="row step"><button data-res="-1" aria-label="${t.prevE}">‹</button>${W.k + 1} ${t.of} ${l.r.length + 1}<button data-res="1" aria-label="${t.nextE}">›</button></span></div>` : ''}
     <div><button id="big">${t.big}</button></div></div>
@@ -213,15 +224,16 @@
   }
 
   /* ---------- ovládanie ---------- */
-  const route = () => { if (!m) return; const { tab: h, id } = fromUrl(); if (id && id !== S.mol) { if (h) S.tab = h; load(id); } else if (h && h !== S.tab) { S.tab = h; S.row = -1; restart(); View.reset(); S.hist = []; S.total = s.linear ? null : s.E; render(); note(); toTop(); } save(); };
+  const route = () => { if (!m) return; const { tab: h, id } = fromUrl(); if (id && id !== S.mol) { if (h) S.tab = h; load(id); } else if (h && h !== S.tab) { S.tab = h; S.row = -1; restart(); View.reset(); home(); render(); note(); toTop(); } save(); };
   addEventListener('hashchange', route);
   const random = () => { const o = list.filter(x => x.id !== S.mol), l = o.filter(x => !S.solved.includes(x.id)), p = l.length ? l : o; load(p[Math.floor(Math.random() * p.length)].id); };
   const focusOn = q => { const x = $('side').querySelector(q); x && x.focus({ preventScroll: true }); };
   const see = q => { const x = $('side').querySelector(q); x && x.scrollIntoView({ block: 'nearest' }); return x; };
   $('side').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-    if (d.row) { const i = +d.row; S.row = S.row === i ? -1 : i; S.el = 0; S.all = S.row < 0 ? undefined : S.all; render(); focusOn(`[data-row="${i}"]`); see('.el.on'); }
-    else if (d.step) { const n = s.rows[S.row].els.length; S.el = (S.el + +d.step + n) % n; render(); focusOn(`[data-step="${d.step}"]`); }
+    if (d.row) { const i = +d.row; S.row = S.row === i ? -1 : i; S.el = 0; S.one = false; if (S.row >= 0) S.vis = new Set([i]); render(); focusOn(`[data-row="${i}"]`); see('.el.on'); }
+    else if (d.step) { const n = s.rows[S.row].els.length; S.el = (S.el + +d.step + n) % n; S.vis.add(S.row); render(); focusOn(`[data-step="${d.step}"]`); }
+    else if (d.one !== undefined) { S.one = !!d.one; S.vis.add(S.row); render(); focusOn(`[data-one="${d.one}"]`); }
     else if (d.op) play(s.rows[S.row].els[S.el].ops[+d.op]);
     else if (d.look) { const r = s.rows[S.row]; View.look(r.els[S.el].axis, r.t === 's'); }
     else if (d.w) { W[d.w] = !!d.v; if (d.w === 'dots') store('dots', W.dots); render(); focusOn(`[data-w="${d.w}"][data-v="${d.v}"]`); }
@@ -232,12 +244,13 @@
       render(); focusOn('button'); see('.bad') || see('.q');
     }
     else if (b.id === 'big') { const d = Lewis.draw(m.l, lwOpt()); $('zbody').innerHTML = d.svg.replace('<svg ', `<svg style="width:${Math.round(d.w * 2.6)}px" `); $('zoom').showModal(); }
-    else if (b.id === 'all') { const on = S.row < 0 && shown().length; S.row = -1; S.all = !on; render(); focusOn('#all'); }
-    else if (b.id === 'back') { View.reset(); S.hist = []; if (S.total) S.total = s.E; say(t.back0); }
+    else if (b.id === 'all') { S.vis = new Set(S.vis.size === s.rows.length ? [] : allRows()); S.one = false; render(); focusOn('#all'); }
+    else if (b.id === 'back') { View.back(); home(); b.disabled = true; say(t.back0); }
     else if (b.id === 'hint') { const r = s.rows[steps()[S.step].row]; View.show([{ ...r.els[0], name: elName(r) }]); }
     else if (b.id === 'rnd') random();
     else if (b.id === 'again') { restart(); render(); }
   });
+  $('side').addEventListener('change', e => { const i = e.target.dataset.vis; if (i === undefined) return; S.vis.has(+i) ? S.vis.delete(+i) : S.vis.add(+i); render(); focusOn(`[data-vis="${i}"]`); });
   const hop = d => { const h = hits(), l = h.length ? h : list, i = l.findIndex(x => x.id === S.mol); load(l[i < 0 ? 0 : (i + d + l.length) % l.length].id); };
   $('prev').onclick = () => hop(-1); $('next').onclick = () => hop(1); $('open').onclick = () => openList(true); $('lclose').onclick = () => openList(false);
   addEventListener('keydown', e => { if (e.key === 'Escape' && $('list').classList.contains('open')) openList(false); });
