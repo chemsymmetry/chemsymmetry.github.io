@@ -17,11 +17,11 @@ Geometrie molekúl sú vypočítané alebo idealizované, nie namerané. Použit
 - `index.html`, `molekuly/`, `soli/`, `bodove-grupy/`, `lewisove-vzorce/`, `nazvoslovie/`, `o-aplikacii/` a `cs/` sú statické stránky. Vytvára ich `node tools/build.js`, ručne ich neupravujte.
 - `tools/content.js` obsahuje texty stránok v slovenčine a češtine.
 - `aplikacia/` je samotná aplikácia, molekuly sú v `aplikacia/molecules.json`, soli a tuhé látky v `aplikacia/soli.json`.
-- `assets/` obsahuje štýl, písmo, logo a obrázky.
+- `assets/` obsahuje štýl, písmo, logo, obrázky a `hero.js` (živé 3D modely na úvodnej stránke).
 - `googlee86a9cf2ea9e2e96.html` je overovací súbor pre Google Search Console, nemazať.
 
 Web má na rovnakej adrese vlastné rozloženie pre telefón (nastojato aj naležato), tablet (nastojato aj naležato), počítač a veľký monitor. Pravidlá sú na konci súborov `assets/site.css` a `aplikacia/style.css`.
 
 Pri zmene adresy webu stačí upraviť `BASE` v `tools/build.js` a stránky vytvoriť znova.
 
-Používa three.js (MIT, `three-LICENSE.txt`) a písmo Archivo (OFL, `archivo-LICENSE.txt`). Obrázky molekúl sú vykreslené v programe Blender z údajov aplikácie.
+Používa three.js (MIT, `three-LICENSE.txt`) a písmo Geist (OFL, `geist-LICENSE.txt`). Obrázky molekúl sú vykreslené v programe Blender z údajov aplikácie.
