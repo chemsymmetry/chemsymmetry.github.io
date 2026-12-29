@@ -1,8 +1,8 @@
 // Texty stránok webu v slovenčine a češtine. Názvoslovné tabuľky a pravidlá sa berú z aplikacia/i18n.js.
 module.exports = {
   sk: {
-    paths: { home: '', mol: 'molekuly/', grp: 'bodove-grupy/', lew: 'lewisove-vzorce/', nam: 'nazvoslovie/', abo: 'o-aplikacii/' },
-    nav: { mol: 'Molekuly', grp: 'Bodové grupy', lew: 'Lewisove vzorce', nam: 'Názvoslovie', abo: 'O aplikácii' },
+    paths: { home: '', mol: 'molekuly/', sol: 'soli/', grp: 'bodove-grupy/', lew: 'lewisove-vzorce/', nam: 'nazvoslovie/', abo: 'o-aplikacii/' },
+    nav: { mol: 'Molekuly', sol: 'Soli a tuhé látky', grp: 'Bodové grupy', lew: 'Lewisove vzorce', nam: 'Názvoslovie', abo: 'O aplikácii' },
     menu: 'Menu', main: 'Hlavná navigácia', open: 'Otvoriť aplikáciu', skip: 'Preskočiť na obsah', homeL: 'ChemSymmetry, úvod', langL: 'Jazyk', footL: 'Stránky', report: 'Nahlásiť chybu', tag: 'Symetria, Lewisove vzorce a názvoslovie molekúl.',
     home: {
       title: 'ChemSymmetry: symetria molekúl, Lewisove vzorce a názvoslovie', desc: n => `Bezplatná webová pomôcka pre vysokoškolskú chémiu. Prvky symetrie v 3D, bodové grupy, Lewisove vzorce, vibrácie a názvoslovie ${n} molekúl a iónov v slovenčine a češtine.`,
@@ -15,9 +15,10 @@ module.exports = {
         nam: ['Naučíte sa názov', 'Každá látka má slovenský aj český názov. Pri väčšine je aj vysvetlenie, ako názov vzniká.', 'Slovensky', 'Česky'],
         vib: ['Rozložíte vibrácie', 'Tabuľka charakterov, rozklad vibrácií na reprezentácie a ich aktivita v IČ a Ramanovom spektre.']
       },
-      start: 'Začnite známou molekulou', all: n => `Všetkých ${n} molekúl a iónov`, data: 'Odkiaľ sú údaje', dataT: 'Bodové grupy a vibrácie počíta aplikácia priamo zo súradníc atómov. Názvy boli porovnané s oxidačnými číslami a so štruktúrou látok. Geometrie sú vypočítané alebo idealizované, nie namerané.', dataL: 'Zdroje a overenie'
+      start: 'Začnite známou molekulou', all: n => `Všetkých ${n} molekúl a iónov`, allS: n => `${n} solí a tuhých látok`, data: 'Odkiaľ sú údaje', dataT: 'Bodové grupy a vibrácie počíta aplikácia priamo zo súradníc atómov. Názvy boli porovnané s oxidačnými číslami a so štruktúrou látok. Geometrie sú vypočítané alebo idealizované, nie namerané.', dataL: 'Zdroje a overenie'
     },
     mol: { title: 'Molekuly a ióny: vzorec, názov a bodová grupa', desc: n => `Zoznam ${n} molekúl a iónov so vzorcom, slovenským názvom a bodovou grupou. Každú si otvoríte v 3D.`, h1: 'Molekuly a ióny', lead: n => `${n} látok podľa druhu. Po kliknutí sa látka otvorí v aplikácii.`, find: 'Hľadať podľa názvu, vzorca alebo grupy', none: 'Nič sa nenašlo. Skúste kratší výraz.', cats: 'Druhy látok' },
+    sol: { title: 'Soli a tuhé látky: vzorec a názov', desc: n => `Zoznam ${n} solí, oxidov, hydroxidov a iných tuhých látok so vzorcom a slovenským názvom.`, h1: 'Soli a tuhé látky', lead: n => `${n} látok, ktoré netvoria samostatné molekuly. V aplikácii pri nich nájdete slovenský aj český názov, ióny a pri známych štruktúrach aj symetriu kryštálu.`, find: 'Hľadať podľa názvu alebo vzorca' },
     grp: {
       title: 'Bodové grupy a prvky symetrie molekúl', desc: 'Prvky symetrie, postup určenia bodovej grupy molekuly, príklady ku každej grupe a tabuľky charakterov.', h1: 'Bodové grupy a prvky symetrie', lead: 'Bodovú grupu tvoria všetky operácie symetrie, po ktorých molekula vyzerá rovnako ako na začiatku.',
       el: 'Prvky symetrie', elh: ['Značka', 'Prvok', 'Operácia'], els: [['E', 'identita', 'Nič sa nezmení. Má ju každá molekula.'], ['C<sub>n</sub>', 'os rotácie', 'Otočenie o 360°/n. Hlavná je os s najvyšším n.'], ['σ', 'rovina zrkadlenia', 'Zrkadlenie v rovine. Rovina σ<sub>h</sub> je kolmá na hlavnú os, roviny σ<sub>v</sub> a σ<sub>d</sub> ju obsahujú.'], ['i', 'stred inverzie', 'Každý atóm prejde cez stred na opačnú stranu do rovnakej vzdialenosti.'], ['S<sub>n</sub>', 'nevlastná os', 'Otočenie o 360°/n a zrkadlenie v rovine kolmej na os. S<sub>1</sub> je to isté ako σ a S<sub>2</sub> to isté ako i.']],
@@ -43,8 +44,8 @@ module.exports = {
     nf: ['Stránka sa nenašla', 'Skúste úvod alebo zoznam molekúl.', 'Prejsť na úvod']
   },
   cs: {
-    paths: { home: 'cs/', mol: 'cs/molekuly/', grp: 'cs/bodove-grupy/', lew: 'cs/lewisovy-vzorce/', nam: 'cs/nazvoslovi/', abo: 'cs/o-aplikaci/' },
-    nav: { mol: 'Molekuly', grp: 'Bodové grupy', lew: 'Lewisovy vzorce', nam: 'Názvosloví', abo: 'O aplikaci' },
+    paths: { home: 'cs/', mol: 'cs/molekuly/', sol: 'cs/soli/', grp: 'cs/bodove-grupy/', lew: 'cs/lewisovy-vzorce/', nam: 'cs/nazvoslovi/', abo: 'cs/o-aplikaci/' },
+    nav: { mol: 'Molekuly', sol: 'Soli a pevné látky', grp: 'Bodové grupy', lew: 'Lewisovy vzorce', nam: 'Názvosloví', abo: 'O aplikaci' },
     menu: 'Menu', main: 'Hlavní navigace', open: 'Otevřít aplikaci', skip: 'Přeskočit na obsah', homeL: 'ChemSymmetry, úvod', langL: 'Jazyk', footL: 'Stránky', report: 'Nahlásit chybu', tag: 'Symetrie, Lewisovy vzorce a názvosloví molekul.',
     home: {
       title: 'ChemSymmetry: symetrie molekul, Lewisovy vzorce a názvosloví', desc: n => `Bezplatná webová pomůcka pro vysokoškolskou chemii. Prvky symetrie ve 3D, bodové grupy, Lewisovy vzorce, vibrace a názvosloví ${n} molekul a iontů v češtině a slovenštině.`,
@@ -57,9 +58,10 @@ module.exports = {
         nam: ['Naučíte se název', 'Každá látka má český i slovenský název. U většiny je i vysvětlení, jak název vzniká.', 'Slovensky', 'Česky'],
         vib: ['Rozložíte vibrace', 'Tabulka charakterů, rozklad vibrací na reprezentace a jejich aktivita v IČ a Ramanově spektru.']
       },
-      start: 'Začněte známou molekulou', all: n => `Všech ${n} molekul a iontů`, data: 'Odkud jsou údaje', dataT: 'Bodové grupy a vibrace počítá aplikace přímo ze souřadnic atomů. Názvy byly porovnány s oxidačními čísly a se strukturou látek. Geometrie jsou vypočtené nebo idealizované, ne naměřené.', dataL: 'Zdroje a ověření'
+      start: 'Začněte známou molekulou', all: n => `Všech ${n} molekul a iontů`, allS: n => `${n} solí a pevných látek`, data: 'Odkud jsou údaje', dataT: 'Bodové grupy a vibrace počítá aplikace přímo ze souřadnic atomů. Názvy byly porovnány s oxidačními čísly a se strukturou látek. Geometrie jsou vypočtené nebo idealizované, ne naměřené.', dataL: 'Zdroje a ověření'
     },
     mol: { title: 'Molekuly a ionty: vzorec, název a bodová grupa', desc: n => `Seznam ${n} molekul a iontů se vzorcem, českým názvem a bodovou grupou. Každou si otevřete ve 3D.`, h1: 'Molekuly a ionty', lead: n => `${n} látek podle druhu. Po kliknutí se látka otevře v aplikaci.`, find: 'Hledat podle názvu, vzorce nebo grupy', none: 'Nic se nenašlo. Zkuste kratší výraz.', cats: 'Druhy látek' },
+    sol: { title: 'Soli a pevné látky: vzorec a název', desc: n => `Seznam ${n} solí, oxidů, hydroxidů a jiných pevných látek se vzorcem a českým názvem.`, h1: 'Soli a pevné látky', lead: n => `${n} látek, které netvoří samostatné molekuly. V aplikaci u nich najdete český i slovenský název, ionty a u známých struktur i symetrii krystalu.`, find: 'Hledat podle názvu nebo vzorce' },
     grp: {
       title: 'Bodové grupy a prvky symetrie molekul', desc: 'Prvky symetrie, postup určení bodové grupy molekuly, příklady ke každé grupě a tabulky charakterů.', h1: 'Bodové grupy a prvky symetrie', lead: 'Bodovou grupu tvoří všechny operace symetrie, po kterých molekula vypadá stejně jako na začátku.',
       el: 'Prvky symetrie', elh: ['Značka', 'Prvek', 'Operace'], els: [['E', 'identita', 'Nic se nezmění. Má ji každá molekula.'], ['C<sub>n</sub>', 'osa rotace', 'Otočení o 360°/n. Hlavní je osa s nejvyšším n.'], ['σ', 'rovina zrcadlení', 'Zrcadlení v rovině. Rovina σ<sub>h</sub> je kolmá na hlavní osu, roviny σ<sub>v</sub> a σ<sub>d</sub> ji obsahují.'], ['i', 'střed inverze', 'Každý atom přejde přes střed na opačnou stranu do stejné vzdálenosti.'], ['S<sub>n</sub>', 'nevlastní osa', 'Otočení o 360°/n a zrcadlení v rovině kolmé na osu. S<sub>1</sub> je totéž jako σ a S<sub>2</sub> totéž jako i.']],

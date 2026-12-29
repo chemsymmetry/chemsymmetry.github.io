@@ -79,7 +79,11 @@ main>*{min-width:0;min-height:0}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
 canvas:active{cursor:grabbing}
 canvas:focus-visible{outline-offset:-3px}
-#wait{position:absolute;inset:auto 1.5rem 50%;text-align:center;color:var(--muted)}
+#wait,#nomol{position:absolute;inset:auto 1.5rem 50%;text-align:center;color:var(--muted)}
+.nomol .tools,.nomol nav,.nomol canvas{visibility:hidden}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 .9rem;border:1px solid var(--line);border-radius:10px;color:inherit;text-decoration:none}
+.btn:hover{border-color:var(--muted)}
+.bar{text-decoration:overline}
 #say{padding:0 1.5rem;min-height:3rem;font-size:.9375rem;color:var(--muted);text-align:center;text-wrap:balance}
 #say b{color:var(--fg)}
 .tools{display:flex;flex-wrap:wrap;justify-content:center;gap:.25rem;padding:.25rem 1rem 1rem}
@@ -129,6 +133,7 @@ tfoot td{color:var(--muted)}tfoot td:first-child{white-space:normal;min-width:5.
 .lw-c{fill:none;stroke:var(--muted);stroke-width:.8}
 .opt{display:grid;gap:.6rem}
 .opt>div{display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap}
+.side h2,.side dd,.side li{overflow-wrap:anywhere}
 dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:.5rem 1.25rem}
 dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
 .steps{padding-left:1.25rem}.steps li{padding:.2rem 0}

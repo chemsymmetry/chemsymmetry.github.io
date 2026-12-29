@@ -1,7 +1,7 @@
 /* Lewisove vzorce: z väzieb a nábojov dopočíta voľné elektrónové páry a nakreslí SVG */
 const Lewis = (() => {
-  const VAL = { H: 1, Be: 2, B: 3, C: 4, N: 5, O: 6, F: 7, Mg: 2, Al: 3, Si: 4, P: 5, S: 6, Cl: 7, Ti: 4, V: 5, Cr: 6, Mn: 7, Ge: 4, As: 5, Se: 6, Br: 7, Kr: 8, Mo: 6, Ru: 8, Sn: 4, Sb: 5, Te: 6, I: 7, Xe: 8, W: 6, Os: 8, Hg: 2, U: 6 };
-  const U = 48, TAU = Math.PI * 2, METAL = new Set(['Ti', 'V', 'Cr', 'Mn', 'Mo', 'Ru', 'W', 'Os', 'Hg', 'U', 'Mg']);
+  const VAL = { H: 1, Be: 2, B: 3, C: 4, N: 5, O: 6, F: 7, Mg: 2, Al: 3, Si: 4, P: 5, S: 6, Cl: 7, Ti: 4, V: 5, Cr: 6, Mn: 7, Ge: 4, As: 5, Se: 6, Br: 7, Kr: 8, Mo: 6, Ru: 8, Sn: 4, Sb: 5, Te: 6, I: 7, Xe: 8, W: 6, Os: 8, Hg: 2, U: 6, Zn: 2, Ga: 3, Zr: 4, Nb: 5, Tc: 7, In: 3, Hf: 4, Ta: 5, Re: 7, Tl: 3, Pb: 4, Bi: 5 };
+  const U = 48, TAU = Math.PI * 2, METAL = new Set(['Ti', 'V', 'Cr', 'Mn', 'Mo', 'Ru', 'W', 'Os', 'Hg', 'U', 'Mg', 'Zn', 'Zr', 'Nb', 'Tc', 'Hf', 'Ta', 'Re']);
 
   // stav = konkrétna (rezonančná) štruktúra: náboje, rády väzieb, voľné elektróny
   function state(L, k = 0, octet = false) {

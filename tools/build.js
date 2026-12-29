@@ -2,7 +2,7 @@
 // Pri zmene adresy stačí upraviť BASE.
 const BASE = 'https://chemsymmetry.github.io/', REPO = 'https://github.com/chemsymmetry/chemsymmetry.github.io', DATE = process.env.DATE || new Date().toISOString().slice(0, 10);
 const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..'), A = path.join(root, 'aplikacia/');
-const C = require('./content.js'), Sym = require(A + 'engine.js'), Lewis = require(A + 'lewis.js'), { T, LIG, SOURCES, MORE } = require(A + 'i18n.js'), M = JSON.parse(fs.readFileSync(A + 'molecules.json', 'utf8')), N = M.length, by = Object.fromEntries(M.map(x => [x.id, x]));
+const C = require('./content.js'), Sym = require(A + 'engine.js'), Lewis = require(A + 'lewis.js'), { T, LIG, SOURCES, MORE } = require(A + 'i18n.js'), M = JSON.parse(fs.readFileSync(A + 'molecules.json', 'utf8')), N = M.length, SO = JSON.parse(fs.readFileSync(A + 'soli.json', 'utf8')).s, NS = SO.length, by = Object.fromEntries(M.map(x => [x.id, x]));
 const ver = f => '?v=' + require('crypto').createHash('md5').update(fs.readFileSync(f)).digest('hex').slice(0, 8); // aby prehliadač po zmene nepoužil starý súbor
 const get = id => { if (!by[id]) throw Error('chýba molekula ' + id); return by[id]; };
 const esc = s => String(s).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -64,7 +64,7 @@ ${crumb}${extra}</head><body>
 <main id="obsah">
 ${body({ c, t: T[l], app, to, up, li: l === 'sk' ? 0 : 1, l })}
 </main>
-<footer><div class="in"><div><a class="logo" href="${to('home')}">${LOGO}<span>ChemSymmetry</span></a><p>${c.tag}</p></div><nav aria-label="${c.footL}">${nav}<a href="${app()}">${c.open}</a><a href="${REPO}/issues">${c.report}</a></nav></div></footer>
+<footer><div class="in"><div><a class="logo" href="${to('home')}">${LOGO}<span>ChemSymmetry</span></a><p>${c.tag}</p></div><nav aria-label="${c.footL}">${nav}<a href="${to('sol')}">${c.nav.sol}</a><a href="${app()}">${c.open}</a><a href="${REPO}/issues">${c.report}</a></nav></div></footer>
 </body></html>
 `;
   fs.mkdirSync(path.join(root, url), { recursive: true }); fs.writeFileSync(path.join(root, url, 'index.html'), html); pages.push([url, l, key]);
@@ -86,21 +86,24 @@ ${row('lew', `<div class="trio">${[0, 1, 2].map(k => lw('no3m', k, 1, `${c.nav.l
 ${row('nam', table(['', r.nam[2], r.nam[3]], cmp.map(x => [chem(x.f), nm(x.sk[0]), nm(x.cs[0])]), 'txt'), '#nazvy/xef4', to('nam'))}
 ${row('vib', charTable('C3v', t).html, '#vibracie/amoniak', to('grp') + '#tabulky')}
 </section>
-<section class="in"><h2>${h.start}</h2><ul class="known">${['voda', 'amoniak', 'metan', 'co2', 'benzen', 'sf6', 'etanol', 'kofein', 'ferocen', 'c60', 'cyklohexan', 'h2so4'].map(get).map(x => `<li><a href="${app('#prvky/' + x.id)}"><b>${chem(x.f)}</b><span>${nm(x[l][0])}</span></a></li>`).join('')}</ul><p><a href="${to('mol')}">${h.all(N)}</a></p></section>
+<section class="in"><h2>${h.start}</h2><ul class="known">${['voda', 'amoniak', 'metan', 'co2', 'benzen', 'sf6', 'etanol', 'kofein', 'ferocen', 'c60', 'cyklohexan', 'h2so4'].map(get).map(x => `<li><a href="${app('#prvky/' + x.id)}"><b>${chem(x.f)}</b><span>${nm(x[l][0])}</span></a></li>`).join('')}</ul><p class="links"><a href="${to('mol')}">${h.all(N)}</a><a href="${to('sol')}">${h.allS(NS)}</a></p></section>
 <section class="in narrow"><h2>${h.data}</h2><p>${h.dataT}</p><p><a href="${to('abo')}">${h.dataL}</a></p></section>`;
   }, l === 'sk' ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'ChemSymmetry', alternateName: 'Chem Symmetry', url: BASE, inLanguage: ['sk', 'cs'] })}</script>
 <script>if(/^#(prvky|lewis|nazvy|urcenie|vibracie)\\b/.test(location.hash))location.replace('aplikacia/'+location.hash)</script>
 ` : '');
 
-  /* molekuly */
-  page(l, 'mol', c.mol.title, c.mol.desc(N), ({ t, app, li }) => {
-    const cats = Object.keys(t.cat).filter(k => M.some(x => x.c === k)), norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), key = x => norm([...x.sk.slice(0, 2), ...x.cs.slice(0, 2), x.f.replace('^', ''), x.g].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(' '));
-    return `<div class="in page"><h1>${c.mol.h1}</h1><p class="lead">${c.mol.lead(N)}</p>
-<label class="find"><span>${c.mol.find}</span><input id="q" type="search" autocomplete="off" spellcheck="false"></label><p id="none" hidden>${c.mol.none}</p>
-<nav class="chips" aria-label="${c.mol.cats}">${cats.map(k => `<a href="#${k}">${t.cat[k]}</a>`).join('')}</nav>
-${cats.map(k => `<section class="cat" id="${k}"><h2>${t.cat[k]}</h2><ul class="mols">${M.filter(x => x.c === k).map(x => `<li data-k="${esc(key(x))}"><a href="${app('#prvky/' + x.id)}"><b>${chem(x.f)}</b><span>${nm(x[l][0])}</span><i>${grp(x.g)}</i></a></li>`).join('')}</ul></section>`).join('\n')}
-</div><script>(()=>{const q=document.getElementById('q'),L=[...document.querySelectorAll('.mols li')],S=[...document.querySelectorAll('.cat')],n=x=>x.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[₀-₉]/g,d=>'₀₁₂₃₄₅₆₇₈₉'.indexOf(d)).trim();q.oninput=()=>{const v=n(q.value);L.forEach(x=>x.hidden=!!v&&!x.dataset.k.includes(v));let any=false;S.forEach(s=>{const o=[...s.querySelectorAll('li')].some(x=>!x.hidden);s.hidden=!o;any=any||o});document.getElementById('none').hidden=any;document.querySelector('.chips').hidden=!!v}})()</script>`;
-  });
+  /* molekuly, soli a tuhé látky */
+  const norm = v => v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), key = x => norm([...x.sk.filter(v => typeof v === 'string'), ...x.cs.filter(v => typeof v === 'string'), x.f.replace('^', '').replace(/·/g, '.'), x.f.replace(/[^A-Za-z\d]/g, ''), x.g].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(' '));
+  const lib = (k, L0, names, item) => ({ app, to }) => {
+    const p = c[k], cats = Object.keys(names).filter(n => L0.some(x => x.c === n)), o = k === 'mol' ? 'sol' : 'mol';
+    return `<div class="in page"><h1>${p.h1}</h1><p class="lead">${p.lead(L0.length)}</p><p><a href="${to(o)}">${o === 'sol' ? c.home.allS(NS) : c.home.all(N)}</a></p>
+<label class="find"><span>${p.find}</span><input id="q" type="search" autocomplete="off" spellcheck="false"></label><p id="none" hidden>${c.mol.none}</p>
+<nav class="chips" aria-label="${c.mol.cats}">${cats.map(n => `<a href="#${n}">${names[n]}</a>`).join('')}</nav>
+${cats.map(n => `<section class="cat" id="${n}"><h2>${names[n]}</h2><ul class="mols">${L0.filter(x => x.c === n).map(x => `<li data-k="${esc(key(x))}"><a href="${app(item + encodeURIComponent(x.id))}"><b>${chem(x.f)}</b><span>${nm(x[l][0])}</span>${x.g ? `<i>${grp(x.g)}</i>` : ''}</a></li>`).join('')}</ul></section>`).join('\n')}
+</div><script>(()=>{const q=document.getElementById('q'),L=[...document.querySelectorAll('.mols li')],S=[...document.querySelectorAll('.cat')],n=x=>x.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[₀-₉]/g,d=>'₀₁₂₃₄₅₆₇₈₉'.indexOf(d)).replace(/[·*]/g,'.').trim();q.oninput=()=>{const v=n(q.value);L.forEach(x=>x.hidden=!!v&&!x.dataset.k.includes(v));let any=false;S.forEach(s=>{const o=[...s.querySelectorAll('li')].some(x=>!x.hidden);s.hidden=!o;any=any||o});document.getElementById('none').hidden=any;document.querySelector('.chips').hidden=!!v}})()</script>`;
+  };
+  page(l, 'mol', c.mol.title, c.mol.desc(N), x => lib('mol', M, x.t.cat, '#prvky/')(x));
+  page(l, 'sol', c.sol.title, c.sol.desc(NS), x => lib('sol', SO, x.t.sol.cat, '#nazvy/')(x));
 
   /* bodové grupy */
   page(l, 'grp', c.grp.title, c.grp.desc, ({ t, app }) => {
@@ -135,7 +138,7 @@ ${cats.map(k => `<section class="cat" id="${k}"><h2>${t.cat[k]}</h2><ul class="m
     return `<div class="in page"><h1>${n.h1}</h1><p class="lead">${n.lead}</p>
 <section><h2>${t.r1}</h2><p>${n.r1i}</p>${table(t.r1h, t.r1r.map(r => r.map(nw)), 'txt')}</section>
 <section><h2>${t.r2}</h2><p>${t.r2t}</p></section>
-<section><h2>${n.lig}</h2><p>${n.ligT}</p>${table(n.ligh, Object.entries(LIG).filter(([k]) => k !== 'en').map(([k, v]) => [chem({ Cl: 'Cl^-', I: 'I^-', H: 'H^-', CN: 'CN^-', C5H5: 'C5H5^-', C8H8: 'C8H8^2-', C2O4: 'C2O4^2-' }[k] || k), v[li]]), 'txt')}</section>
+<section><h2>${n.lig}</h2><p>${n.ligT}</p>${table(n.ligh, Object.entries(LIG).filter(([k]) => k !== 'en').map(([k, v]) => [chem({ C8H8: 'C8H8^2-', C2O4: 'C2O4^2-', O: 'O^2-', N: 'N^3-', O2: 'O2^2-', CO3: 'CO3^2-', S2O3: 'S2O3^2-', edta: 'edta^4-', bpy: 'C10H8N2', phen: 'C12H8N2', acac: 'C5H7O2^-', gly: 'H2NCH2COO^-', dmgH: 'C4H7N2O2^-', PPh3: 'P(C6H5)3', C6H6: 'C6H6', en: 'en' }[k] || (/^(Cl|I|H|CN|C5H5|F|Br|OH|N3|NO2|ONO|NO3|NCS|SCN|CH3COO|CH3)$/.test(k) ? k + '^-' : k)), v[li]]), 'txt')}</section>
 <section><h2>${t.r3}</h2><p>${t.r3t}</p></section>
 <section><h2>${t.r4}</h2>${table(t.r4h, t.r4r.map(r => r.map(chem)), 'txt')}</section>
 <section><h2>${n.cmp}</h2><p>${t.r5t}</p>${table(n.cmph, ['h3po4', 'cr2o7m', 'n2o5', 'ferocen', 'metanol', 'etanol', 'tiofen', 'benzen', 'trimetylamin', 'cyklohexan', 'kofein', 'etin'].map(get).map(x => [molL(x, l, app, 'nazvy'), nm(x.sk[0]), nm(x.cs[0])]), 'txt')}</section>
@@ -155,7 +158,7 @@ ${cats.map(k => `<section class="cat" id="${k}"><h2>${t.cat[k]}</h2><ul class="m
 }
 
 /* ---------- aplikácia, chybová stránka, mapa stránky ---------- */
-const appT = 'Aplikácia ChemSymmetry: molekuly v 3D', appD = `Otočte si ${N} molekúl a iónov v 3D, spustite operácie symetrie, určite bodovú grupu, pozrite si Lewisov vzorec, názov a vibrácie. V slovenčine a češtine.`;
+const appT = 'Aplikácia ChemSymmetry: molekuly v 3D', appD = `Otočte si ${N} molekúl a iónov v 3D, spustite operácie symetrie, určite bodovú grupu, pozrite si Lewisov vzorec, vibrácie a názov. K tomu ${NS} solí a tuhých látok. V slovenčine a češtine.`;
 fs.writeFileSync(A + 'index.html', `<!DOCTYPE html>
 <html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${appT}</title>

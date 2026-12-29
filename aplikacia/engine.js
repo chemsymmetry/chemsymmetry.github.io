@@ -54,7 +54,7 @@ const Sym = (() => {
     const buckets = new Map();
     P.forEach((a, i) => { const k = a.el + Math.round(len(a.p) / Math.max(tol, .05) / 2); if (len(a.p) > .3) buckets.set(k, [...(buckets.get(k) || []), i]); });
     const order = [...buckets.values()].sort((a, b) => a.length - b.length).flat();
-    const a = order[0], b = order.find(j => len(cross(unit(P[a].p), unit(P[j].p))) > .2);
+    const a = order[0], ang = j => len(cross(unit(P[a].p), unit(P[j].p))), b = order.find(j => ang(j) > .2) ?? order.reduce((p, j) => ang(j) > ang(p) ? j : p, a);
     const frame = (p, q, s) => { const x = unit(p), y = unit(sub(q, x.map(c => c * dot(q, x)))), z = cross(x, y).map(c => c * s); return [x, y, z]; };
     const F = frame(P[a].p, P[b].p, 1), ops = [];
     P.forEach((c, i) => {

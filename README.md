@@ -4,7 +4,8 @@ Webová aplikácia o symetrii molekúl pre vysokoškolskú chémiu, v slovenčin
 
 **Otvoriť aplikáciu: https://chemsymmetry.github.io/**
 
-- 499 molekúl a iónov s 3D modelom, prvkami symetrie a bodovou grupou
+- 1829 molekúl a iónov s 3D modelom, prvkami symetrie a bodovou grupou
+- 2156 solí a iných tuhých látok s názvom, iónmi a pri známych štruktúrach so symetriou kryštálu
 - Lewisove vzorce, rezonančné štruktúry a tvar podľa VSEPR
 - slovenské a české názvoslovie
 - tabuľky charakterov a rozklad vibrácií
@@ -13,9 +14,9 @@ Geometrie molekúl sú vypočítané alebo idealizované, nie namerané. Použit
 
 ## Štruktúra
 
-- `index.html`, `molekuly/`, `bodove-grupy/`, `lewisove-vzorce/`, `nazvoslovie/`, `o-aplikacii/` a `cs/` sú statické stránky. Vytvára ich `node tools/build.js`, ručne ich neupravujte.
+- `index.html`, `molekuly/`, `soli/`, `bodove-grupy/`, `lewisove-vzorce/`, `nazvoslovie/`, `o-aplikacii/` a `cs/` sú statické stránky. Vytvára ich `node tools/build.js`, ručne ich neupravujte.
 - `tools/content.js` obsahuje texty stránok v slovenčine a češtine.
-- `aplikacia/` je samotná aplikácia, molekuly sú v `aplikacia/molecules.json`.
+- `aplikacia/` je samotná aplikácia, molekuly sú v `aplikacia/molecules.json`, soli a tuhé látky v `aplikacia/soli.json`.
 - `assets/` obsahuje štýl, písmo, logo a obrázky.
 - `googlee86a9cf2ea9e2e96.html` je overovací súbor pre Google Search Console, nemazať.
 
