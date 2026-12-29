@@ -17,6 +17,7 @@ Geometrie molekúl sú vypočítané alebo idealizované, nie namerané. Použit
 - `tools/content.js` obsahuje texty stránok v slovenčine a češtine.
 - `aplikacia/` je samotná aplikácia, molekuly sú v `aplikacia/molecules.json`.
 - `assets/` obsahuje štýl, písmo, logo a obrázky.
+- `googlee86a9cf2ea9e2e96.html` je overovací súbor pre Google Search Console, nemazať.
 
 Pri zmene adresy webu stačí upraviť `BASE` v `tools/build.js` a stránky vytvoriť znova.
 
