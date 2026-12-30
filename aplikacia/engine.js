@@ -1,4 +1,4 @@
-// Výpočet symetrie zo súradníc: operácie, prvky, bodová grupa, tabuľka charakterov, vibrácie.
+// Výpočet symetrie zo súradníc: operácie, prvky, bodová grupa, tabuľky charakterov.
 const Sym = (() => {
   const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -257,27 +257,6 @@ const Sym = (() => {
   const I = [['A', [1, 1, 1, 1, 1]], ['T1', [3, p, q, 0, -1]], ['T2', [3, q, p, 0, -1]], ['G', [4, -1, -1, 1, 0]], ['H', [5, 0, 0, -1, 1]]], ic = [e, [12, 'C5', 'C1/5'], [12, 'C5²', 'C2/5'], [20, 'C3', 'C1/3'], [15, 'C2', 'C2']], q5 = '(2z²−x²−y², x²−y², xy, xz, yz)';
   def('I', ic, [[...I[0], '', s0], [...I[1], v3 + ', ' + ro], I[2], I[3], [...I[4], '', q5]]);
   prod('Ih', [...ic, ii, [12, 'S10³', 'S3/10'], [12, 'S10', 'S1/10'], [20, 'S6', 'S1/6'], [15, 'σ', 's']], I, { Ag: ['', s0], T1g: [ro], Hg: ['', q5], T1u: [v3] });
-
-  const tr = m => m[0][0] + m[1][1] + m[2][2];
-  // redukcia na ireducibilné reprezentácie a výberové pravidlá
-  function vibrations(s) {
-    const N = s.P.length;
-    if (s.linear) {
-      if (!s.hasI) return { N, list: [{ n: 'Σ⁺', d: 1, m: N - 1, ir: true, ra: true }, { n: 'Π', d: 2, m: N - 2, ir: true, ra: true }].filter(x => x.m), total: 3 * N - 5 };
-      const c = s.P.filter(a => len(a.p) < .1).length, k = (N - c) / 2;
-      return { N, list: [{ n: 'Σg⁺', d: 1, m: k, ra: true }, { n: 'Σu⁺', d: 1, m: k + c - 1, ir: true }, { n: 'Πg', d: 2, m: k - 1, ra: true }, { n: 'Πu', d: 2, m: k + c - 1, ir: true }].filter(x => x.m), total: 3 * N - 5 };
-    }
-    const t = TABLES[s.group]; if (!t) return null;
-    const cl = t.cols.map(c => s.ops.filter(o => key(o) === c.k));
-    if (cl.some((l, i) => l.length !== t.cols[i].c)) return null;
-    const reps = cl.map(l => l[0]), fixed = reps.map(o => o.perm.filter((x, i) => x === i).length);
-    const xyz = reps.map(o => tr(o.m)), all = reps.map((o, i) => fixed[i] * xyz[i]), vib = reps.map((o, i) => all[i] - xyz[i] - o.det * xyz[i]);
-    const sq = reps.map((o, i) => (xyz[i] ** 2 + tr(mm(o.m, o.m))) / 2);
-    const inner = (u, v) => t.cols.reduce((x, c, i) => x + c.c * u[i] * v[i], 0);
-    const mult = (r, g) => inner(r.ch, g) / inner(r.ch, r.ch);
-    const irr = t.irr.map(r => ({ n: r.n, d: r.ch[0], m: Math.round(mult(r, vib)), raw: mult(r, vib), all: Math.round(mult(r, all)), ir: mult(r, xyz) > .5, ra: mult(r, sq) > .5 }));
-    return { N, fixed, xyz, all, vib, irr, list: irr.filter(r => r.m), total: 3 * N - 6 };
-  }
-  return { analyze, vibrations, mm, TABLES, kind, key, matrix, mv, dot, cross, len, unit, orderOf };
+  return { analyze, mm, TABLES, kind, key, matrix, mv, dot, cross, len, unit, orderOf };
 })();
 if (typeof module !== 'undefined') module.exports = Sym;

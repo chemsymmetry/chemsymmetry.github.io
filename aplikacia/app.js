@@ -13,7 +13,7 @@
   const opSym = o => { const t = Sym.kind(o); if (s.linear && (t === 'C' || t === 'S') && o.n === 5) return t + '<sub>∞</sub>'; return t === 'E' || t === 'i' ? t : t === 's' ? 'σ' + sfx('s', o.sfx || '') : `${t}<sub>${o.n}</sub>${o.sfx || ''}${kk(o, t) > 1 ? `<sup>${kk(o, t)}</sup>` : ''}`; };
   const ICON = { sym: 'M12 3v18M9 7 4 9.5v5L9 17zM15 7l5 2.5v5L15 17', lew: 'M9 12h6M5 9.5v5M19 9.5v5M4 6h3M4 18h3M17 6h3M17 18h3', nam: 'M3.5 18 8.5 6l5 12M5.2 14h6.6M20.5 11v7M20.5 14.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0' }; // ikony spodnej lišty na telefóne
   // tri samostatné časti: každá má svoju adresu, svoje karty a iba látky, ktoré do nej patria
-  const SECS = { sym: { dir: 'symetria', tabs: ['prvky', 'urcenie', 'vibracie'], has: x => !!x.tol || !!x.g && x.g !== 'C1' }, lew: { dir: 'lewisove-vzorce', tabs: ['lewis'], has: x => !!x.l }, nam: { dir: 'nazvoslovie', tabs: ['nazvy'], has: x => !x.tol } }, SK = Object.keys(SECS);
+  const SECS = { sym: { dir: 'symetria', tabs: ['prvky', 'urcenie'], has: x => !!x.tol || !!x.g && x.g !== 'C1' }, lew: { dir: 'lewisove-vzorce', tabs: ['lewis'], has: x => !!x.l }, nam: { dir: 'nazvoslovie', tabs: ['nazvy'], has: x => !x.tol } }, SK = Object.keys(SECS);
   const DIR = document.currentScript && document.currentScript.src ? new URL('.', document.currentScript.src).href : './';
   const secOf = tab => SK.find(k => SECS[k].tabs.includes(tab)), here = () => SK.find(k => location.pathname.includes('/' + SECS[k].dir + '/')), bestSec = x => SK.find(k => SECS[k].has(x));
   const TABS = SK.flatMap(k => SECS[k].tabs), ROM = ['0', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
@@ -21,6 +21,7 @@
   let list = [], salts = [], STY = {}, salt = null, H = [], drawn = 0, pools = {}, L = (/[?&]jazyk=(sk|cs)\b/.exec(location.search) || [])[1], t, li, m, s; if (L) store('lang', L); else L = store('lang'); const cache = new Map();
   if (L !== 'sk' && L !== 'cs') L = /^cs/i.test(navigator.language || '') ? 'cs' : 'sk';
   const S = { mol: 'voda', tab: 'prvky', row: -1, el: 0, total: null, hist: [], step: 0, msg: '', wrong: 0, sol: null, solved: store('solved') || [], by: {}, ...(store('last') || {}) };
+  if (!TABS.includes(S.tab)) S.tab = 'prvky'; // karta uložená staršou verziou
   const F = { q: '', c: '', g: '' }, W = { k: 0, oct: false, dots: !!store('dots'), d3: false };
   if (!Array.isArray(S.solved)) S.solved = []; if (!TABS.includes(S.tab)) S.tab = 'prvky'; if (!S.by || typeof S.by !== 'object') S.by = {};
   const sec = () => secOf(S.tab), pool = (k = sec()) => pools[k] || (pools[k] = all().filter(SECS[k].has));
@@ -32,7 +33,7 @@
   const save = () => { S.by[sec()] = cur(); store('last', { mol: S.mol, tab: S.tab, by: S.by }); visit('replaceState', url(S.tab, cur())); };
   const cur = () => salt ? salt.id : S.mol, all = () => list.concat(salts), isSalt = id => salts.find(x => x.id === id);
   const fromUrl = () => { // časť je v adrese stránky, za # je karta a látka; látka, ktorá do časti nepatrí, sa otvorí tam, kde je
-    let [a, b] = location.hash.slice(1).split('/'), h = here(); if (!TABS.includes(a)) { b = a; a = null; } try { b = decodeURIComponent(b || ''); } catch (e) { /* neplatná adresa */ }
+    let [a, b] = location.hash.slice(1).split('/'), h = here(); if (a === 'vibracie') a = 'prvky'; if (!TABS.includes(a)) { b = a; a = null; } try { b = decodeURIComponent(b || ''); } catch (e) { /* neplatná adresa */ }
     const x = all().find(y => y.id === b); let tab = a || (h ? (secOf(S.tab) === h ? S.tab : SECS[h].tabs[0]) : null); if (x && !SECS[secOf(tab || 'prvky')].has(x)) tab = SECS[bestSec(x)].tabs[0];
     return { tab, id: x ? x.id : null };
   };
@@ -95,9 +96,9 @@
   const paint = () => View.show(shown());
   // poznámka k látke, mimo časti Symetria bez vety o symetrii
   const memo = () => { const n = m.note ? m.note[li] : ''; if (sec() === 'sym') return n; const r = n.replace(/^bez (atómov|atomů) H má kostra [^,]+(, )?/, ''); return /symetri[iue]|\bC1\b|grup[aeuy]/.test(r) ? '' : r; };
-  const note = () => say(sec() === 'lew' && !W.d3 ? '' : salt ? (salt.i ? t.sol.model(chem(m.f)) : '') : memo() ? nm(memo()) : m.fx && sec() === 'sym' ? t.fx : matchMedia('(pointer: coarse)').matches ? t.touch : t.drag);
+  const note = () => say(sec() === 'lew' && !W.d3 ? '' : salt ? '' : memo() ? nm(memo()) : m.fx && sec() === 'sym' ? t.fx : matchMedia('(pointer: coarse)').matches ? t.touch : t.drag);
   function head() {
-    const none = !!salt && !salt.i, k = sec(), x = salt || m; document.body.classList.toggle('nomol', none); $('nomol').innerHTML = none ? chem(salt.f) : ''; $('nomol').hidden = !none;
+    const none = !!salt, k = sec(), x = salt || m; document.body.classList.toggle('nomol', none); $('nomol').innerHTML = none ? broken() : ''; $('nomol').hidden = !none;
     $('links').innerHTML = SK.filter(o => o !== k && SECS[o].has(x)).map(o => `<a href="${url(SECS[o].tabs[0], x.id)}" data-go="${o}">${t.to[o]}</a>`).join('');
     $('main').dataset.view = k === 'lew' && !W.d3 ? 'lw' : none ? 'none' : '3d'; $('lwv').hidden = k !== 'lew'; $('lwv').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', !!b.dataset.d3 === W.d3));
     if (salt) { $('open').innerHTML = `<span><b>${chem(salt.f)}</b> ${nm(name(salt))}<small>${t.pickN(pool().length)}</small></span>`; $('formula').innerHTML = chem(salt.f); $('name').innerHTML = nm(name(salt)); $('group').innerHTML = ''; return; }
@@ -106,9 +107,9 @@
     $('group').innerHTML = k !== 'sym' ? '' : S.tab === 'urcenie' && !S.finished ? '?' : grp(s.group);
   }
   function load(id) {
-    salt = isSalt(id) || null; if (salt) id = salt.i ? salt.i[0] : 'voda';
+    salt = isSalt(id) || null; if (salt) id = 'voda';
     S.mol = id; m = list.find(x => x.id === id); s = sym(m); S.row = -1; S.el = 0; S.one = false; S.vis = new Set(few() ? allRows() : []); home(); W.k = 0; W.oct = false; restart();
-    View.set(salt && !salt.i ? [] : s.P, m.b && !m.tol ? m.b : null); render(); note(); mark(true); save(); toTop();
+    View.set(salt ? [] : s.P, m.b && !m.tol ? m.b : null); render(); note(); mark(true); save(); toTop();
   }
   function restart() { S.step = 0; S.msg = ''; S.wrong = 0; S.finished = false; }
   const same = (a, b) => a.every((r, i) => r.every((c, j) => Math.abs(c - b[i][j]) < .06));
@@ -135,73 +136,68 @@
       <label class="vis" title="${t.vis}"><input type="checkbox" data-vis="${i}" aria-label="${t.vis}: ${nm1.replace(/<[^>]*>/g, '')}"${S.vis.has(i) ? ' checked' : ''}></label></div>
       ${on ? `${n > 1 ? `<div class="row pickel"><span class="seg" role="group"><button data-one="" aria-pressed="${!S.one}">${t.every(n)}</button><button data-one="1" aria-pressed="${S.one}">${t.single}</button></span><span class="row step"><button data-step="-1" aria-label="${t.prevE}">‹</button>${S.el + 1} ${t.of} ${n}<button data-step="1" aria-label="${t.nextE}">›</button></span></div>${S.one ? '' : `<p class="muted">${t.act1}</p>`}` : ''}
       ${dead ? `<p class="muted">${t.still[r.many ? 'sv' : r.t]}</p>` : ''}<div class="row">${dead && s.linear ? '' : e.ops.map((o, k) => `<button class="go" data-op="${k}">${r.inf && (r.t === 'C' || r.t === 'S') ? t.turn72 + (r.t === 'S' ? t.mir : '') : t.doOp + ' ' + opSym(o)}</button>`).join('')}${r.t === 'i' ? '' : `<button data-look="1">${r.t === 's' ? t.side : t.along}</button>`}</div>` : ''}</div>`;
-    }).join('')}</div>${m.src || m.tol ? `<p class="muted">${t.src[m.tol ? 'o' : m.src]}</p>` : ''}`;
+    }).join('')}</div>${s.ok ? table() : ''}${m.src || m.tol ? `<p class="muted">${t.src[m.tol ? 'o' : m.src]}</p>` : ''}`;
   }
 
   /* ---------- určovanie grupy ---------- */
   function steps() {
-    const g = s.group, q = t.q, has = f => s.rows.some(f), find = f => s.rows.findIndex(f), out = [], yn = (Q, v, row = -1) => ({ q: Q[0], o: [t.yes, t.no], a: v ? 0 : 1, why: Q[1], row });
-    const C = r => r.t === 'C', P = r => r.t === 's', I = r => r.t === 'i';
-    out.push(yn(q.lin, s.linear)); if (s.linear) return out.concat(yn(q.invL, s.hasI, find(I)));
-    const cub = s.fam === 'cubic'; out.push(yn(q.cub, cub, find(r => C(r) && r.n > 2)));
+    const g = s.group, q = t.q, has = f => s.rows.some(f), find = f => s.rows.findIndex(f), out = [], yn = (Q, v, row = -1) => out.push({ q: Q[0], o: [t.yes, t.no], a: v ? 0 : 1, why: Q[v ? 1 : 2], row: v ? row : -1 });
+    const C = r => r.t === 'C', P = r => r.t === 's', I = r => r.t === 'i', deg = n => String(+(360 / n).toFixed(1)).replace('.', ','), hi = Math.max(0, ...s.rows.filter(C).map(r => r.n));
+    const flat = s.rows.some(r => P(r) && r.els.some(e => s.P.every(a => Math.abs(Sym.dot(a.p, e.axis)) < .06))); // rovinná molekula
+    const inv = () => { const x = s.hasI ? 0 : s.P.find(a => !s.P.some(b => b.el === a.el && Math.hypot(...a.p.map((c, i) => c + b.p[i])) < .1)); yn([q.inv[0], q.inv[1], x ? q.inv[2](x.el) : ''], s.hasI, find(I)); };
+    const sig = () => yn([q.sig[0], q.sig[flat ? 3 : 1], q.sig[2]], has(P), flat ? find(r => P(r) && r.els.some(e => s.P.every(a => Math.abs(Sym.dot(a.p, e.axis)) < .06))) : find(P));
+    yn(q.lin, s.linear); if (s.linear) { inv(); return out; }
+    const cub = s.fam === 'cubic', ax = [5, 4, 3].map(n => [n, s.rows.filter(r => C(r) && r.n === n).reduce((a, r) => a + r.els.length, 0)]).filter(x => x[1]);
+    yn([q.cub[0], cub ? q.cub[1](ax.map(([n, k]) => `${k} ${pl(k, li ? 'osu' : 'os', li ? 'osy' : 'osi', li ? 'os' : 'osí')} C${low(n)}`).join(t.and)) : '', q.cub[2](hi)], cub, find(r => C(r) && r.n > 2));
     if (cub) {
-      const mx = Math.max(...s.rows.filter(C).map(r => r.n)); out.push({ q: q.max[0], o: ['C₃', 'C₄', 'C₅'], a: mx - 3, why: q.max[1], row: find(r => C(r) && r.n === mx) });
-      if (g[0] === 'T') { out.push(yn(q.tdm, has(P), find(P))); if (has(P)) out.push(yn(q.tdi, s.hasI, find(I))); } else out.push(yn(q.inv, s.hasI, find(I)));
+      out.push({ q: q.max[0], o: ['C₃', 'C₄', 'C₅'], a: hi - 3, why: q.max[1](low(hi), deg(hi)), row: find(r => C(r) && r.n === hi) });
+      if (g[0] === 'T') { sig(); if (has(P)) inv(); } else inv();
       return out;
     }
-    const cn = has(C); out.push(yn(q.cn, cn, find(C)));
-    if (!cn) { const p = has(P); out.push(yn(q.sig, p, find(P))); if (!p) out.push(yn(q.inv, s.hasI, find(I))); return out; }
-    const n = s.n, o = [...new Set([2, 3, 4, 5, 6, n])].sort((a, b) => a - b), main = find(C); out.push({ q: q.n[0], o: o.map(String), a: o.indexOf(n), why: q.n[1], row: main });
-    const D = s.fam === 'D'; out.push(yn([q.d[0](n), q.d[1]], D, find((r, i) => C(r) && i !== main && r.n === 2)));
-    const h = find(r => P(r) && (r.sfx === 'h' || r.sfx === '(xy)')); out.push(yn(q.sh, h >= 0, h));
-    if (h < 0) { const v = find(P); out.push(yn([q.sv[0](n, pl), q.sv[1]], v >= 0, v)); if (v < 0 && !D) out.push(yn([q.s2n[0](low(2 * n)), q.s2n[1](360 / n / 2)], g[0] === 'S', find(r => r.t === 'S'))); }
+    const cn = has(C); yn([q.cn[0], cn ? q.cn[1](low(hi), deg(hi)) : '', q.cn[2]], cn, find(C));
+    if (!cn) { sig(); if (!has(P)) inv(); return out; }
+    const n = s.n, o = [...new Set([2, 3, 4, 5, 6, n])].sort((a, b) => a - b), main = find(C); out.push({ q: q.n[0], o: o.map(String), a: o.indexOf(n), why: q.n[1](n, deg(n)), row: main });
+    const D = s.fam === 'D'; yn([q.d[0](n), q.d[1], q.d[2]], D, find((r, i) => C(r) && i !== main && r.n === 2));
+    const h = find(r => P(r) && (r.sfx === 'h' || r.sfx === '(xy)')), hf = h >= 0 && s.P.every(a => Math.abs(Sym.dot(a.p, s.rows[h].els[0].axis)) < .06); yn([q.sh[0], q.sh[hf ? 3 : 1], q.sh[2]], h >= 0, h);
+    if (h < 0) { const v = find(P); yn([q.sv[0](n, pl), q.sv[1], q.sv[2]], v >= 0, v); if (v < 0 && !D) { const a = deg(2 * n); yn([q.s2n[0](low(2 * n)), q.s2n[1](a), q.s2n[2](a)], g[0] === 'S', find(r => r.t === 'S')); } }
     return out;
   }
+  const skel = x => /kostra/.test(x.note ? x.note[0] : ''); // symetriu kostry menia až vodíky
   function flow() {
     const st = steps(), done = st.slice(0, S.step), c = st[S.step], score = `<p class="muted">${t.clean(S.solved.length)}</p>`;
-    const hist = done.length ? `<ol class="done">${done.map(x => `<li><span>${x.q}</span><b>${x.o[x.a]}</b></li>`).join('')}</ol>` : '';
+    const hist = done.length ? `<ol class="done">${done.map(x => `<li><span>${x.q}</span><b>${x.o[x.a]}</b><small>${x.why}</small></li>`).join('')}</ol>` : '';
     if (!c) return `<h2>${t.pg}</h2><p class="huge">${grp(s.group)}</p><p class="${S.wrong ? '' : 'good'}">${S.wrong ? t.withErr(S.wrong, pl) : t.noErr}</p><div class="row"><button class="go" id="rnd">${t.rndN}</button><button id="again">${t.again}</button></div><p><a href="#prvky">${t.seeEl}</a></p>${hist}${score}`;
-    return `<h2>${t.find}</h2><p class="muted">${t.stepN(S.step + 1)}</p><p class="q">${c.q}</p><div class="row">${c.o.map((x, i) => `<button data-ans="${i}">${x}</button>`).join('')}</div>${S.msg ? `<p class="bad" role="alert">${t.wrong}${c.why}</p>${c.row >= 0 ? `<button id="hint">${t.show}</button>` : ''}` : ''}${hist}<div class="row"><button id="rnd">${t.rndM}</button></div>${score}`;
+    return `<h2>${t.find}</h2><p class="muted">${t.stepN(S.step + 1)}</p><p class="q">${c.q}</p>${S.msg ? `<p class="bad" role="alert">${t.wrong(c.o[c.a])}${c.why}</p><div class="row"><button class="go" id="nxt">${t.nextQ}</button>${c.row >= 0 ? `<button id="hint">${t.show}</button>` : ''}</div>` : `<div class="row">${c.o.map((x, i) => `<button data-ans="${i}">${x}</button>`).join('')}</div>`}${skel(m) && m.a.some(a => a[0] === 'H') ? `<p class="muted">${t.withH}</p>` : ''}${hist}<div class="row"><button id="rnd">${t.rndM}</button></div>${score}`;
   }
 
-  /* ---------- charaktery a vibrácie ---------- */
+  /* ---------- tabuľka charakterov ---------- */
   const num = x => { const r = Math.round(x); if (Math.abs(x - r) < 1e-6) return String(r).replace('-', '−'); return x.toFixed(3).replace('.', ',').replace('-', '−'); };
-  const sum = l => l.map(x => (x.m > 1 ? x.m : '') + irrep(x.n)).join(' + ');
-  function vibr() {
-    const v = Sym.vibrations(s), hd = `<h2>${t.vib}</h2>`; if (!v) return hd + `<p>${t.noTab(grp(s.group))}</p>`;
-    const cnt = f => v.list.filter(f).reduce((a, x) => a + x.m, 0);
-    return hd + `<p>${s.linear ? '3N − 5' : '3N − 6'} = <b>${v.total}</b> ${t.nm(v.total, pl)} ${t.forN} = ${v.N}</p><p class="q">Γ<sub>vib</sub> = ${sum(v.list)}</p>
-    <ul class="modes">${v.list.map(x => `<li><b>${x.m > 1 ? x.m : ''}${irrep(x.n)}</b><span class="muted">${t.deg(x.d)}</span><span>${x.ir ? `<span class="tag ir">${t.ir}</span>` : ''}${x.ra ? `<span class="tag">${t.ra}</span>` : ''}${x.ir || x.ra ? '' : `<span class="muted">${t.silent}</span>`}</span></li>`).join('')}</ul>
-    <p>${t.act(cnt(x => x.ir), cnt(x => x.ra))}${s.hasI ? t.excl : ''}</p>` + table(v);
-  }
-  function table(v) {
-    const T0 = Sym.TABLES[s.group], hd = `<h2>${t.ct} ${grp(s.group)}</h2>`; if (!T0) return s.linear ? hd + `<p>${t.ctInf}</p>` : '';
-    const hit = new Set(v.list.map(x => x.n)), tr = (n, a) => `<tr><td>${n}</td>${a.map(x => `<td>${num(x)}</td>`).join('')}<td></td><td></td></tr>`;
+  function table() {
+    const T0 = Sym.TABLES[s.group]; if (!T0) return s.linear ? `<p class="muted">${t.ctInf}</p>` : '';
     const h = T0.cols.reduce((a, c) => a + c.c, 0), pair = T0.irr.some(r => T0.cols.reduce((a, c, i) => a + c.c * r.ch[i] ** 2, 0) > 1.5 * h);
-    return hd + `<div class="scroll" tabindex="0" role="region" aria-label="${t.ct}"><table><thead><tr><th>${grp(s.group)}</th>${T0.cols.map(c => `<th>${c.c > 1 ? c.c + ' ' : ''}${col(c.l)}</th>`).join('')}<th class="f">${t.lin}</th><th class="f">${t.quad}</th></tr></thead>
-    <tbody>${T0.irr.map(r => `<tr class="${hit.has(r.n) ? 'hit' : ''}"><td>${irrep(r.n)}</td>${r.ch.map(x => `<td>${num(x)}</td>`).join('')}<td class="f">${r.a.replace(/R([xyz])/g, 'R<sub>$1</sub>')}</td><td class="f">${r.b}</td></tr>`).join('')}</tbody>
-    <tfoot>${tr(t.unm, v.fixed)}${tr('χ(x, y, z)', v.xyz)}${tr('Γ<sub>3N</sub>', v.all)}${tr('Γ<sub>vib</sub>', v.vib)}</tfoot></table></div>
-    <p class="muted">${t.hit}${pair ? t.pairE : ''}${s.group === 'C2v' ? t.c2v : s.group === 'D2h' ? t.d2h : t.zMain}</p>`;
+    return `<details><summary>${t.ct} ${grp(s.group)}</summary><div><div class="scroll" tabindex="0" role="region" aria-label="${t.ct}"><table><thead><tr><th>${grp(s.group)}</th>${T0.cols.map(c => `<th>${c.c > 1 ? c.c + ' ' : ''}${col(c.l)}</th>`).join('')}<th class="f">${t.lin}</th><th class="f">${t.quad}</th></tr></thead>
+    <tbody>${T0.irr.map(r => `<tr><td>${irrep(r.n)}</td>${r.ch.map(x => `<td>${num(x)}</td>`).join('')}<td class="f">${r.a.replace(/R([xyz])/g, 'R<sub>$1</sub>')}</td><td class="f">${r.b}</td></tr>`).join('')}</tbody></table></div>
+    <p class="muted">${s.group === 'C2v' ? t.c2v : s.group === 'D2h' ? t.d2h : t.zMain} ${pair ? t.pairE : ''}</p></div></details>`;
   }
 
   /* ---------- Lewisov vzorec ---------- */
   const lwOpt = () => ({ k: W.k, octet: W.oct, dots: W.dots, label: `${t.lw}: ${name(m)}` });
   function lewis() {
-    const l = m.l, d = Lewis.draw(l, lwOpt()), st = d.s, c = Lewis.count(l), can = Lewis.canOctet(l), sb = st.o.length + st.h.reduce((a, b) => a + b, 0), bp = st.o.reduce((a, b) => a + b, 0) + st.h.reduce((a, b) => a + b, 0), lp = st.f.reduce((a, x) => a + Math.floor(x / 2), 0);
+    const l = m.l, one = W.oct && Lewis.same(l), many = l.r.length && !one, d = Lewis.draw(l, lwOpt()), st = d.s, c = Lewis.count(l), can = Lewis.canOctet(l), sb = st.o.length + st.h.reduce((a, b) => a + b, 0), bp = st.o.reduce((a, b) => a + b, 0) + st.h.reduce((a, b) => a + b, 0), lp = st.f.reduce((a, x) => a + Math.floor(x / 2), 0);
     const seg = (k, v, a, b) => `<span class="seg" role="group"><button data-w="${k}" data-v="" aria-pressed="${!v}">${a}</button><button data-w="${k}" data-v="1" aria-pressed="${!!v}">${b}</button></span>`;
     const odd = {}; l.e.forEach((e, i) => { const n = st.over[i], full = e === 'H' ? 2 : 8; if (n !== full) odd[e + n] = [e, n, n < full]; });
     const sg = (x, y) => `AX<sub>${x}</sub>${y ? 'E' + (y > 1 ? `<sub>${Math.ceil(y)}</sub>` : '') : ''}`;
     $('lw').innerHTML = d.svg.replace('<svg ', `<svg style="width:min(100cqw,100cqh*${(d.w / d.h).toFixed(3)},${(d.w * 2.3).toFixed(0)}px)" `);
-    $('lwt').innerHTML = `${l.r.length ? `<span class="row step" role="group" aria-label="${t.res}"><button data-res="-1" aria-label="${t.prevE}">‹</button><span>${W.k + 1} ${t.of} ${l.r.length + 1}</span><button data-res="1" aria-label="${t.nextE}">›</button></span>` : ''}<button id="big">${t.big}</button>`;
+    $('lwt').innerHTML = `${many ? `<span class="row step" role="group" aria-label="${t.res}"><button data-res="-1" aria-label="${t.prevE}">‹</button><span>${W.k + 1} ${t.of} ${l.r.length + 1}</span><button data-res="1" aria-label="${t.nextE}">›</button></span>` : ''}<button id="big">${t.big}</button>`;
     return `<h2>${t.lw}</h2><div class="opt">${lp ? `<div><span>${t.lp}</span>${seg('dots', W.dots, t.line, t.dots)}</div>` : ''}
-    ${can ? `<div><span>${t.octL}</span>${seg('oct', W.oct, t.ext, t.oct)}</div>` : ''}</div>
-    ${l.r.length ? `<p class="muted">${t.resN(l.r.length + 1)} ${t.resT}</p>` : ''}${l.h && l.e.includes('C') ? `<p class="muted">${t.hc}</p>` : ''}
+    ${can ? `<div><span>${t.octL}</span>${seg('oct', W.oct, t.ext, t.oct)}</div>` : ''}</div>${can ? `<p class="muted">${t.octT}</p>` : ''}
+    ${many ? `<p class="muted">${t.resN(l.r.length + 1)} ${t.resT} ${l.ne ? t.resD : t.resE}${!l.ne && !W.oct && l.m && l.m.length ? ' ' + t.mean(l.m.map(([b, v]) => `${b} ${String(v).replace('.', ',')}`).join(', ')) : ''}</p>` : ''}${l.h && l.e.includes('C') ? `<p class="muted">${t.hc}</p>` : ''}
     <h3>${t.ve}</h3>
     <p>${c.val.map(([e, n, v]) => `${n > 1 ? n + ' · ' : ''}${v}\u00a0(${e})`).join(' + ')}${l.q ? ` ${l.q < 0 ? '+' : '−'} ${Math.abs(l.q)}\u00a0(${t.charge})` : ''} = <b>${c.total}</b></p>
     <p>${t.pairs(bp, lp, pl)} ${t.sp(sb, bp - sb)}${c.rad ? '. ' + t.rad(c.rad, pl) : ''}.</p>
     ${Object.values(odd).filter(x => !(c.rad && x[1] === 7)).map(([e, n, less]) => `<p>${(less ? t.oLess : t.oMore)(e, n)}</p>`).join('')}${m.ln ? `<p>${t.o2}</p>` : ''}
     ${st.c.some(x => x) ? `<p class="muted">${t.fc}</p>` : ''}
-    ${l.v.length ? `<h3>${t.vs}</h3><table class="txt"><thead><tr><th>${t.at}</th><th>${t.type}</th><th>${t.shape}</th></tr></thead><tbody>${l.v.map(([e, X, E, fl, n]) => `<tr><td>${n > 1 ? n + ' × ' : ''}${e}</td><td>${sg(X, E)}</td><td>${fl ? t.planN : t.shapes[X + ',' + (X === 2 && E % 1 ? 1 : E)]}</td></tr>`).join('')}</tbody></table>` : ''}`;
+    ${l.v.length ? `<h3>${t.vs}</h3><table class="txt"><thead><tr><th>${t.at}</th><th>${t.type}</th><th>${t.shape}</th></tr></thead><tbody>${l.v.map(([e, X, E, fl, n]) => `<tr><td>${n > 1 ? n + ' × ' : ''}${e}</td><td>${sg(X, E)}</td><td>${fl ? t.planN : t.shapes[X + ',' + (X === 2 && E % 1 ? 1 : E)]}</td></tr>`).join('')}</tbody></table><p class="muted">${t.axe}</p>` : ''}${!l.q && !m.fx && l.e.length > 1 ? `<p>${t.dip[0]}: ${t.dip[/^C(\d+v?|∞v|s)$/.test(m.g) ? 2 : 1]}.</p>` : ''}`;
   }
 
   /* ---------- názvoslovie ---------- */
@@ -232,13 +228,27 @@
   }
 
   /* ---------- soli a tuhé látky ---------- */
+  const isEl = f => /^[A-Z][a-z]?\^/.test(f), qOf = f => { const k = /\^(\d*)([+-])$/.exec(f); return k ? (+k[1] || 1) * (k[2] === '-' ? -1 : 1) : 0; }, byOx = x => ['ox', 'su', 'ni', 'ka', 'po', 'mx'].includes(x.c.slice(2)) && x.p[0].concat(x.p[1]).every(y => isEl(y[0])), bare = f => f.split('^')[0];
+  const oxS = f => chem(bare(f)) + (qOf(f) ? `<sup>${sgn(qOf(f))}</sup>` : ''); // prvok s oxidačným číslom
+  function broken() { // vzorec rozložený na ióny: počet, značka a slovo z názvu
+    const x = salt, n = sub(x.f).length, ox = byOx(x), w = x.p[2], cell = (k, f, a) => `<li><b>${k > 1 ? `<i>${k}</i>` : ''}${f}</b><small>${nm(a)}</small></li>`;
+    return `<p class="fbig${n > 20 ? ' lg' : ''}" style="--n:${n}"><span>${chem(x.f)}</span></p><ul>${x.p[0].concat(x.p[1]).map(y => cell(y[1], ox ? oxS(y[0]) : chem(y[0]), y[2 + li])).join('')}${w ? cell(w[0], chem('H2O'), w[1 + li]) : ''}</ul>`;
+  }
+  function saltHow() { // postup, ako z iónov vznikne názov
+    const x = salt, T1 = t.sol, [c, a, w] = x.p, all1 = c.concat(a), ox = byOx(x), out = [], f = y => ox ? chem(bare(y[0])) : chem(y[0]);
+    if (all1.some(y => !qOf(y[0]))) return `<h3>${t.how}</h3><p>${T1.num}</p>`;
+    const acid = c[0][0] === 'H^+'; if (acid) out.push(T1.acid);
+    a.forEach(y => { if (!acid) out.push((ox ? T1.anE : T1.an)(f(y), nm(y[2 + li]))); });
+    out.push((ox ? T1.zeroO : T1.zero)(all1.map(y => { const q = qOf(y[0]); return `${y[1]} · (${q > 0 ? '+' : '−'}${Math.abs(q)})`; }).join(' + ')) + (x.pn ? ' ' + T1.two(chem(x.f)) : ''));
+    if (!acid) c.forEach(y => { const v = y[2 + li], e = /(ičitý|ičelý|ičný|ečný|istý|natý|itý|ový|n[ýy])$/.exec(v), q = /^Hg2\^/.test(y[0]) ? 1 : qOf(y[0]); out.push((isEl(y[0]) || /^Hg2\^/.test(y[0])) && e ? T1.suf(bare(y[0]).replace(/\d/, ''), ROM[q], e[1].replace(/y$/, 'ý'), nm(v)) + (/ny$/.test(v) ? T1.short : '') : T1.ktn(chem(y[0]), nm(v))); });
+    if (w) out.push(T1.wat(w[1 + li], w[0], chem(x.f.replace(/·.*/, '').replace(/^\d+/, ''))));
+    return `<h3>${t.how}</h3><ol class="steps">${out.map(y => `<li>${y}</li>`).join('')}</ol>`;
+  }
   function saltCard() {
-    const x = salt, o = L === 'sk' ? 'cs' : 'sk', v = x[L], T1 = t.sol, form = ['ox', 'su', 'ni', 'ka', 'po', 'mx'].includes(x.c.slice(2)), mono = /^([A-Z][a-z]?)\^(\d*)([+-])$/;
-    const z = (x.z || []).map(i => { const k = mono.exec(i); return form && k ? `${k[1]} ${sgn((+k[2] || 1) * (k[3] === '-' ? -1 : 1))}` : chem(i); }), ox = form && (x.z || []).every(i => mono.test(i));
-    const row = (a, b) => b ? `<dt>${a}</dt><dd>${b}</dd>` : '', st = STY[x.st], w = /·(\d*)H2O$/.exec(x.f), hyd = w && /^\S*hydr[aá]t\S*/.exec(v[0]);
-    return `<h2>${nm(v[0])}</h2><dl>${row(t.triv, nm(v[1]))}${row(T1.triv, nm(v[2]))}<dt>${t.other}</dt><dd lang="${o}">${nm(x[o][0])}${x[o][1] ? `, ${nm(x[o][1])}` : ''}${x[o][2] && x[o][2] !== v[2] ? ` (${nm(x[o][2])})` : ''}</dd>${row(t.formula, chem(x.f))}${row(t.cls, T1.cat[x.c.slice(2)])}${row(ox ? T1.oxn : T1.ions, z.join(', '))}</dl>
-    ${hyd ? `<p>${T1.wat(hyd[0], w[1] || 1)}</p>` : ''}
-    <p>${x.n ? T1.aq : x.mk ? T1.mk(chem(x.mk)) : T1.info}</p>
+    const x = salt, o = L === 'sk' ? 'cs' : 'sk', v = x[L], T1 = t.sol, row = (a, b) => b ? `<dt>${a}</dt><dd>${b}</dd>` : '', st = STY[x.st];
+    return `<h2>${nm(v[0])}</h2><dl>${row(t.triv, nm(v[1]))}${row(T1.triv, nm(v[2]))}<dt>${t.other}</dt><dd lang="${o}">${nm(x[o][0])}${x[o][1] ? `, ${nm(x[o][1])}` : ''}${x[o][2] && x[o][2] !== v[2] ? ` (${nm(x[o][2])})` : ''}</dd>${row(t.formula, chem(x.f))}${row(t.cls, T1.cat[x.c.slice(2)])}</dl>
+    ${saltHow()}
+    <p class="muted">${x.n ? T1.aq : x.mk ? T1.mk(chem(x.mk)) : T1.info}</p>
     ${x.i ? `<h3>${T1.parts}</h3><div class="row">${x.i.map(i => list.find(y => y.id === i)).map(y => `<a class="btn" href="${hash('nazvy', y.id)}"><span>${chem(y.f)} ${nm(name(y))}</span></a>`).join('')}</div>` : ''}
     ${st ? `<details><summary>${T1.cr}</summary><div><dl>${[st[li], st[2 + li], st[4], grp(st[5])].map((y, i) => row(T1.crh[i], y.replace(/(\d)\u0304/g, '<span class="bar">$1</span>'))).join('')}</dl></div></details>` : ''}${rulesH()}`;
   }
@@ -246,8 +256,8 @@
   /* ---------- vykreslenie ---------- */
   function render() {
     const k = sec(); $('tabs').querySelectorAll('a').forEach(a => { const o = a.dataset.go, x = salt || m; a.href = url(o === k ? S.tab : SECS[o].tabs[0], o === k || SECS[o].has(x) ? x.id : def(o)); a.dataset.go === k ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
-    S.finished = S.tab === 'urcenie' && S.step >= steps().length; head(); $('main').classList.toggle('wide', S.tab === 'vibracie'); $('main').dataset.tab = S.tab;
-    $('side').innerHTML = salt ? saltCard() : (k === 'sym' ? `<div class="sub" role="navigation" aria-label="${t.subL}">${SECS.sym.tabs.map(x => `<a href="#${x}"${x === S.tab ? ' aria-current="page"' : ''}>${t.sub[x]}</a>`).join('')}</div>` : '') + (s.ok || k !== 'sym' ? '' : `<p class="bad">${t.bad}</p>`) + { prvky: elements, lewis, nazvy: names, urcenie: flow, vibracie: vibr }[S.tab](); paint();
+    S.finished = S.tab === 'urcenie' && S.step >= steps().length; head(); $('main').dataset.tab = S.tab;
+    $('side').innerHTML = salt ? saltCard() : (k === 'sym' ? `<div class="sub" role="navigation" aria-label="${t.subL}">${SECS.sym.tabs.map(x => `<a href="#${x}"${x === S.tab ? ' aria-current="page"' : ''}>${t.sub[x]}</a>`).join('')}</div>` : '') + (s.ok || k !== 'sym' ? '' : `<p class="bad">${t.bad}</p>`) + { prvky: elements, lewis, nazvy: names, urcenie: flow }[S.tab](); paint();
   }
   function texts() {
     t = T[L]; li = L === 'sk' ? 0 : 1; document.documentElement.lang = L; $('homel').href = DIR + (L === 'sk' ? '../' : '../cs/'); document.title = `${t.secT[sec()]} | ChemSymmetry`; $('homel').title = L === 'sk' ? 'Úvodná stránka' : 'Úvodní stránka';
@@ -269,7 +279,7 @@
   const route = () => { if (!m) return; const { tab: h, id } = fromUrl(); if (!h) return; if (secOf(h) !== sec()) into(h, id || keep(secOf(h))); else if (id && id !== cur()) { S.tab = h; load(id); } else if (h !== S.tab) { S.tab = h; S.row = -1; restart(); View.reset(); home(); render(); note(); toTop(); } save(); };
   addEventListener('hashchange', route); addEventListener('popstate', route);
   document.addEventListener('click', e => { const a = e.target.closest('a[data-go]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); if (a.dataset.go !== sec()) go(a.dataset.go); });
-  const random = () => { const o = pool('sym').filter(x => x.id !== S.mol), l = o.filter(x => !S.solved.includes(x.id)), p = l.length ? l : o; load(p[Math.floor(Math.random() * p.length)].id); };
+  const random = () => { const o = pool('sym').filter(x => x.id !== S.mol && !x.fx && !x.tol && !skel(x)), l = o.filter(x => !S.solved.includes(x.id)), p = l.length ? l : o; load(p[Math.floor(Math.random() * p.length)].id); };
   const focusOn = q => { const x = $('side').querySelector(q); x && x.focus({ preventScroll: true }); };
   const see = q => { const x = $('side').querySelector(q); x && x.scrollIntoView({ block: 'nearest' }); return x; };
   $('side').addEventListener('click', e => {
@@ -283,10 +293,11 @@
     else if (d.ans) {
       if (+d.ans === steps()[S.step].a) { S.step++; S.msg = ''; if (S.step >= steps().length && !S.wrong && !S.solved.includes(S.mol)) { S.solved.push(S.mol); store('solved', S.solved); } }
       else { S.wrong++; S.msg = 'x'; }
-      render(); focusOn('button'); see('.bad') || see('.q');
+      render(); focusOn(S.msg ? '#nxt' : 'button'); see('.bad') || see('.q');
     }
     else if (b.id === 'all') { S.vis = new Set(S.vis.size === s.rows.length ? [] : allRows()); S.one = false; render(); focusOn('#all'); }
     else if (b.id === 'back') { View.back(); home(); b.disabled = true; say(t.back0); }
+    else if (b.id === 'nxt') { S.step++; S.msg = ''; render(); focusOn('button'); see('.q'); }
     else if (b.id === 'hint') { const r = s.rows[steps()[S.step].row]; View.show([{ ...r.els[0], name: elName(r) }]); }
     else if (b.id === 'rnd') random();
     else if (b.id === 'again') { restart(); render(); }

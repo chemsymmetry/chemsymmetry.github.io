@@ -21,7 +21,8 @@ const Lewis = (() => {
     const s = bonds(), f = free();
     return { c, o, s, f, h, changed, over: L.e.map((e, i) => f[i] + 2 * s[i]) };
   }
-  const canOctet = L => state(L, 0, true).changed > 0;
+  const canOctet = L => { const s = state(L, 0, true); return s.changed > 0 && !s.f.some(x => x % 2); };
+  const same = L => { const k = i => { const s = state(L, i, true); return s.c + '|' + s.o; }, a = k(0); return L.r.every((_, i) => k(i + 1) === a); }; // v zápise s oktetom často všetky rezonančné zápisy splynú
   function count(L) {
     const s = state(L), m = {}; const add = (e, n) => { m[e] = (m[e] || 0) + n; };
     L.e.forEach((e, i) => { add(e, 1); if (s.h[i]) add('H', s.h[i]); });
@@ -81,6 +82,6 @@ const Lewis = (() => {
     const w = box[2] - box[0] + 8, h = box[3] - box[1] + 8;
     return { svg: `<svg class="lw" viewBox="${(box[0] - 4).toFixed(1)} ${(box[1] - 4).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}" role="img" aria-label="${esc(label)}"><g class="lw-b">${out.join('')}</g>${top.join('')}</svg>`, w, h, s };
   }
-  return { draw, state, count, canOctet, VAL, METAL };
+  return { draw, state, count, canOctet, same, VAL, METAL };
 })();
 if (typeof module !== 'undefined') module.exports = Lewis;

@@ -51,7 +51,6 @@ header .seg{border:0}header .seg button{color:var(--dim);font-size:.9375rem;padd
 .seg button:focus-visible{outline-offset:-3px}
 
 main{display:grid;grid-template-columns:19.5rem minmax(0,1fr) 27.5rem;grid-template-rows:minmax(0,1fr);flex:1 1 0;min-height:0;overflow:hidden}
-main.wide{grid-template-columns:19.5rem minmax(0,2fr) minmax(0,3fr)}
 main>*{min-width:0;min-height:0}
 .list{border-right:1px solid var(--line);display:flex;flex-direction:column}
 .find{padding:1rem 1rem .25rem;display:grid;gap:.5rem;border-bottom:1px solid var(--line)}
@@ -84,8 +83,11 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor
 canvas:active{cursor:grabbing}
 canvas:focus-visible{outline-offset:-3px}
 #wait{position:absolute;inset:auto 1.5rem 50%;text-align:center;color:var(--muted)}
-#nomol{position:absolute;inset:0 1.5rem;display:grid;place-content:center;text-align:center;font-size:clamp(2.5rem,13cqw,6rem);font-weight:600;letter-spacing:-.035em;line-height:1.1;overflow-wrap:anywhere}
-.nomol .tools,.nomol canvas,.nomol #wait{visibility:hidden}.nomol #formula{display:none}
+#nomol{position:absolute;inset:0;padding:0 1rem;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:clamp(1rem,5cqh,2.5rem);text-align:center;overflow:auto}#nomol[hidden]{display:none}
+#nomol .fbig{margin:0;font-size:clamp(1.1rem,calc(150cqw / var(--n)),5.5rem);font-weight:600;letter-spacing:-.03em;line-height:1.15;white-space:nowrap}
+#nomol ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:.75rem clamp(1rem,5cqw,2.75rem)}
+#nomol li{display:flex;flex-direction:column;align-items:center;gap:.2rem;max-width:min(16rem,42cqw)}#nomol li b{font-size:clamp(1.15rem,4.5cqw,1.75rem);font-weight:500;white-space:nowrap}#nomol li i{font-style:normal;color:var(--muted);margin-right:.35em}#nomol li small{font-size:.9rem;color:var(--muted);overflow-wrap:anywhere}
+.nomol .view{container-type:size}.nomol .tools,.nomol canvas,.nomol #wait{visibility:hidden}.nomol #formula{display:none}
 /* Lewisov vzorec je hlavný obrázok svojej časti */
 #lw,#lwt{display:none}
 #lw{position:absolute;inset:.75rem 1.75rem;container-type:size;place-items:center}#lw svg{max-width:none}
@@ -125,11 +127,7 @@ button:disabled{opacity:.45;cursor:default;border-color:var(--line)}
 .q{font-size:1.0625rem;font-weight:500}
 .huge{font-size:4.5rem;font-weight:600;letter-spacing:-.03em;line-height:1.05;color:var(--acc)}
 .done{list-style:none;border-top:1px solid var(--line)}
-.done li{display:flex;justify-content:space-between;gap:1rem;padding:.5rem 0;border-bottom:1px solid var(--line);font-size:.9375rem}
-.modes{list-style:none}
-.modes li{display:grid;grid-template-columns:4.5rem 1fr auto;gap:.75rem;align-items:center;padding:.45rem 0;border-bottom:1px solid var(--line)}
-.tag{display:inline-block;padding:0 .5rem;border:1px solid var(--line2);border-radius:6px;font-size:.8125rem;margin-left:.25rem}
-.tag.ir{border-color:#ededed;color:#161616;background:#ededed}
+.done li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.15rem 1rem;padding:.6rem 0;border-bottom:1px solid var(--line);font-size:.9375rem}.done li span{flex:1}.done li small{flex:0 0 100%;color:var(--muted);font-size:.8125rem;line-height:1.45}
 .scroll{overflow-x:auto;scrollbar-width:thin}
 table{border-collapse:collapse;font-size:.9375rem;font-variant-numeric:tabular-nums}
 th,td{padding:.45rem .55rem;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line);font-weight:400}
@@ -137,7 +135,6 @@ th{color:var(--muted)}
 th:first-child,td:first-child,.f,.txt td,.txt th{text-align:left}
 th:first-child,td:first-child{padding-left:.25rem}
 .txt{width:100%}.txt td,.txt th{white-space:normal;vertical-align:top}
-.hit td:first-child{color:#fff;font-weight:600}.hit{background:var(--up)}
 tfoot td{color:var(--muted)}tfoot td:first-child{white-space:normal;min-width:5.5rem}
 
 .lw{display:block;max-width:100%;height:auto;color:var(--fg)}
@@ -181,12 +178,12 @@ label{font-size:.9375rem;font-weight:500}
 @container (max-width:470px){.tools .l{display:none}.tools .s{display:inline}.tools svg.s{display:block;margin:auto}}
 @media (min-width:1800px){:root{font-size:18px}}
 @media (min-width:2400px){:root{font-size:21px}}
-@media (max-width:1279px){main{grid-template-columns:18.5rem minmax(0,1fr) 24rem}main.wide{grid-template-columns:18.5rem minmax(0,2fr) minmax(0,3fr)}}
-@media (max-width:1099px){nav{gap:0}nav a{padding:0 .75rem}main{grid-template-columns:18.5rem minmax(0,1fr) 21.5rem}main.wide{grid-template-columns:17.5rem minmax(0,2fr) minmax(0,3fr)}}
+@media (max-width:1279px){main{grid-template-columns:18.5rem minmax(0,1fr) 24rem}}
+@media (max-width:1099px){nav{gap:0}nav a{padding:0 .75rem}main{grid-template-columns:18.5rem minmax(0,1fr) 21.5rem}}
 
 /* tablet nastojato: zoznam vľavo na celú výšku, model hore, panel pod ním */
 @media (min-width:700px) and (max-width:1099px) and (orientation:portrait){
-  main,main.wide{grid-template-columns:clamp(15.5rem,33vw,20rem) minmax(0,1fr);grid-template-rows:minmax(0,46fr) minmax(0,54fr)}
+  main{grid-template-columns:clamp(15.5rem,33vw,20rem) minmax(0,1fr);grid-template-rows:minmax(0,46fr) minmax(0,54fr)}
   .list{grid-row:1/3}
   .find .nowrap:has(select){flex-wrap:wrap}
   .side{border-left:0;border-top:1px solid var(--line)}
@@ -202,7 +199,7 @@ label{font-size:.9375rem;font-weight:500}
   header{padding:0 1rem;gap:.75rem;min-height:48px}
   nav{gap:0}nav a{padding:0 clamp(.5rem,1.4vw,.9rem)}
   h1 a span{display:none}
-  main,main.wide{grid-template-columns:minmax(0,46fr) minmax(0,54fr)}
+  main{grid-template-columns:minmax(0,46fr) minmax(0,54fr)}
   .pick{display:flex;padding:.5rem .75rem 0}
   .side{padding:1rem 1.25rem 1.5rem}
   .find{grid-template-columns:1fr 1fr;padding-top:.6rem}.find .between{grid-column:1/-1}
@@ -220,10 +217,10 @@ label{font-size:.9375rem;font-weight:500}
   nav a:hover{color:var(--fg)}
   nav svg{display:block}
   nav a[aria-current]{color:#fff;background:none}
-  main,main.wide{display:block;flex:none;overflow:visible}
+  main{display:block;flex:none;overflow:visible}
   .pick{display:flex;padding:.5rem .75rem 0}
   .stage{height:clamp(290px,47svh,430px);position:sticky;top:0;z-index:3;border-bottom:1px solid var(--line)}
-  main:is([data-tab=nazvy],[data-tab=vibracie]) .stage{position:relative;height:clamp(240px,36svh,340px)}
+  main[data-tab=nazvy] .stage{position:relative;height:clamp(240px,36svh,340px)}
   main[data-tab=lewis] .stage{position:relative;height:clamp(330px,56svh,480px)}
   .side{border:0;padding:1.1rem 1rem 1.75rem;overflow:visible}
   .items button{min-height:52px}
@@ -237,7 +234,7 @@ label{font-size:.9375rem;font-weight:500}
   #lclose{display:block;flex:none}
   .cap{position:absolute;z-index:1;top:3.9rem;left:1rem;padding:0;pointer-events:none}
   .cap>div{display:none}#group{font-size:1.5rem}#group:empty{display:none}#lwv{pointer-events:auto}#lwv button{min-height:40px;padding:0 .8rem;font-size:.875rem}
-  #lw{inset:3.4rem 1rem .25rem}#lwt{padding:0 .75rem .6rem;min-height:0}
+  #lw{inset:3.4rem 1rem .25rem}#nomol{inset:3.4rem 0 .25rem}#nomol{gap:.45rem;padding:0 .75rem}#nomol .fbig{font-size:clamp(1.1rem,min(calc(150cqw / var(--n)),24cqh),5.5rem)}#nomol ul{gap:.3rem 1.1rem}#nomol li{gap:0;max-width:62cqw}#nomol li b{font-size:1.0625rem}#nomol li small{font-size:.75rem;line-height:1.25}#nomol .lg+ul small{display:none}#lwt{padding:0 .75rem .6rem;min-height:0}
   .view{min-height:0}
   #say{font-size:.8125rem;line-height:1.35;min-height:2.3rem;padding:0 3.4rem .3rem}
   .tools{position:absolute;inset:auto .25rem .25rem;padding:0;gap:0;display:grid;grid-template:repeat(3,44px)/44px 1fr 44px;grid-auto-flow:column;pointer-events:none}

@@ -26,7 +26,6 @@ a:hover{text-decoration-style:solid;text-decoration-color:currentColor}
 .links{display:flex;flex-wrap:wrap;gap:.25rem 1.75rem}.links a{display:inline-flex;align-items:center;min-height:44px;color:var(--mid)}.links a:hover{color:var(--fg)}
 .go{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 1.25rem;border:1px solid var(--line2);border-radius:99px;background:none;color:var(--fg);font:500 1rem/1 Geist,system-ui,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background .15s,border-color .15s}
 .go:hover{background:var(--up);border-color:#6a6a6a}
-
 /* hlavička */
 header{position:sticky;top:0;z-index:6;background:rgb(22 22 22/.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 header .in{display:flex;align-items:center;gap:1.75rem;min-height:4.25rem}
@@ -41,7 +40,6 @@ header nav a:hover,header nav a[aria-current]{color:var(--fg)}
 .lang a:hover,.lang a[aria-current]{color:var(--fg)}
 header .go{min-height:44px;padding:0 1.1rem;font-size:.9375rem}
 .menu{display:none}
-
 /* úvod: živá molekula za nadpisom */
 .hero{position:relative;display:flex;align-items:center;min-height:min(56rem,max(40rem,calc(100svh - 4.3rem)));overflow:hidden}
 #hero3d{position:absolute;inset:0;width:100%;height:100%;cursor:grab;opacity:0;transition:opacity .24s}
@@ -66,12 +64,10 @@ header .go{min-height:44px;padding:0 1.1rem;font-size:.9375rem}
 .hero .links{justify-content:center;margin-top:1.5rem}.hero .secs{gap:.5rem}.hero .secs a{padding:0 1.15rem;border:1px solid #6a6a6a;border-radius:99px;background:rgb(22 22 22/.88);color:#fff;font-weight:500;text-decoration:none;text-shadow:none}.hero .secs a:hover{background:#ededed;border-color:#ededed;color:#161616}.hero .links a{color:#c8c8c8;text-shadow:0 0 10px #161616,0 0 4px #161616,0 0 2px #161616}.hero .pills a{background:rgb(27 27 27/.74);color:#cfcfcf}.hero .pills a:hover{background:#333;color:#fff}.pills sub{font-size:.78em}
 .now{z-index:2;position:absolute;left:1.5rem;bottom:1.5rem;gap:.5rem}
 .no3d .now{display:none}
-
 /* pásy */
 .band{padding-block:clamp(4rem,7vw,7rem)}
 .band+.band{border-top:1px solid var(--line)}
 .band h2+.lead{max-width:40rem;margin-top:1rem}
-
 /* známe molekuly */
 .tiles{list-style:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.75rem;margin-top:2.5rem}
 .tiles a{position:relative;display:block;height:100%;padding:0 1rem 1rem;border:1px solid var(--line);border-radius:18px;background:var(--card);text-decoration:none;overflow:hidden;transition:border-color .2s,background .2s}
@@ -80,7 +76,6 @@ header .go{min-height:44px;padding:0 1.1rem;font-size:.9375rem}
 .tiles a:hover img{transform:scale(1.06)}
 .tiles b{display:block;line-height:1.3;font-weight:500;overflow-wrap:anywhere}.tiles span{display:block;color:var(--mid);font-size:.9375rem}
 .tiles i{position:absolute;top:.8rem;right:1rem;font-style:normal;color:var(--mid);font-size:.9375rem}
-
 /* jedna molekula, päť pohľadov */
 .part{margin-top:4rem;scroll-margin-top:6rem}.lead+.part{margin-top:3rem}
 .ph{display:flex;align-items:center;gap:.5rem 1.25rem;flex-wrap:wrap}.ph h3{font-size:1.875rem;letter-spacing:-.03em}.ph>p{color:var(--mid)}.ph .links{margin-left:auto;align-items:center}
@@ -88,7 +83,7 @@ header .go{min-height:44px;padding:0 1.1rem;font-size:.9375rem}
 .bento article{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:22px;background:var(--card);padding:1.75rem;min-width:0}
 .bento article p{color:var(--mid);margin-top:.5rem;max-width:34rem}
 .bento .links{margin-top:auto!important;padding-top:1rem;margin-bottom:-.5rem}
-.c-sym{grid-column:span 7}.c-det{grid-column:span 5}.c-nam,.c-lew,.c-vib{grid-column:1/-1}
+.c-sym{grid-column:span 7}.c-det{grid-column:span 5}.c-nam,.c-lew{grid-column:1/-1}
 .demo{position:relative;flex:1;min-height:23rem;margin:-1.75rem -1.75rem 0}
 #ops3d{position:absolute;inset:0;width:100%;height:100%;cursor:grab}#ops3d:active{cursor:grabbing}
 .ops{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem}
@@ -106,11 +101,7 @@ header .go{min-height:44px;padding:0 1.1rem;font-size:.9375rem}
 .word span:last-child b{border-color:#fff}
 .word small{display:block;max-width:11rem;padding:.7rem .75rem 0 0;color:var(--mid);font-size:.9375rem;line-height:1.4}
 .fig{display:grid;place-items:center;min-height:13rem}
-.c-vib,.c-lew,.c-nam{display:grid!important;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:1.5rem 3rem;align-items:center}
-.irr{list-style:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
-.irr li{padding:.5rem 0 .5rem 1.1rem;border-left:1px solid var(--line)}
-.irr b{display:block;font-size:1.75rem;letter-spacing:-.03em;font-weight:500}.irr span{display:block;margin-top:.35rem;color:var(--mid);font-size:.9375rem}
-
+.c-lew,.c-nam{display:grid!important;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:1.5rem 3rem;align-items:center}
 /* register látok */
 .index{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3rem 4rem;margin-top:3rem}
 .index ul{list-style:none;margin-top:1rem}
@@ -118,7 +109,6 @@ header .go{min-height:44px;padding:0 1.1rem;font-size:.9375rem}
 .index li a:hover{color:#fff}.index i{font-style:normal;color:var(--dim);font-variant-numeric:tabular-nums}
 .gh{margin-top:3.5rem}.gh+.pills a{color:var(--mid)}
 .src{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:1rem 4rem}.src p{color:var(--mid);max-width:42rem;font-size:1.0625rem}.src .links{margin-top:.75rem}
-
 /* podstránky */
 .mast{position:relative;border-bottom:1px solid var(--line);overflow:hidden}
 .mast img{position:absolute;left:50%;top:50%;width:26rem;height:26rem;transform:translate(-50%,-50%);opacity:.34;pointer-events:none}
@@ -155,7 +145,6 @@ summary::-webkit-details-marker{display:none}
 .tabs summary::after{content:"+";color:var(--dim);font-size:1.3rem;font-weight:400}
 .tabs details[open] summary::after{content:"−"}
 .tabs details p{margin-top:.75rem}
-
 /* zoznamy látok */
 #none{margin-bottom:2rem}
 .chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}
@@ -166,25 +155,21 @@ summary::-webkit-details-marker{display:none}
 .mols a{display:flex;align-items:baseline;gap:.9rem;height:100%;padding:.7rem 0;border-bottom:1px solid var(--line);line-height:1.4;text-decoration:none;color:var(--mid);transition:color .12s}
 .mols b{flex:0 0 7rem;overflow-wrap:anywhere;color:var(--fg);font-weight:500}.mols span{flex:1;min-width:0;overflow-wrap:anywhere}.mols i{font-style:normal;color:var(--dim)}
 .mols a:hover,.mols a:hover i{color:#fff}
-
 .lw{display:block;max-width:100%;height:auto;color:var(--fg)}
 .lw text{font:500 16px Geist,system-ui,sans-serif;fill:currentColor}
 .lw line{stroke:#a6a6a6;stroke-width:1.5;stroke-linecap:round}
 .lw .lw-l{stroke:#fff;stroke-width:2.2}
 .lw-r,.lw-p{fill:#fff}.lw .lw-s{font-size:11px}.lw .lw-q{font-size:10px}
 .lw-c{fill:none;stroke:var(--dim);stroke-width:.8}
-
 footer{border-top:1px solid var(--line);padding:3rem 0}
 footer .in{display:flex;justify-content:space-between;gap:2rem 4rem;flex-wrap:wrap}
 footer p{color:var(--dim);margin-top:.25rem;max-width:20rem;font-size:.9375rem}
 footer nav{display:grid;grid-template-columns:repeat(4,auto);gap:0 2.5rem}
 footer nav a{display:flex;align-items:center;min-height:44px;color:var(--mid);text-decoration:none;font-size:.9375rem}footer nav a:hover{color:#fff}
-
 @media (pointer:coarse){.mols a{min-height:48px;align-items:center}.pills a,.chips a,.now{min-height:44px}#hero3d{pointer-events:none}}
 @media (min-width:1800px){html{font-size:18px}}
 @media (min-width:2400px){html{font-size:22px}}
 @media (max-width:1180px){header .in{gap:1.1rem}header nav{gap:1.1rem;font-size:.9375rem}.lang{padding-left:.6rem}}
-
 /* tablet: odkazy sú viditeľné v druhom riadku */
 @media (min-width:700px) and (max-width:1023px) and (min-height:500px){
   html{scroll-padding-top:8rem}
@@ -195,11 +180,10 @@ footer nav a{display:flex;align-items:center;min-height:44px;color:var(--mid);te
   .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
   .c-sym,.c-det{grid-column:1/-1}
   .word b{font-size:clamp(3rem,8vw,4.5rem)}
-  .c-vib,.c-nam{grid-template-columns:minmax(0,1fr)}
+  .c-nam{grid-template-columns:minmax(0,1fr)}
   .index{gap:3rem 2.5rem}
   footer nav{grid-template-columns:repeat(2,auto)}
 }
-
 /* telefón: odkazy sú v menu */
 @media (max-width:699px),(max-width:999px) and (max-height:499px){
   header nav,header .in>.go{display:none}
@@ -229,7 +213,7 @@ footer nav a{display:flex;align-items:center;min-height:44px;color:var(--mid);te
   .demo{min-height:19rem;margin:-1.25rem -1.25rem 0}
   .word{display:block}.word span,.word span:first-child{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:1rem;margin:0;border-bottom:1px solid var(--line);padding:.6rem 0}
   .word b{border:0;font-size:2.35rem;padding:0;margin:0}.word small{padding:0;text-align:right;justify-self:end}
-  .c-vib,.c-lew,.c-nam{grid-template-columns:minmax(0,1fr)}.irr{grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem 0}
+  .c-lew,.c-nam{grid-template-columns:minmax(0,1fr)}
   .index,.src{grid-template-columns:minmax(0,1fr);gap:2.5rem}.src{gap:1rem}
   .index li a{min-height:48px;align-items:center}
   .mast .in{min-height:18rem;padding-block:2.25rem}.mast img{width:20rem;height:20rem}
@@ -253,7 +237,6 @@ footer nav a{display:flex;align-items:center;min-height:44px;color:var(--mid);te
   .hero{min-height:calc(100svh - 3.8rem)}.hero .in{padding-block:1.25rem 1.5rem}.hero h1{font-size:2rem}.hero .lead{font-size:1rem;margin-top:.7rem}.hero .ask{margin-top:1rem}.hero .pills{margin-top:.8rem}.hero .links{margin-top:.4rem}.now{display:none}
   .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
   .c-sym,.c-det{grid-column:1/-1}.demo{min-height:16rem}
-  .c-vib{grid-template-columns:minmax(0,1fr)}
   .mast .in{min-height:0;padding-block:1.75rem}.mast h1{font-size:2rem}.mast .lead{margin-top:.6rem}.mast .ask{margin-top:1rem}.mast img{width:17rem;height:17rem}
   .three{gap:1rem}.mols{grid-template-columns:repeat(2,minmax(0,1fr))}
 }

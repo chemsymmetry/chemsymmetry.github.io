@@ -78,8 +78,8 @@ for (const l of ['sk', 'cs']) {
   const c = C[l];
   /* úvod */
   page(l, 'home', c.home.title, c.home.desc(N), ({ t, app, to, up, li }) => {
-    const h = c.home, r = h.rows, q = t.q, X = get('xef4'), xs = Sym.analyze(X.a, .02), vib = Sym.vibrations(xs).irr.filter(x => x.m), lc = Lewis.count(X.l).total, steps = [[q.lin[0], t.no], [q.cub[0], t.no], [q.cn[0], t.yes], [q.n[0], '4'], [q.d[0](4), t.yes], [q.sh[0], t.yes]];
-    if (vib.map(x => x.n).join() !== 'A1g,B1g,B2g,A2u,B2u,Eu' || lc !== 36 || X.g !== 'D4h') throw Error('XeF4');
+    const h = c.home, r = h.rows, q = t.q, X = get('xef4'), xs = Sym.analyze(X.a, .02), lc = Lewis.count(X.l).total, steps = [[q.lin[0], t.no], [q.cub[0], t.no], [q.cn[0], t.yes], [q.n[0], '4'], [q.d[0](4), t.yes], [q.sh[0], t.yes]];
+    if (lc !== 36 || X.g !== 'D4h') throw Error('XeF4');
     const two = a => `${a[0]} <em>${a[1]}</em>`, txt = k => `${r[k][0] ? `<h4>${r[k][0]}</h4>` : ''}<p>${nb(r[k][1])}</p>`, more = tab => `<p class="links"><a href="${app(tab)}">${h.try}</a></p>`;
     const part = (k, n, read) => `<section class="part" id="${DIRS[k]}"><div class="ph"><h3>${c.nav[read]}</h3><p>${h.partT[k](n)}</p><p class="links"><a class="go" href="${app('', k)}">${h.partO}</a><a href="${to(read)}">${h.read}</a></p></div>`;
     const TL = 'voda amoniak metan co2 benzen sf6 etanol kofein ferocen c60 cyklohexan h2so4'.split(' '), CH = ['kofein', 'benzen', 'voda', 'ferocen', 'sf6', 'etanol'];
@@ -95,8 +95,7 @@ for (const l of ['sk', 'cs']) {
 <section class="band"><div class="in"><h2>${two(h.five)}</h2><p class="lead">${nb(h.fiveT)}</p>
 ${part('sym', SYM, 'grp')}<div class="bento">
 <article class="c-sym"><div class="demo"><canvas id="ops3d" role="img" aria-label="${esc(r.sym[2])}"></canvas></div><div class="ops" role="group" aria-label="${esc(r.sym[3])}">${OPS.map(([a, o], k) => `<button data-op="${esc(JSON.stringify(o))}" data-say="${esc(r.sym[4][k])}" aria-pressed="false">${a}</button>`).join('')}</div><p id="opsay" aria-live="polite">${r.sym[4][0]}</p>${txt('sym')}${more('#prvky/xef4')}</article>
-<article class="c-det">${txt('det')}<ol class="qa">${steps.map(([a, b]) => `<li><span>${a.replace(/ (s|n|>) (?=n|>|\d)/g, m => '\u00a0' + m.trim() + '\u00a0')}</span><b>${b}</b></li>`).join('')}<li class="res"><span>${r.det[2]}</span><b>${grp('D4h')}</b></li></ol>${more('#urcenie/xef4')}</article>
-<article class="c-vib"><div>${txt('vib')}${more('#vibracie/xef4')}</div><ul class="irr">${vib.map(x => `<li><b>${x.m > 1 ? x.m : ''}${irrep(x.n)}</b><span>${x.ir ? 'IČ' : x.ra ? 'Raman' : h.none}</span></li>`).join('')}</ul></article></div></section>
+<article class="c-det">${txt('det')}<ol class="qa">${steps.map(([a, b]) => `<li><span>${a.replace(/ (s|n|>) (?=n|>|\d)/g, m => '\u00a0' + m.trim() + '\u00a0')}</span><b>${b}</b></li>`).join('')}<li class="res"><span>${r.det[2]}</span><b>${grp('D4h')}</b></li></ol>${more('#urcenie/xef4')}</article></div></section>
 ${part('lew', LEW, 'lew')}<div class="bento"><article class="c-lew"><div>${txt('lew')}</div><div class="fig">${lw('xef4', 0, 1.6, `${c.nav.lew}: ${X[l][0]}`)}</div></article></div></section>
 ${part('nam', NAM, 'nam')}<div class="bento"><article class="c-nam"><div>${txt('nam')}</div><p class="word" aria-label="${X[l][0]}">${r.nam[2].map(([a, b]) => `<span><b>${a}</b><small>${b}</small></span>`).join('')}</p></article></div></section>
 </div></section>
@@ -175,7 +174,7 @@ ${cats.map(n => `<section class="cat" id="${n}"><h2>${names[n]} <small>${L0.filt
 
 /* ---------- aplikácia, chybová stránka, mapa stránky ---------- */
 const APP = {
-  sym: ['Symetria molekúl v 3D', `Prvky a operácie symetrie, určenie bodovej grupy a vibrácie ${SYM} molekúl a iónov v 3D. V slovenčine a češtine.`],
+  sym: ['Symetria molekúl v 3D', `Prvky a operácie symetrie, určenie bodovej grupy a tabuľky charakterov ${SYM} molekúl a iónov v 3D. V slovenčine a češtine.`],
   lew: ['Lewisove vzorce molekúl a iónov', `${LEW} Lewisových vzorcov s voľnými pármi, formálnymi nábojmi, rezonančnými štruktúrami a tvarom podľa VSEPR. V slovenčine a češtine.`],
   nam: ['Chemické názvoslovie: názvy a vzorce látok', `Slovenské a české názvy ${NAM} molekúl, iónov, solí a tuhých látok, pri väčšine aj s vysvetlením, ako názov vzniká.`]
 };

@@ -8,7 +8,7 @@ Webová aplikácia o symetrii molekúl pre vysokoškolskú chémiu, v slovenčin
 - 2156 solí a iných tuhých látok s názvom, iónmi a pri známych štruktúrach so symetriou kryštálu
 - Lewisove vzorce, rezonančné štruktúry a tvar podľa VSEPR
 - slovenské a české názvoslovie
-- tabuľky charakterov a rozklad vibrácií
+- tabuľky charakterov
 
 Geometrie molekúl sú vypočítané alebo idealizované, nie namerané. Použité zdroje sú v aplikácii v okne „Zdroje a overenie“.
 
