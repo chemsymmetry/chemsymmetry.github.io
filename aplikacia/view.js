@@ -125,7 +125,7 @@ const View = (() => {
     if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) setZoom(d / pinch); pinch = d; }
   });
   for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, e => { pts.delete(e.pointerId); pinch = 0; });
-  cv.addEventListener('wheel', e => { if (!e.ctrlKey && document.documentElement.scrollHeight > innerHeight + 2) return; // kde sa stránka posúva, koliesko nepribližuje
+  cv.addEventListener('wheel', e => { if (!e.ctrlKey && (document.documentElement.scrollHeight > innerHeight + 2 || cv.closest('[data-sec=kar]'))) return; // kde sa stránka posúva, koliesko nepribližuje
     e.preventDefault(); setZoom(Math.exp(-e.deltaY * .01)); }, { passive: false });
   cv.addEventListener('keydown', e => { const k = { ArrowLeft: [-.12, 0], ArrowRight: [.12, 0], ArrowUp: [0, -.12], ArrowDown: [0, .12] }[e.key]; if (k) { e.preventDefault(); turn(...k); } });
   $('zin').onclick = () => setZoom(1.25); $('zout').onclick = () => setZoom(.8); $('home').onclick = () => { cancelAnimationFrame(lk); world.quaternion.copy(HOME); zoom = 1; draw(); };

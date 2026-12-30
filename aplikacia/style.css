@@ -100,10 +100,10 @@ main[data-view=lw] #lw{display:grid}main[data-view=lw] #lwt{display:flex}main[da
 main[data-view=lw] #say,main[data-view=none] #say{display:block;padding-bottom:1.25rem}main:is([data-view=lw],[data-view=none]) #say:empty{display:none}
 /* izoméry na ploche */
 .izo .tools,.izo #say{display:none}#nomol.izv{display:block;text-align:left;padding:0 1.5rem 2rem}.izs{margin-top:1.75rem}.izs:first-child{margin-top:1.25rem}.izs h3{margin:0 0 .35rem;font-size:1.25rem;font-weight:600;letter-spacing:-.01em}.izs p{margin:.25rem 0;max-width:46rem;color:var(--muted);font-size:.9375rem;line-height:1.5}.izs p b,.izs p i{color:var(--fg);font-weight:500}
-#nomol .izg{display:grid;grid-template-columns:repeat(auto-fill,minmax(12.5rem,1fr));gap:.75rem;margin:.9rem 0 0;justify-content:stretch}#nomol .izg li{display:grid;align-items:stretch;max-width:none;border:1px solid var(--line);border-radius:12px;gap:0;overflow:hidden}
-#nomol .izg .izp{grid-column:span 2;grid-template-columns:1fr 1fr}.izp>*+*{border-left:1px dashed #6a6a6a}
+.izg.izg{display:grid;grid-template-columns:repeat(auto-fill,minmax(12.5rem,1fr));gap:.75rem;margin:.9rem 0 0;justify-content:stretch}.izg.izg li{display:grid;align-items:stretch;max-width:none;border:1px solid var(--line);border-radius:12px;gap:0;overflow:hidden}
+.izg.izg .izp{grid-column:span 2;grid-template-columns:1fr 1fr}.izp>*+*{border-left:1px dashed #6a6a6a}
 .izg li>*{display:flex;flex-direction:column;align-items:center;gap:.3rem;padding:.75rem;text-align:center;color:var(--fg);text-decoration:none;min-width:0}.izg a:hover{background:#ffffff0a}.izg a b{text-decoration:underline;text-decoration-color:#6a6a6a;text-underline-offset:.2em}
-.izd{display:grid;place-items:center;width:100%;height:9.5rem}.izd svg{max-width:100%;max-height:9.5rem}.izf+b{margin-top:auto}#nomol .izg li b{font-size:.9375rem;font-weight:500;line-height:1.35;white-space:normal;overflow-wrap:anywhere}#nomol .izg li small{font-size:.8125rem;line-height:1.35}.izg em{font-size:.75rem;color:var(--bg);background:var(--fg);border-radius:99px;padding:.1rem .6rem}.izf{font-size:1.25rem;font-weight:500;padding:.75rem 0;margin:auto 0;overflow-wrap:anywhere}
+.izd{display:grid;place-items:center;width:100%;height:9.5rem}.izd svg{max-width:100%;max-height:9.5rem}.izf+b{margin-top:auto}.izg.izg li b{font-size:.9375rem;font-weight:500;line-height:1.35;white-space:normal;overflow-wrap:anywhere}.izg.izg li small{font-size:.8125rem;line-height:1.35}.izg em{font-size:.75rem;color:var(--bg);background:var(--fg);border-radius:99px;padding:.1rem .6rem}.izf{font-size:1.25rem;font-weight:500;padding:.75rem 0;margin:auto 0;overflow-wrap:anywhere}
 .izl{list-style:none;margin:0 0 .75rem;padding:0}.izl li{display:flex;justify-content:space-between;gap:1rem;padding:.4rem 0;border-bottom:1px solid var(--line)}.izl span{color:var(--muted)}
 /* druhy vzorcov */
 span.on{display:inline-block;text-align:center;vertical-align:baseline}span.on>i,span.on>span{display:block}#nomol span.on>i{margin:0}span.on>i{font-style:normal;font-size:.4em;font-weight:500;line-height:1.15;letter-spacing:0;min-width:1.8em;text-align:center;white-space:nowrap}.on.w>i{min-width:3.1em}
@@ -216,7 +216,7 @@ label{font-size:.9375rem;font-weight:500}
 }
 /* tablet: model má čo najviac miesta, ovládanie je v rohoch a údaje v jednom riadku */
 @media (min-width:700px) and (max-width:1399px) and (min-height:500px) and (pointer:coarse),(min-width:700px) and (max-width:1099px) and (orientation:portrait){
-  .cap{padding-top:1rem}.cap>div{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 1.25rem}.cap #formula,.cap #name{grid-column:1/3}.cap #links{flex-wrap:nowrap;white-space:nowrap;gap:0 1rem}
+  .cap{padding-top:1rem}.cap>div{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 1.25rem}.cap #formula,.cap #name{grid-column:1/3}.cap #links{white-space:nowrap;gap:0 .75rem}
   #say{padding:0 4rem .5rem;min-height:3rem}
   .tools{position:absolute;inset:auto .75rem .75rem;padding:0;gap:0;display:grid;grid-template:repeat(3,48px)/48px 1fr 48px;grid-auto-flow:column;pointer-events:none;z-index:1}
   .tools button{pointer-events:auto;width:48px;height:48px;padding:0;font-size:1rem;color:#d0d0d0}.tools .l{display:none}.tools .s{display:inline}.tools svg.s{display:block;margin:auto}#zin{grid-area:2/1;font-size:1.5rem}#zout{grid-area:3/1;font-size:1.5rem}#nums{grid-area:1/3}#axes{grid-area:2/3}#home{grid-area:3/3}
@@ -261,7 +261,7 @@ label{font-size:.9375rem;font-weight:500}
   .stage{height:clamp(290px,47svh,430px);position:sticky;top:0;z-index:3;border-bottom:1px solid var(--line)}
   main[data-tab=nazvy] .stage{position:relative;height:clamp(280px,41svh,380px)}
   main:is([data-tab=lewis],[data-tab=nazvy][data-view=lw]) .stage{position:relative;height:clamp(370px,60svh,520px)}
-  .izo main .stage[id]{height:auto;position:relative}.izo .view{flex:none;container-type:inline-size}#nomol.izv{position:static;padding:0 1rem 1.25rem;overflow:visible}#nomol .izg{grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:.5rem}#nomol .izg li>*{padding:.6rem .4rem}.izd{height:7.5rem}.izd svg{max-height:7.5rem}
+  .izo main .stage[id]{height:auto;position:relative}.izo .view{flex:none;container-type:inline-size}#nomol.izv{position:static;padding:0 1rem 1.25rem;overflow:visible}.izg.izg{grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:.5rem}.izg.izg li>*{padding:.6rem .4rem}.izd{height:7.5rem}.izd svg{max-height:7.5rem}
   .side{border:0;padding:1.1rem 1rem 1.75rem;overflow:visible}
   .items button{min-height:52px}
 }
@@ -296,3 +296,38 @@ label{font-size:.9375rem;font-weight:500}
 @media (max-height:499px) and (orientation:landscape){.krs{min-height:0;font-size:.875rem;padding-block:.15rem}.krb{padding-bottom:.4rem}.krb .seg button,.krl button{min-height:36px}}
 @media (min-width:700px) and (max-width:1099px) and (orientation:portrait){.kry main{grid-template-rows:minmax(0,1fr) clamp(13rem,27%,22rem)}}
 @media (max-width:599px){.krl{flex-direction:row;flex-wrap:wrap;gap:0 .25rem}.krl button{padding:0 .5rem}}
+
+/* karta látky: hore názov a model, pod nimi dlaždice; posúva sa celá pravá časť */
+main[data-sec=kar]{grid-template-columns:19.5rem minmax(0,1fr);grid-template-rows:max-content auto;align-content:start;overflow-y:auto;container-type:size;scrollbar-width:thin}
+[data-sec=kar] .list{grid-row:1/3;position:sticky;top:0;height:100cqh;align-self:start}
+[data-sec=kar] .stage{display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,5fr) minmax(0,6fr);min-height:23rem;border-bottom:1px solid var(--line)}
+[data-sec=kar] .cap{grid-row:1/4;align-self:center;padding:2rem 0 2rem 2rem}[data-sec=kar] #group,[data-sec=kar] :is(.tools,#say){display:none}
+[data-sec=kar] #formula{display:block;font-size:clamp(2rem,6.2cqw,3.5rem);line-height:1.12;letter-spacing:-.035em}[data-sec=kar] .cap>div{display:block}[data-sec=kar] #name{color:var(--fg);font-size:clamp(1.125rem,3.6cqw,1.375rem);line-height:1.35;margin-top:.5rem}
+[data-sec=kar] #mm{display:flex;flex-wrap:wrap;gap:.1rem 1.25rem;margin-top:.6rem}.kcat{color:var(--muted)}[data-sec=kar] #links{margin-top:.75rem}
+[data-sec=kar] .view{grid-area:1/2/3/3;min-height:20rem}[data-sec=kar] canvas{touch-action:pan-y!important}
+[data-sec=kar] #lwt{grid-area:3/2;display:flex;min-height:0;padding:0 1rem 1rem}[data-sec=kar] #lwt:empty{display:none}
+.kch{display:flex;flex-wrap:wrap;justify-content:center;gap:.35rem}.kch>span{align-self:center;margin-right:.4rem;color:var(--muted);font-size:.9375rem}.kn.kn{grid-template-columns:minmax(0,1fr);gap:0}.kn dt{font-size:.875rem}.kn dd+dt{margin-top:.7rem}.kch button{min-height:40px;padding:0 .85rem;border-radius:99px;color:var(--muted)}
+[data-sec=kar] #nomol li{max-width:none}[data-sec=kar] #nomol .fbig,[data-sec=kar] #nomol .sysn{display:none}
+[data-sec=kar] .side{border:0;overflow:visible;padding:1.25rem 1.5rem 3rem}
+.kg{columns:20.5rem;column-gap:1rem}.kt{break-inside:avoid;border:1px solid var(--line);border-radius:18px;padding:1.1rem 1.25rem 1.25rem;margin-bottom:1rem}
+.kt>*+*{margin-top:.75rem}.kt h3{font-size:.9375rem;font-weight:500;color:var(--muted)}.kt h4{margin:1.1rem 0 0;font-size:.9375rem;font-weight:500;color:var(--muted)}
+.kt dl{gap:.45rem 1rem}.kbig{font-size:2rem;font-weight:600;letter-spacing:-.03em;line-height:1.15}.kbig small{font-size:.5em;font-weight:400;letter-spacing:0;color:var(--muted)}
+.ktl a{display:inline-flex;align-items:center;min-height:44px;margin-bottom:-.6rem}.kox{font-size:1.5rem;font-weight:500;line-height:1.7;overflow-wrap:anywhere}
+.kt .kinds>div{display:flex;flex-direction:column;align-items:center;gap:.35rem;min-height:6.5rem;padding:.7rem .6rem .8rem;border:1px solid var(--line);border-radius:12px;overflow:hidden;text-align:center}.kt .btn{line-height:1.3;padding-block:.35rem}
+.kt .txt td:nth-last-child(-n+2),.kt .txt th:nth-last-child(-n+2){text-align:inherit}
+.kiz{margin-top:1rem;border-top:1px solid var(--line);padding-top:1.5rem}.kiz>h3{font-size:1.4375rem;letter-spacing:-.02em}.kiz details{margin-top:.5rem}
+@media (min-width:700px) and (max-width:1099px) and (orientation:portrait){main[data-sec=kar]{grid-template-columns:clamp(15.5rem,33vw,20rem) minmax(0,1fr);grid-template-rows:max-content auto}[data-sec=kar] .stage{min-height:21rem}[data-sec=kar] .cap{padding:1.5rem 0 1.5rem 1.5rem}[data-sec=kar] .side{border:0}}
+/* šesť častí v hlavičke: na tablete sú zdroje v pätičke */
+@media (min-width:700px) and (max-width:899px){#about{display:none}#about2{display:block}}
+@media (max-width:699px),(max-width:999px) and (orientation:landscape){
+  main[data-sec=kar]{grid-template-columns:minmax(0,1fr)}[data-sec=kar] .list{position:fixed;height:auto}[data-sec=kar] .list:not(.open){display:none}
+  [data-sec=kar] .stage{grid-template:auto minmax(11rem,auto) auto/minmax(0,5fr) minmax(0,6fr);min-height:0}[data-sec=kar] .pick{grid-area:1/1/2/3}
+  [data-sec=kar] .cap{position:static;grid-area:2/1/4/2;pointer-events:auto;padding:1rem 0 1rem 1.25rem}[data-sec=kar] .view{grid-area:2/2/3/3;min-height:11rem}[data-sec=kar] #lwt{grid-area:3/2}
+}
+@media (max-width:499px),(max-width:699px) and (orientation:portrait),(max-width:699px) and (min-height:500px){
+  main[data-sec=kar]{display:block;container-type:normal;overflow:visible}
+  main[data-sec=kar] .stage{display:block;position:relative;height:auto;z-index:1}[data-sec=kar] .cap{padding:1.25rem 1rem .25rem}[data-sec=kar] #formula{font-size:clamp(1.9rem,11cqw,3rem)}
+  [data-sec=kar] #name{font-size:1.25rem}[data-sec=kar] .view{height:min(70vw,19rem);min-height:0}.kry main[data-sec=kar] .view{height:auto}.nomol:not(.kry) main[data-sec=kar] .view{height:auto;container-type:inline-size}.nomol:not(.kry) [data-sec=kar] #nomol{position:static;padding:1rem 1rem 1.5rem}.nomol:not(.kry) [data-sec=kar] :is(#c,#wait){display:none}
+  [data-sec=kar] .side{padding:1rem .75rem 1.75rem}.kg{columns:auto}.kt{padding:1rem 1rem 1.1rem;margin-bottom:.75rem}
+}
+@media (min-width:700px) and (max-width:899px){.cap #links [data-izo]{display:none}}

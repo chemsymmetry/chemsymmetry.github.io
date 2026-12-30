@@ -72,7 +72,7 @@
   const H = stage(hc, { dist: 4.75, slim: 1.35, spin: .16, faint: .15, auto: true, view: [.35, .5, 0], drag: v => hero.classList.toggle('drag', v) });
   if (H) {
     let cur = 'ferocen', wait = 0; H.set(cur); hc.classList.add('on');
-    const swap = id => { clearTimeout(wait); if (id === cur) return; wait = setTimeout(() => { cur = id; hc.classList.remove('on'); setTimeout(() => { H.set(id); now.innerHTML = D[id].h; now.href = now.href.replace(/[^/]*$/, id); hc.classList.add('on'); }, calm.matches ? 0 : 240); }, 90); };
+    const swap = id => { clearTimeout(wait); if (id === cur) return; wait = setTimeout(() => { cur = id; hc.classList.remove('on'); setTimeout(() => { H.set(id); now.innerHTML = D[id].h; now.href = now.href.replace(/#.*$/, '#' + id); hc.classList.add('on'); }, calm.matches ? 0 : 240); }, 90); };
     document.querySelectorAll('[data-m]').forEach(a => { a.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') swap(a.dataset.m); }); a.addEventListener('pointerleave', () => clearTimeout(wait)); a.addEventListener('focus', () => { if (a.matches(':focus-visible')) swap(a.dataset.m); }); });
   } else document.body.classList.add('no3d');
 
