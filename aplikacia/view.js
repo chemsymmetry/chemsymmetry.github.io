@@ -1,6 +1,6 @@
 // 3D scéna: atómy, väzby, osi, roviny a animácia operácií.
 const View = (() => {
-  const $ = id => document.getElementById(id), cv = $('c'), css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim(), off = k => { $('wait').dataset.k = k; $('wait').hidden = false; return { set() {}, show() {}, play(o, f) { f && f(); }, reset() {}, back() {}, look() {}, stop() {}, ok: false }; };
+  const $ = id => document.getElementById(id), cv = $('c'), css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim(), off = k => { $('wait').dataset.k = k; $('wait').hidden = false; return { set() {}, ox() {}, oxOn: false, show() {}, play(o, f) { f && f(); }, reset() {}, back() {}, look() {}, stop() {}, ok: false }; };
   // tlmené farby prvkov podľa zaužívaného CPK kľúča
   const COL = { H: '#d6d5d0', Be: '#a9b89a', B: '#d3a294', C: '#131313', N: '#2d54ab', O: '#b83322', F: '#86ad62', Mg: '#9fb48c', Al: '#a9a4ae', Si: '#bfa98a', P: '#c9742a', S: '#d6a51d', Cl: '#4f9a57', Ti: '#a3a9ae', V: '#9a9fae', Cr: '#8595a8', Mn: '#94809f', Fe: '#b35c2b', Co: '#bb8299', Ni: '#7fa285', Ge: '#8fa3a3', As: '#a68aad', Se: '#cc9c58', Br: '#934634', Kr: '#79b0bb', Mo: '#7fa6ab', Ru: '#6f959c', Ag: '#b9bfc4', Sn: '#8d9ea3', Sb: '#9379a3', Te: '#b98149', I: '#6f4896', Xe: '#5b98a8', W: '#6c93b3', Re: '#718aa3', Os: '#6d84a0', Pt: '#b3bac0', Hg: '#aab1bd', U: '#7ea267', Li: '#a58fc0', Ca: '#8fae86', Sc: '#b4b9bd', Y: '#8fb3b5', Zr: '#93b3b3', Hf: '#83a7bd', Nb: '#86a9b5', Ta: '#7e9cc0', Tc: '#77a0a5', Rh: '#5f8f9e', Ir: '#5d7ba0', Pd: '#6c93a0', Cu: '#bf8360', Au: '#d3b04f', Zn: '#8c90b5', Cd: '#c9b98c', Ga: '#b99a97', In: '#a98a88', Tl: '#a07a72', Pb: '#7d8189', Bi: '#9a71a8', La: '#8ec0c9', Ce: '#c4c19a', Pr: '#aec3a0', Nd: '#a6bfae', Eu: '#90bfb0', Er: '#7fb79c', Th: '#7bb0bd', Np: '#7391b8', Pu: '#7084b5' };
   const RAD = { H: .31, Be: .96, B: .84, C: .76, N: .71, O: .66, F: .57, Mg: 1.41, Al: 1.21, Si: 1.11, P: 1.07, S: 1.05, Cl: 1.02, Ti: 1.6, V: 1.53, Cr: 1.39, Mn: 1.39, Fe: 1.32, Co: 1.26, Ni: 1.24, Ge: 1.2, As: 1.19, Se: 1.2, Br: 1.2, Kr: 1.16, Mo: 1.54, Ru: 1.46, Ag: 1.45, Sn: 1.39, Sb: 1.39, Te: 1.38, I: 1.39, Xe: 1.4, W: 1.62, Re: 1.51, Os: 1.44, Pt: 1.36, Hg: 1.32, U: 1.96, Au: 1.36, Bi: 1.48, Ca: 1.76, Cd: 1.44, Ce: 2.04, Cu: 1.32, Er: 1.89, Eu: 1.98, Ga: 1.22, Hf: 1.75, In: 1.42, Ir: 1.41, La: 2.07, Li: 1.28, Nb: 1.64, Nd: 2.01, Np: 1.9, Pb: 1.46, Pd: 1.39, Pr: 2.03, Pu: 1.87, Rh: 1.42, Sc: 1.7, Ta: 1.7, Tc: 1.47, Th: 2.06, Tl: 1.45, Y: 1.9, Zn: 1.22, Zr: 1.75 }; // Cordero 2008
@@ -17,7 +17,7 @@ const View = (() => {
     const g = new THREE.PMREMGenerator(R); scene.environment = g.fromScene(e, .02).texture; g.dispose(); const l = new THREE.DirectionalLight(0xffffff, .8); l.position.set(-4, 5, 6); scene.add(l); }
   const ballG = new THREE.SphereGeometry(1, 48, 32), stick = new THREE.CylinderGeometry(1, 1, 1, 18), up = new THREE.Vector3(0, 1, 0), mats = {};
   const mat = c => mats[c] = mats[c] || new THREE.MeshPhysicalMaterial({ color: lin(c), roughness: .3, clearcoat: 1, clearcoatRoughness: .06, envMapIntensity: .5 });
-  let size = 3, zoom = 1, atoms = [], bonds = [], pos = [], base = [], showN = false, raf = 0, anim = 0;
+  let size = 3, zoom = 1, atoms = [], bonds = [], pos = [], base = [], showN = false, tags = null, showO = false, raf = 0, anim = 0;
   const HOME = new THREE.Quaternion().setFromEuler(new THREE.Euler(-1.22, 0, -.6, 'XYZ'));
   world.quaternion.copy(HOME);
 
@@ -25,8 +25,8 @@ const View = (() => {
   const fit = () => { const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.setSize(w, h, false); cam.aspect = w / h; draw(); };
   const ro = new ResizeObserver(fit); ro.observe(cv);
   const label = (t, col, s, bg) => {
-    const c = document.createElement('canvas'); const g = c.getContext('2d'), F = '500 ' + (bg ? 34 : 44) + 'px Geist,sans-serif'; g.font = F; const w = Math.max(64, Math.ceil(g.measureText(t).width / 2) + 8); c.width = w * 4; c.height = 128; g.scale(2, 2);
-    if (bg) { g.fillStyle = bg; g.beginPath(); g.arc(w, 32, 27, 0, 7); g.fill(); }
+    const c = document.createElement('canvas'); const g = c.getContext('2d'), F = '500 ' + (bg ? 34 : 44) + 'px Geist,sans-serif'; g.font = F; const w = Math.max(64, Math.ceil(g.measureText(t).width / 2) + 14); c.width = w * 4; c.height = 128; g.scale(2, 2);
+    if (bg) { const r = Math.max(27, g.measureText(t).width / 2 + 11); g.fillStyle = bg; g.beginPath(); g.arc(w - r + 27, 32, 27, Math.PI / 2, Math.PI * 1.5); g.arc(w + r - 27, 32, 27, -Math.PI / 2, Math.PI / 2); g.closePath(); g.fill(); }
     g.fillStyle = col; g.font = F; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, w, 34);
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: Object.assign(new THREE.CanvasTexture(c), { encoding: THREE.sRGBEncoding }), depthTest: false, transparent: true })); sp.scale.set(s * w / 32, s, 1); sp.renderOrder = 9; return sp;
   };
@@ -37,12 +37,13 @@ const View = (() => {
     bonds.forEach(b => { const p = pos[b.i], q = pos[b.j], c = p.clone().lerp(q, .5); span(b.a, p, c, b.r); span(b.b, c, q, b.r); });
     draw();
   };
-  const nums = () => { atoms.forEach((a, i) => { if (a.l) { mol.remove(a.l); a.l.material.map.dispose(); a.l = null; } if (showN) { a.l = label(i + 1, '#16191c', size * .17, '#ffffffe6'); mol.add(a.l); } }); place(); };
-  let auto = false, hush = false; const setN = v => { showN = v; $('nums').setAttribute('aria-pressed', v); nums(); };
+  const nums = () => { atoms.forEach((a, i) => { if (a.l) { mol.remove(a.l); a.l.material.map.dispose(); a.l = null; } const o = showO && tags; if (o || showN) { a.l = o ? label(tags[i][0], '#16191c', size * .15, { p: '#f0c79a', n: '#a9cdf2', z: '#ffffff' }[tags[i][1]] + 'eb') : label(i + 1, '#16191c', size * .17, '#ffffffe6'); mol.add(a.l); } }); place(); };
+  const setO = v => { showO = !!v; $('oxn').setAttribute('aria-pressed', showO && !!tags); if (showO && tags) { showN = false; $('nums').setAttribute('aria-pressed', false); } nums(); };
+  let auto = false, hush = false; const setN = v => { showN = v; if (v && showO) { showO = false; $('oxn').setAttribute('aria-pressed', false); } $('nums').setAttribute('aria-pressed', v); nums(); };
   const sKey = o => Sym.kind(o);
 
-  function set(P, own) {
-    stop(); clear(mol); clear(els); size = Math.max(1.6, ...P.map(a => Sym.len(a.p) + .5)); base = P.map(a => V(a.p)); pos = base.map(p => p.clone());
+  function set(P, own, tg = null) {
+    tags = tg; $('oxn').hidden = !tags; $('oxn').setAttribute('aria-pressed', showO && !!tags); stop(); clear(mol); clear(els); size = Math.max(1.6, ...P.map(a => Sym.len(a.p) + .5)); base = P.map(a => V(a.p)); pos = base.map(p => p.clone());
     const many = P.length > 40;
     atoms = P.map(a => { const m = new THREE.Mesh(ballG, mat(COL[a.el] || '#a0a8ad')); m.scale.setScalar(ball(a.el) * (many ? .75 : 1)); mol.add(m); return { m }; });
     bonds = [];
@@ -79,7 +80,7 @@ const View = (() => {
   const stop = () => { if (anim) cancelAnimationFrame(anim); anim = 0; const f = finish; finish = null; if (f) f(); };
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   function play(o, done) {
-    stop(); if (!showN && !hush && atoms.length <= 40) { auto = true; setN(true); } // čísla ukážu, kam sa ktorý atóm presunul
+    stop(); if (!showN && !hush && !(showO && tags) && atoms.length <= 40) { auto = true; setN(true); } // čísla ukážu, kam sa ktorý atóm presunul
     if (o.perm && o.perm.every((x, i) => x === i)) { // atómy ostávajú na mieste, zabliká iba rovina
       const f = els.children.filter(x => x.userData.n && Math.abs(x.userData.n.dot(V(o.axis))) > .998), a0 = f.map(x => x.material.opacity), T0 = performance.now();
       finish = () => { f.forEach((x, i) => { x.material.opacity = a0[i]; }); draw(); done && done(); };
@@ -130,5 +131,5 @@ const View = (() => {
   $('zin').onclick = () => setZoom(1.25); $('zout').onclick = () => setZoom(.8); $('home').onclick = () => { cancelAnimationFrame(lk); world.quaternion.copy(HOME); zoom = 1; draw(); };
   $('nums').onclick = () => { auto = false; hush = showN; setN(!showN); };
   $('axes').onclick = e => { xyz.userData.on = !xyz.userData.on; e.currentTarget.setAttribute('aria-pressed', xyz.userData.on); frame(); draw(); };
-  return { set, show, play, reset, back, look, stop, ok: true, busy: () => !!finish, retheme: frame };
+  return { set, ox: v => setO(v), get oxOn() { return showO && !!tags; }, show, play, reset, back, look, stop, ok: true, busy: () => !!finish, retheme: frame };
 })();

@@ -131,3 +131,7 @@ main{display:block;overflow:auto;scrollbar-width:thin}
 @media (pointer:coarse){table.cp th a{display:inline-block;padding:.6rem .5rem;margin:-.6rem -.5rem}.ob button{min-height:44px}.cmp button{min-height:44px}}
 @media (prefers-reduced-motion:reduce){.q.hint{animation:none}.q{transition:none}.scale u,.scale::after,.cards a{transition:none}}
 .hero .sub1 a{display:inline-block;padding:.4em 0;margin:-.4em 0}
+
+/* vzorec s oxidačnými číslami */
+.on{display:inline-block;text-align:center;vertical-align:baseline}.on>i,.on>span{display:block}.on>i{font-style:normal;font-size:.4em;font-weight:500;line-height:1.15;letter-spacing:0;min-width:1.8em;text-align:center;white-space:nowrap}.on.w>i{min-width:3.1em}
+.on.p>i,em.p{color:#efbd86}.on.n>i,em.n{color:#9cc6f1}.on.z>i,em.z{color:var(--muted)}em:is(.p,.n,.z){font-style:normal;white-space:nowrap}.ans .on>i,.opt4 .on>i{font-size:.6em;min-width:1.4em}:is(.ans,.opt4) .on.w>i{min-width:2.2em}

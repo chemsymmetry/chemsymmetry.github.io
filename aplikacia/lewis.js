@@ -10,11 +10,11 @@ const Lewis = (() => {
     const bonds = () => { const s = [...h]; L.b.forEach(([a, b], i) => { s[a] += o[i]; s[b] += o[i]; }); return s; };
     const free = () => { const s = bonds(); return L.e.map((e, i) => VAL[e] - c[i] - s[i]); };
     let changed = 0;
-    if (octet) L.e.forEach((e, i) => { // väzby X=O nad rámec oktetu prepíše na X⁺–O⁻
+    if (octet) L.e.forEach((e, i) => { // väzby X=O a X=S nad rámec oktetu prepíše na X⁺–O⁻ a X⁺–S⁻
       if (METAL.has(e) || 'HBCNOF'.includes(e)) return;
       for (;;) {
         const s = bonds(), f = free(); if (f[i] + 2 * s[i] <= 8) break;
-        const j = L.b.findIndex(([a, b], q) => o[q] === 2 && (a === i ? L.e[b] === 'O' && deg[b] === 1 : b === i && L.e[a] === 'O' && deg[a] === 1)); if (j < 0) break;
+        const end = es => L.b.findIndex(([a, b], q) => o[q] === 2 && (a === i ? es.includes(L.e[b]) && deg[b] === 1 : b === i && es.includes(L.e[a]) && deg[a] === 1)); let j = end(['O']); if (j < 0) j = end(['S', 'Se']); if (j < 0) break;
         o[j] = 1; c[i]++; c[L.b[j][0] === i ? L.b[j][1] : L.b[j][0]]--; changed++;
       }
     });
@@ -45,7 +45,7 @@ const Lewis = (() => {
   }
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'), SUB = n => n > 1 ? `<tspan class="lw-s" dy="4">${n}</tspan><tspan dy="-4">\u200b</tspan>` : '';
 
-  function draw(L, { k = 0, octet = false, dots = false, pairs: showP = true, label = '' } = {}) { // pairs: false = štruktúrny vzorec bez voľných párov
+  function draw(L, { k = 0, octet = false, dots = false, pairs: showP = true, label = '', tags = null } = {}) { // pairs: false = štruktúrny vzorec bez voľných párov; tags: [text, trieda] pri každom atóme namiesto formálnych nábojov
     const s = state(L, k, octet), P = L.x.map(([x, y]) => [x * U, -y * U]), n = P.length, out = [], top = [];
     const nb = Array.from({ length: n }, () => []); L.b.forEach(([a, b]) => { nb[a].push(b); nb[b].push(a); });
     const ang = (i, j) => Math.atan2(P[j][1] - P[i][1], P[j][0] - P[i][0]);
@@ -72,13 +72,26 @@ const Lewis = (() => {
         else if (dots) top.push([-3.4, 3.4].map(d => `<circle class="lw-p" cx="${(cx - v * d).toFixed(1)}" cy="${(cy + c * d).toFixed(1)}" r="1.7"/>`).join(''));
         else top.push(`<line class="lw-l" x1="${(cx - v * 6).toFixed(1)}" y1="${(cy + c * 6).toFixed(1)}" x2="${(cx + v * 6).toFixed(1)}" y2="${(cy - c * 6).toFixed(1)}"/>`);
       });
-      if (s.c[i]) {
+      if (s.c[i] && !tags) {
         const all = [...dirs, ...spots]; let a = -Math.PI / 4, best = -9, free = 3;
         for (let q = 0; q < 72; q++) { const t = -Math.PI / 4 + q * TAU / 72, m = all.length ? Math.min(...all.map(z => dA(z, t))) : 3, f = Math.min(m, .8) * 1.5 - (Math.sin(t) > .3 ? .15 : 0) - dA(t, -Math.PI / 4) * .06; if (f > best + 1e-6) { best = f; a = t; free = m; } }
         const cr = Math.max(dirs.length + spots.length > 1 ? 22 : 19, Math.min(34, (Math.abs(s.c[i]) > 1 ? 13 : 10) / Math.sin(Math.min(free, 1.5)))), cx = x + Math.cos(a) * cr, cy = y + Math.sin(a) * cr, m = Math.abs(s.c[i]), txt = (m > 1 ? m : '') + (s.c[i] > 0 ? '+' : '−'); grow(cx, cy, 8);
         top.push(`<circle class="lw-c" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${m > 1 ? 8.6 : 6.4}"/><text class="lw-q" x="${cx.toFixed(1)}" y="${(cy + 3.6).toFixed(1)}" text-anchor="middle">${txt}</text>`);
       }
     });
+    if (tags) { // každý popis na najvoľnejšie miesto pri svojom atóme
+      const seg = L.b.map(([a, b]) => [P[a], P[b]]), done = [], over = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1])), at = P.map((p, i) => { const r = R(i) - 1.5, w = wid(i); return [p[0] - r - (left[i] ? w : 0), p[1] - 7.5, p[0] + r + (left[i] ? 0 : w), p[1] + 7.5]; });
+      P.map((p, i) => i).sort((a, b) => nb[b].length - nb[a].length).forEach(i => {
+        const [txt, cl] = tags[i], hw = txt.length * 2.75 + 1.5, hh = 5, [x, y] = P[i]; let best = null;
+        for (const g of [2, 5, 9, 14]) for (let q = 0; q < 48; q++) {
+          const a = -Math.PI / 2 + q * TAU / 48, c = Math.cos(a), v = Math.sin(a), side = s.h[i] && c * (left[i] ? -1 : 1) > .4 ? wid(i) : 0, k = Math.min((R(i) + side + g + hw) / Math.max(1e-6, Math.abs(c)), (9 + g + hh) / Math.max(1e-6, Math.abs(v))), cx = x + c * k, cy = y + v * k; if (k > 60) continue; const b = [cx - hw, cy - hh, cx + hw, cy + hh];
+          let z = g * .8 + dA(a, -Math.PI / 2) * 1.2 + k * .12; at.forEach(o => { z += over(b, o) * 3; }); done.forEach(o => { z += over(b, o) * 3; });
+          seg.forEach(([m, n]) => { for (let u = 0; u <= 1; u += .05) { const sx = m[0] + (n[0] - m[0]) * u, sy = m[1] + (n[1] - m[1]) * u; if (sx > b[0] - 3 && sx < b[2] + 3 && sy > b[1] - 2.5 && sy < b[3] + 2.5) z += 9; } });
+          if (!best || z < best[0] - 1e-6) best = [z, b, cx, cy];
+        }
+        done.push(best[1]); grow(best[2], best[3], hh); grow(best[2] - hw + hh, best[3], hh); grow(best[2] + hw - hh, best[3], hh); top.push(`<text class="lw-ox ${cl}" x="${best[2].toFixed(1)}" y="${(best[3] + 3.4).toFixed(1)}" text-anchor="middle">${txt}</text>`);
+      });
+    }
     const w = box[2] - box[0] + 8, h = box[3] - box[1] + 8;
     return { svg: `<svg class="lw" viewBox="${(box[0] - 4).toFixed(1)} ${(box[1] - 4).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}" role="img" aria-label="${esc(label)}"><g class="lw-b">${out.join('')}</g>${top.join('')}</svg>`, w, h, s };
   }

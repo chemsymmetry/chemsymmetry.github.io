@@ -32,6 +32,7 @@
   // vzorec s oxidačnými číslami nad prvkami, ktoré sa menia
   function withOx(p, marks) { let h = html(p.f); marks.forEach(x => { h = h.replace(new RegExp(`(^|>)([^<]*?)(${x.e})(?![a-z])`), (_, a, b, e) => `${a}${b}<span class="ox" data-o="${rom(x.o)}">${e}</span>`); }); return h; }
   function marks(r, x) { const ch = x.red.concat(x.oxi), o = S0 => S0.map(({ p }) => { const l = Chem.ox(p); return ch.length ? [...new Set(ch.map(c => c.e))].map(e => { const y = l.filter(z => z.e === e); return y.length === 1 && ch.some(c => c.e === e && [c.from, c.to].some(k => k[0] === y[0].o[0] && k[1] === y[0].o[1])) ? { e, o: y[0].o } : null; }).filter(Boolean) : []; }); return { L: o(r.L), R: o(r.R) }; }
+  POM.withOx = r => { const x = Chem.redox(r), k = marks(r, x); return { L: r.L.map((y, i) => withOx(y.p, k.L[i])), R: r.R.map((y, i) => withOx(y.p, k.R[i])) }; };
   const eqHtml = (r, mk) => [['L', r.L], ['R', r.R]].map(([k, s]) => s.map((x, i) => `<span class="sp">${x.c > 1 ? `<b>${x.c}</b>` : ''}${mk ? withOx(x.p, mk[k][i]) : html(x.p.f)}</span>`).join('<span class="pl">+</span>')).join(ARR);
   const join = (l, t) => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + t.and + l[l.length - 1], uniq = l => [...new Set(l)];
   const atoms = r => { const c = s => { const m = {}; let q = 0; s.forEach(x => { for (const e in x.p.at) m[e] = (m[e] || 0) + x.p.at[e] * x.c; q += x.p.q * x.c; }); return [m, q]; }; return [c(r.L), c(r.R)]; };

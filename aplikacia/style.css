@@ -99,6 +99,11 @@ main[data-view=lw] #lw{display:grid}main[data-view=lw] #lwt{display:flex}main[da
 #nomol .sysn{color:var(--muted);margin-top:clamp(-1rem,-2cqh,0rem)}#nomol .fbig.wrap{white-space:normal;font-size:clamp(1.1rem,6cqw,2.75rem);line-height:1.35}
 main[data-view=lw] #say,main[data-view=none] #say{display:block;padding-bottom:1.25rem}main:is([data-view=lw],[data-view=none]) #say:empty{display:none}
 /* druhy vzorcov */
+.on{display:inline-block;text-align:center;vertical-align:baseline}.on>i,.on>span{display:block}#nomol .on>i{margin:0}.on>i{font-style:normal;font-size:.4em;font-weight:500;line-height:1.15;letter-spacing:0;min-width:1.8em;text-align:center;white-space:nowrap}.on.w>i{min-width:3.1em}
+.on.p>i,em.p{color:#efbd86}.on.n>i,em.n{color:#9cc6f1}.on.z>i,em.z{color:var(--muted)}em{font-style:normal}
+.kinds .on>i{font-size:.56em}.kinds .oxf{line-height:1.6}#lwv.many button{padding:0 .65rem}#lwv.more{mask-image:linear-gradient(90deg,#000 calc(100% - 3rem),#0003)}
+.oxt em,.oxt td{white-space:nowrap}.oxt small{color:var(--muted);font-size:.8125rem}.oxt td .bl{display:block;white-space:normal}
+.lw .lw-ox{font-size:9.5px;font-weight:500}.lw .lw-ox.p{fill:#efbd86}.lw .lw-ox.n{fill:#9cc6f1}.lw .lw-ox.z{fill:var(--muted)}
 .kinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
 .kinds button{display:flex;flex-direction:column;align-items:center;gap:.35rem;min-height:6.5rem;padding:.7rem .6rem .8rem;border-color:var(--line);overflow:hidden}
 .kinds button:hover{border-color:#8a8a8a}.kinds button[aria-pressed=true]{border-color:#8a8a8a}
@@ -246,7 +251,7 @@ label{font-size:.9375rem;font-weight:500}
   main{display:block;flex:none;overflow:visible}
   .pick{display:flex;padding:.5rem .75rem 0}
   .stage{height:clamp(290px,47svh,430px);position:sticky;top:0;z-index:3;border-bottom:1px solid var(--line)}
-  main[data-tab=nazvy] .stage{position:relative;height:clamp(230px,34svh,330px)}
+  main[data-tab=nazvy] .stage{position:relative;height:clamp(280px,41svh,380px)}
   main:is([data-tab=lewis],[data-tab=nazvy][data-view=lw]) .stage{position:relative;height:clamp(370px,60svh,520px)}
   .side{border:0;padding:1.1rem 1rem 1.75rem;overflow:visible}
   .items button{min-height:52px}

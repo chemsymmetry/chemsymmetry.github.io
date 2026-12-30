@@ -34,9 +34,9 @@
   const save = () => { S.by[sec() + F.o] = cur(); store('odbor', F.o); store('last', { mol: S.mol, tab: S.tab, by: S.by }); visit('replaceState', url(S.tab, cur())); };
   const cur = () => salt ? salt.id : S.mol, all = () => list.concat(salts), isSalt = id => salts.find(x => x.id === id);
   const fromUrl = () => { // časť je v adrese stránky, za # je karta a látka; látka, ktorá do časti nepatrí, sa otvorí tam, kde je
-    let [a, b] = location.hash.slice(1).split('/'), h = here(); if (a === 'vibracie') a = 'prvky'; if (!TABS.includes(a)) { b = a; a = null; } try { b = decodeURIComponent(b || ''); } catch (e) { /* neplatná adresa */ }
+    let [a, b, c] = location.hash.slice(1).split('/'), h = here(); if (a === 'vibracie') a = 'prvky'; if (!TABS.includes(a)) { c = b; b = a; a = null; } try { b = decodeURIComponent(b || ''); } catch (e) { /* neplatná adresa */ }
     const x = all().find(y => y.id === b); let tab = a || (h ? (secOf(S.tab) === h ? S.tab : SECS[h].tabs[0]) : null); if (x && !SECS[secOf(tab || 'prvky')].has(x)) tab = SECS[bestSec(x)].tabs[0];
-    return { tab, id: x ? x.id : null };
+    if (c === 'ox' && x) W.kind = W.v = W.vc = 'ox'; return { tab, id: x ? x.id : null, ox: c === 'ox' && !!x }; // …/ox otvorí rovno oxidačné čísla
   };
 
   /* ---------- zoznam molekúl ---------- */
@@ -99,33 +99,36 @@
   const paint = () => View.show(shown());
   // poznámka k látke, mimo časti Symetria bez vety o symetrii
   const memo = () => { const n = m.note ? m.note[li] : ''; if (sec() === 'sym') return n; const r = n.replace(/^bez (atómov|atomů) H má kostra [^,]+(, )?/, ''); return /symetri[iue]|\bC1\b|grup[aeuy]/.test(r) ? '' : r; };
-  const note = () => { const k = sec(), v = view(); say(k !== 'sym' && v !== '3d' ? kindT(v) : memo() ? nm(memo()) : m.fx && k === 'sym' ? t.fx : matchMedia('(pointer: coarse)').matches ? t.touch : t.drag); };
+  const note = () => { const k = sec(), v = view(); if (v === '3d' && View.oxOn) return say(`${t.ox.at} ${Ox.rows(m).map(y => `${y.e}\u00a0${y.v.length < 4 ? y.v.map(z => Ox.text(z[0])).join(', ') : `${Ox.text(y.v[0][0])} … ${Ox.text(y.v[y.v.length - 1][0])}`}`).join('; ')}.`); say(k !== 'sym' && v !== '3d' ? kindT(v) : memo() ? nm(memo()) : m.fx && k === 'sym' ? t.fx : matchMedia('(pointer: coarse)').matches ? t.touch : t.drag); };
   /* ---------- druhy vzorcov ---------- */
   const vz = () => Druhy.V[m.id] || {}, isCx = () => !salt && !!vz().cx && !m.l, KD = ['em', 'mo', 'st', 'ra', 'sk', 'el', 'ge', 'do', 'fu'];
-  const views = () => { const d = Druhy.draw(m); return ['el', 'st', 'ge', 'do', 'sk'].filter(k => d[k]).concat('3d'); };
+  const views = () => { const d = Druhy.draw(m), l = ['el', 'st', 'ge', 'do', 'sk'].filter(k => d[k]); if (Ox.has(m)) l.splice(2, 0, 'ox'); return l.concat('3d'); }, isTxt = v => TXT.has(v) || v === 'ox' && (sec() === 'nam' || !m.l); // oxidačné čísla: pri molekule s Lewisovým vzorcom pri atómoch, inak nad vzorcom
   const view = () => { if (sec() === 'sym') return '3d'; if (sec() === 'nam') return W.kind; const l = views(), w = isCx() ? W.vc : W.v; return l.includes(w) ? w : l[0]; }; // čo je práve na ploche
   const kindT = k => { // jedna veta o tom, čo zvolený vzorec ukazuje
-    if (k !== 'ge') return t.kdT[k] || ''; const v = vz(); if (v.cx) return W.cs === 'r' && v.cx.p ? t.kdT.gr : v.cx.d.some(d => d[3]) ? t.kdT.gw : t.kdT.ge; const z = v.gm.b.map(b => b[3]); return z.includes(2) ? t.kdT.gb : z.some(x => x) ? t.kdT.gw : t.kdT.ge;
+    if (k === 'ox' && !isTxt(k)) return t.kdT.oxL; if (k !== 'ge') return t.kdT[k] || ''; const v = vz(); if (v.cx) return W.cs === 'r' && v.cx.p ? t.kdT.gr : v.cx.d.some(d => d[3]) ? t.kdT.gw : t.kdT.ge; const z = v.gm.b.map(b => b[3]); return z.includes(2) ? t.kdT.gb : z.some(x => x) ? t.kdT.gw : t.kdT.ge;
   };
   const art = (k, x = m) => { // nakreslí zvolený druh vzorca
     const v = Druhy.V[x.id] || {}, label = `${t.kd[k]}: ${name(x)}`, q = Druhy.charge(x.f);
-    return k === 'el' ? Lewis.draw(x.l, { ...lwOpt(), label }) : k === 'st' ? Lewis.draw(x.l, { k: x === m ? W.k : 0, octet: W.oct, pairs: false, label }) : k === 'sk' ? Vzorce.skel(v.sk, { label }) : v.cx ? Vzorce.complex(v.cx, { st: k === 'do' ? 'd' : v.cx.p ? W.cs : 'k', q, label }) : Vzorce.geo(v.gm, { q, label });
+    return k === 'ox' ? Lewis.draw(x.l, { pairs: false, label, octet: /^h?2?s2o3m?$/.test(x.id), tags: tagL(Ox.lew(x)) }) : k === 'el' ? Lewis.draw(x.l, { ...lwOpt(), label }) : k === 'st' ? Lewis.draw(x.l, { k: x === m ? W.k : 0, octet: W.oct, pairs: false, label }) : k === 'sk' ? Vzorce.skel(v.sk, { label }) : v.cx ? Vzorce.complex(v.cx, { st: k === 'do' ? 'd' : v.cx.p ? W.cs : 'k', q, label }) : Vzorce.geo(v.gm, { q, label });
   };
+  const tagL = l => l && l.map(v => [Ox.text(v), Ox.cls(v)]);
   const fit = (d, z) => d.svg.replace('<svg ', `<svg style="width:min(100cqw,100cqh*${(d.w / d.h).toFixed(3)},${(d.w * z).toFixed(0)}px)" `);
   const res = () => view() === 'el' && m.l && m.l.r.length && !(W.oct && Lewis.same(m.l));
   function board() { // kresba a ovládanie pod ňou
-    const v = view(), on = v && v !== '3d' && !TXT.has(v); $('lw').innerHTML = on ? fit(art(v), 2.3) : ''; if (!on) { $('lwt').innerHTML = ''; return; }
+    const v = view(), on = v && v !== '3d' && !isTxt(v); $('lw').innerHTML = on ? fit(art(v), 2.3) : ''; if (!on) { $('lwt').innerHTML = ''; return; }
     const pl = v === 'ge' && vz().cx && vz().cx.p;
     $('lwt').innerHTML = `${res() ? `<span class="row step" role="group" aria-label="${t.res}"><button data-res="-1" aria-label="${t.prevE}">‹</button><span>${W.k + 1} ${t.of} ${m.l.r.length + 1}</span><button data-res="1" aria-label="${t.nextE}">›</button></span>` : ''}${pl ? `<span class="seg" role="group" aria-label="${t.csL}">${['k', 'r'].map((c, i) => `<button data-cs="${c}" aria-pressed="${W.cs === c}">${t.cs[i]}</button>`).join('')}</span>` : ''}<button id="big">${t.big}</button>`;
   }
   const TXT = new Set(['em', 'mo', 'ra', 'fu']), big = (f, cls = '') => { const n = f.replace('^', ' ').length; return `<p class="fbig${n > 20 ? ' lg' : ''}${n > 30 ? ' wrap' : ''}${cls}" style="--n:${Math.min(n, 30)}"><span>${chem(f).replace(/([–=≡])/g, '$1<wbr>')}</span></p>`; };
   const molar = x => { const M = Druhy.massT(x); return M ? `<span title="${t.Mt}"><i>M</i> = ${M}\u00a0g/mol</span>` : ''; };
+  const tabsAt = () => { const b = $('lwv'), a = b.querySelector('[aria-pressed=true]'); if (a) { const l = a.offsetLeft - b.offsetLeft; if (l < b.scrollLeft || l + a.offsetWidth > b.scrollLeft + b.clientWidth) b.scrollLeft = l - b.clientWidth / 3; } more2(); }, more2 = () => $('lwv').classList.toggle('more', $('lwv').scrollLeft + $('lwv').clientWidth < $('lwv').scrollWidth - 4); // zvolená karta je vždy vidieť, okraj naznačí, že vpravo sú ďalšie
   function head() {
-    const x = salt || m, k = sec(), v = view(), txt = k === 'nam' && (!v || TXT.has(v)); document.body.classList.toggle('nomol', txt);
-    $('nomol').innerHTML = txt ? v ? big(Druhy.text(x)[v]) : split(x) : ''; $('nomol').hidden = !txt;
+    const x = salt || m, k = sec(), v = view(), txt = k === 'nam' && !v || k !== 'sym' && isTxt(v); document.body.classList.toggle('nomol', txt);
+    $('nomol').innerHTML = txt ? v === 'ox' ? oxBig(x) : v ? big(Druhy.text(x)[v]) : split(x) : ''; $('nomol').hidden = !txt;
     $('links').innerHTML = SK.filter(o => o !== k && SECS[o].has(x)).map(o => `<a href="${url(SECS[o].tabs[0], x.id)}" data-go="${o}">${t.to[o]}</a>`).join('');
-    $('main').dataset.view = txt ? 'none' : v === '3d' ? '3d' : 'lw'; $('main').dataset.sec = k; $('lwv').hidden = k !== 'lew';
-    if (k === 'lew') $('lwv').innerHTML = views().map(y => `<button data-v="${y}" aria-pressed="${y === v}">${y === 'ge' && isCx() ? t.kdS.gc : t.kdS[y]}</button>`).join('');
+    $('main').dataset.view = txt ? 'none' : v === '3d' ? '3d' : 'lw'; $('main').dataset.sec = k; $('lwv').hidden = k !== 'lew' && !(k === 'nam' && Ox.has(x));
+    if (k === 'nam') $('lwv').innerHTML = [['', 'vz'], ['ox', 'ox']].map(([y, n]) => `<button data-v="${y}" aria-pressed="${y === v}">${t.kdS[n]}</button>`).join('');
+    if (k === 'lew') $('lwv').innerHTML = views().map(y => `<button data-v="${y}" aria-pressed="${y === v}">${y === 'ge' && isCx() ? t.kdS.gc : t.kdS[y]}</button>`).join(''); $('lwv').classList.toggle('many', $('lwv').children.length > 5); tabsAt();
     board();
     $('open').innerHTML = `<span><b>${x.f ? chem(x.f) : esc(x.name)}</b> ${x.f ? nm(name(x)) : ''}<small>${Druhy.massT(x) ? `${Druhy.massT(x)}\u00a0g/mol · ` : ''}${t.pickN(pool().length)}</small></span>`;
     $('formula').innerHTML = x.f ? chem(x.f) : esc(x.name); $('name').innerHTML = x.f ? nm(name(x)) : ''; $('mm').innerHTML = molar(x);
@@ -134,8 +137,8 @@
   function load(id) {
     salt = isSalt(id) || null; const x = salt || list.find(y => y.id === id); if (salt) id = 'voda';
     if (domOf(x) !== F.o) { F.o = domOf(x); F.c = ''; if (!hits().includes(x)) F.q = $('q').value = ''; $('q').placeholder = ph(); filters(); drawList(); } // odbor sa riadi podľa otvorenej látky
-    S.mol = id; m = list.find(x => x.id === id); s = sym(m); S.row = -1; S.el = 0; S.one = false; S.vis = new Set(few() ? allRows() : []); home(); W.k = 0; W.oct = false; W.kind = ''; restart();
-    { const no3 = salt || sec() === 'nam'; View.set(no3 ? [] : s.P, !no3 && m.b && !m.tol ? m.b : null); } render(); note(); mark(true); save(); toTop();
+    S.mol = id; m = list.find(x => x.id === id); s = sym(m); S.row = -1; S.el = 0; S.one = false; S.vis = new Set(few() ? allRows() : []); home(); W.k = 0; W.oct = false; W.kind = W.kind === 'ox' && Ox.has(salt || m) ? 'ox' : ''; restart();
+    { const no3 = salt || sec() === 'nam'; View.set(no3 ? [] : s.P, !no3 && m.b && !m.tol ? m.b : null, no3 || !Ox.has(m) ? null : tagL(Ox.atoms(m))); } render(); note(); mark(true); save(); toTop();
   }
   function restart() { S.step = 0; S.msg = ''; S.wrong = 0; S.finished = false; }
   const same = (a, b) => a.every((r, i) => r.every((c, j) => Math.abs(c - b[i][j]) < .06));
@@ -209,6 +212,9 @@
   /* ---------- Lewisov vzorec ---------- */
   const lwOpt = () => ({ k: W.k, octet: W.oct, dots: W.dots });
   function lewis() {
+    if (view() === 'ox') return oxCard(m, 'h2') + lewis0(); return lewis0() + oxCard(m); // pri zobrazených oxidačných číslach je ich tabuľka hore
+  }
+  function lewis0() {
     if (!m.l) return complexH();
     const l = m.l, one = W.oct && Lewis.same(l), many = l.r.length && !one, d = Lewis.draw(l, lwOpt()), st = d.s, c = Lewis.count(l), can = Lewis.canOctet(l), sb = st.o.length + st.h.reduce((a, b) => a + b, 0), bp = st.o.reduce((a, b) => a + b, 0) + st.h.reduce((a, b) => a + b, 0), lp = st.f.reduce((a, x) => a + Math.floor(x / 2), 0);
     const seg = (k, v, a, b) => `<span class="seg" role="group"><button data-w="${k}" data-v="" aria-pressed="${!v}">${a}</button><button data-w="${k}" data-v="1" aria-pressed="${!!v}">${b}</button></span>`;
@@ -281,7 +287,7 @@
     const x = m[L], o = m[L === 'sk' ? 'cs' : 'sk'], rules = rulesH();
     if (!x) return `<h2>${t.nm0}</h2><p>${t.nameOwn}</p>${rules}`;
     const sys = x[2] ? x[1] : x[0], tri = x[2] ? x[0] : x[1];
-    return `<h2>${nm(x[0])}</h2><dl><dt>${t.sys}</dt><dd>${nm(sys)}</dd>${tri ? `<dt>${x[2] ? t.trivM : t.triv}</dt><dd>${nm(tri)}</dd>` : ''}<dt>${t.other}</dt><dd lang="${L === 'sk' ? 'cs' : 'sk'}">${nm(o[0])}${o[1] ? `, ${nm(o[1])}` : ''}</dd><dt>${t.formula}</dt><dd>${chem(m.f)}</dd><dt>${t.cls}</dt><dd>${t.cat[m.c]}</dd><dt>${t.Mt}</dt><dd>${Druhy.massT(m)}\u00a0g/mol</dd></dl>${kinds()}${derive()}${isomers()}${rules}`;
+    return `<h2>${nm(x[0])}</h2><dl><dt>${t.sys}</dt><dd>${nm(sys)}</dd>${tri ? `<dt>${x[2] ? t.trivM : t.triv}</dt><dd>${nm(tri)}</dd>` : ''}<dt>${t.other}</dt><dd lang="${L === 'sk' ? 'cs' : 'sk'}">${nm(o[0])}${o[1] ? `, ${nm(o[1])}` : ''}</dd><dt>${t.formula}</dt><dd>${chem(m.f)}</dd><dt>${t.cls}</dt><dd>${t.cat[m.c]}</dd><dt>${t.Mt}</dt><dd>${Druhy.massT(m)}\u00a0g/mol</dd></dl>${kinds()}${oxCard(m)}${derive()}${isomers()}${rules}`;
   }
 
   /* ---------- soli a tuhé látky ---------- */
@@ -304,10 +310,24 @@
     }
     return big(x.f || '') + sub1 + (c ? `<ul>${c}</ul>` : '');
   }
+  /* ---------- oxidačné čísla ---------- */
+  const oxV = y => y.avg !== null ? `<em class="${Ox.cls(y.avg)}">${Ox.text(y.avg)}</em>` : y.v.map(z => `<em class="${Ox.cls(z[0])}">${Ox.text(z[0])}</em>`).join(', ');
+  function oxBig(x) { // veľký vzorec s číslami nad značkami a pod ním prvky
+    const n = Ox.width(x);
+    return `<p class="fbig oxf${n > 20 ? ' lg' : ''}${n > 30 ? ' wrap' : ''}" style="--n:${Math.min(n, 30)}"><span>${Ox.formula(x)}</span></p><ul>${Ox.rows(x).map(y => `<li><b>${y.e} ${oxV(y)}</b><small>${elN(y.e)}${y.avg !== null ? `, ${t.ox.avg}` : ''}</small></li>`).join('')}</ul>`;
+  }
+  function oxCard(x, tag = 'h3') { // tabuľka so súčtom a vysvetlenie
+    if (!Ox.has(x)) return ''; const o = t.ox, r = Ox.rows(x), q = Druhy.charge(x.f), num = v => { const a = Ox.val('' + v), k = String(Math.round(Math.abs(v) * 100) / 100).replace('.', ','); return (a > 0 ? '+' : a < 0 ? '−' : '') + k; }, el = r.length === 1, has = (e, v) => r.some(y => y.e === e && y.v.some(z => z[0] === v)), n = [];
+    if (el && !q) n.push(o.el); else n.push(o.how);
+    if (!el && has('O', '-1')) n.push(o.per); if (has('H', '-1')) n.push(o.hyd); if (r.some(y => y.avg !== null)) n.push(o.av); if (x.a && m.d && m.d.l && m.d.l.some(l => l[0] === 'NO') || /\(NO\)/.test(x.f)) n.push(o.no); if (/^(NH2Cl|NHCl2|NCl3)$/.test(x.f)) n.push(o.ncl); if (x.f === 'AgO') n.push(o.ago);
+    { const k = /^(H3PO2|H3PO3|P2?H[24]|PH2\^-|PH4\^\+|H2PO2\^-|HPO3\^2-|AsH3|AsH4\^\+|SbH3|H2Te|HTe\^-)$/.test(x.f) && (r.find(y => ['P', 'As', 'Sb', 'Te'].includes(y.e)) || {}).e; if (k) n.push(o.hp(elN(k))); }
+    return `<${tag}>${o.h}</${tag}><div class="scroll"><table class="txt oxt"><thead><tr>${o.th.map(y => `<th>${y}</th>`).join('')}</tr></thead><tbody>${r.map(y => `<tr><td>${y.e}</td><td>${y.avg !== null ? `${oxV(y)} <small>${o.avg}</small>` : ''}${y.v.length > 1 ? `${y.avg !== null ? '<small class="bl">' : ''}${y.v.map(z => `${y.avg !== null ? Ox.text(z[0]) : `<em class="${Ox.cls(z[0])}">${Ox.text(z[0])}</em>`}${y.avg !== null || y.v.length > 1 ? ` <small>(${z[1]}×)</small>` : ''}`).join(', ')}${y.avg !== null ? '</small>' : ''}` : oxV(y)}</td><td>${y.v.reduce((a, z) => a + z[1], 0)}</td><td>${num(y.t)}</td></tr>`).join('')}</tbody></table></div>
+    <p>${q ? o.ion(`${q > 0 ? '+' : '−'}${Math.abs(q)}`) : el ? '' : o.zero}</p><p class="muted">${n.join(' ')} <a href="https://doi.org/10.1515/pac-2015-1204" target="_blank" rel="noopener">${o.src}</a></p>`;
+  }
   // karty so všetkými druhmi vzorcov, ktoré má látka zmysel mať
   function kinds() {
     const x = salt || m, T0 = Druhy.text(x), D0 = salt ? {} : Druhy.draw(x), l = KD.filter(k => k !== 'do' && (T0[k] || D0[k])); if (!l.length) return '';
-    return `<h3>${t.kdH}</h3><div class="kinds">${l.map(k => `<button data-kind="${k}" aria-pressed="${W.kind === k}"${T0[k] && T0[k].length > 26 ? ' class="wide"' : ''}><small>${k === 'ge' && isCx() ? t.kd.gc : t.kd[k]}</small>${T0[k] ? `<b>${chem(T0[k]).replace(/([–=≡])/g, '$1<wbr>')}</b>` : art(k).svg}</button>`).join('')}</div>`;
+    return `<h3>${t.kdH}</h3><div class="kinds">${Ox.has(x) ? `<button data-kind="ox" aria-pressed="${W.kind === 'ox'}"${Ox.width(x) > 15 ? ' class="wide"' : ''}><small>${t.kd.ox}</small><b class="oxf">${Ox.formula(x)}</b></button>` : ''}${l.map(k => `<button data-kind="${k}" aria-pressed="${W.kind === k}"${T0[k] && T0[k].length > 26 ? ' class="wide"' : ''}><small>${k === 'ge' && isCx() ? t.kd.gc : t.kd[k]}</small>${T0[k] ? `<b>${chem(T0[k]).replace(/([–=≡])/g, '$1<wbr>')}</b>` : art(k).svg}</button>`).join('')}</div>`;
   }
   function saltHow() { // postup, ako z iónov vznikne názov
     const x = salt, T1 = t.sol, [c, a, w] = x.p, all1 = c.concat(a), ox = byOx(x), out = [], f = y => ox ? chem(bare(y[0])) : chem(y[0]);
@@ -322,7 +342,7 @@
   function saltCard() {
     const x = salt, o = L === 'sk' ? 'cs' : 'sk', v = x[L], T1 = t.sol, row = (a, b) => b ? `<dt>${a}</dt><dd>${b}</dd>` : '', st = STY[x.st];
     return `<h2>${nm(v[0])}</h2><dl>${row(t.triv, nm(v[1]))}${row(T1.triv, nm(v[2]))}<dt>${t.other}</dt><dd lang="${o}">${nm(x[o][0])}${x[o][1] ? `, ${nm(x[o][1])}` : ''}${x[o][2] && x[o][2] !== v[2] ? ` (${nm(x[o][2])})` : ''}</dd>${row(t.formula, chem(x.f))}${row(t.cls, T1.cat[x.c.slice(2)])}${row(t.Mt, Druhy.massT(x) + '\u00a0g/mol')}</dl>
-    ${kinds()}${saltHow()}
+    ${kinds()}${oxCard(x)}${saltHow()}
     <p class="muted">${x.n ? T1.aq : x.mk ? T1.mk(chem(x.mk)) : T1.info}</p>
     ${x.i ? `<h3>${T1.parts}</h3><div class="row">${x.i.map(i => list.find(y => y.id === i)).map(y => `<a class="btn" href="${hash('nazvy', y.id)}"><span>${chem(y.f)} ${nm(name(y))}</span></a>`).join('')}</div>` : ''}
     ${st ? `<details><summary><span>${T1.cr}</span></summary><div><dl>${[st[li], st[2 + li], st[4], grp(st[5])].map((y, i) => row(T1.crh[i], y.replace(/(\d)\u0304/g, '<span class="bar">$1</span>'))).join('')}</dl></div></details>` : ''}${rulesH()}`;
@@ -338,7 +358,7 @@
   function texts() {
     t = T[L]; li = L === 'sk' ? 0 : 1; document.documentElement.lang = L; $('homel').href = DIR + (L === 'sk' ? '../' : '../cs/'); document.title = `${t.secT[sec()]} | ChemSymmetry`; $('homel').title = L === 'sk' ? 'Úvodná stránka' : 'Úvodní stránka';
     const tx = { about: t.about, own: t.own, lclose: t.close, zclose: t.close, abclose: t.close, zt: t.lw, abh: t.ab, dt: t.ownT, dp: t.ownP, ln: t.name, lx: t.coords, lt: t.tol, iok: t.calc, ino: t.close }; for (const k in tx) $(k).textContent = tx[k];
-    for (const k of ['nums', 'axes', 'home']) { $(k).querySelector('.l').textContent = $(k).title = t[k]; $(k).setAttribute('aria-label', t[k]); }
+    for (const k of ['nums', 'oxn', 'axes', 'home']) { const w = k === 'oxn' ? t.ox.tool : t[k]; $(k).querySelector('.l').textContent = $(k).title = w; $(k).setAttribute('aria-label', w); }
     const al = { tabs: t.parts, dom: t.domL, lwv: t.lwvL, q: t.searchL, fc: t.kindL, fg: t.groupL, prev: t.prev, next: t.next, zin: t.zin, zout: t.zout, c: t.canvas, stage: t.stage, list: t.mols, lang: t.lang, zoom: t.lw, ab: t.ab }; for (const k in al) $(k).setAttribute('aria-label', al[k]);
     $('q').placeholder = ph(); $('dom').querySelectorAll('button').forEach((b, i) => { b.textContent = t.dom[i]; }); [...$('itol').options].forEach((o, i) => { o.textContent = t.tols[i]; });
     $('tabs').innerHTML = Object.keys(NAVS).map(k => NAVX(k, L, DIR, k === sec(), !!SECS[k])).join('');
@@ -352,7 +372,7 @@
   const into = (tab, id) => { const k = secOf(tab), was = sec(); S.tab = tab; if (k !== was) { F.c = ''; if (k !== 'sym') F.g = ''; const y = all().find(z => z.id === id); if (y) F.o = domOf(y); texts(); } load(id); }; // prechod do inej časti
   const keep = k => SECS[k].has(salt || m) ? cur() : def(k); // tá istá látka, ak do časti patrí
   const go = k => { save(); const tab = SECS[k].tabs[0], id = keep(k); visit('pushState', url(tab, id)); into(tab, id); };
-  const route = () => { if (!m) return; const { tab: h, id } = fromUrl(); if (!h) return; if (secOf(h) !== sec()) into(h, id || keep(secOf(h))); else if (id && id !== cur()) { S.tab = h; load(id); } else if (h !== S.tab) { S.tab = h; S.row = -1; restart(); View.reset(); home(); render(); note(); toTop(); } save(); };
+  const route = () => { if (!m) return; const { tab: h, id, ox } = fromUrl(); if (!h) return; if (secOf(h) !== sec()) into(h, id || keep(secOf(h))); else if (id && id !== cur()) { S.tab = h; load(id); } else if (h !== S.tab) { S.tab = h; S.row = -1; restart(); View.reset(); home(); render(); note(); toTop(); } else if (ox) { render(); note(); } save(); };
   addEventListener('hashchange', route); addEventListener('popstate', route);
   document.addEventListener('click', e => { const a = e.target.closest('a[data-go]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); if (a.dataset.go !== sec()) go(a.dataset.go); });
   const random = () => { const o = pool('sym').filter(x => x.id !== S.mol && !x.fx && !x.tol && !skel(x)), l = o.filter(x => !S.solved.includes(x.id)), p = l.length ? l : o; load(p[Math.floor(Math.random() * p.length)].id); };
@@ -366,7 +386,7 @@
     else if (d.one !== undefined) { S.one = !!d.one; S.vis.add(S.row); render(); focusOn(`[data-one="${d.one}"]`); }
     else if (d.op) play(s.rows[S.row].els[S.el].ops[+d.op]);
     else if (d.look) { const r = s.rows[S.row]; View.look(r.els[S.el].axis, r.t === 's'); }
-    else if (d.w) { W[d.w] = !!d.v; if (d.w === 'dots') store('dots', W.dots); render(); focusOn(`[data-w="${d.w}"][data-v="${d.v}"]`); }
+    else if (d.w) { W[d.w] = !!d.v; if (d.w === 'dots') store('dots', W.dots); { const v = view(); if (v !== 'el' && !(v === 'st' && d.w === 'oct') && views().includes('el')) { W[isCx() ? 'vc' : 'v'] = 'el'; if (v === 'ox') $('side').scrollTop = 0; } } render(); note(); focusOn(`[data-w="${d.w}"][data-v="${d.v}"]`); }
     else if (d.ans) {
       if (+d.ans === steps()[S.step].a) { S.step++; S.msg = ''; if (S.step >= steps().length && !S.wrong && !S.solved.includes(S.mol)) { S.solved.push(S.mol); store('solved', S.solved); } }
       else { S.wrong++; S.msg = 'x'; }
@@ -386,7 +406,9 @@
     else if (b.dataset.cs) { W.cs = b.dataset.cs; board(); note(); $('lwt').querySelector(`[data-cs="${W.cs}"]`).focus({ preventScroll: true }); }
     else { const v = view(), d = art(v); $('zt').textContent = v === 'ge' && isCx() ? t.kd.gc : t.kd[v]; $('zbody').innerHTML = d.svg.replace('<svg ', `<svg style="width:${Math.round(d.w * 2.6)}px" `); $('zoom').showModal(); }
   });
-  $('lwv').onclick = e => { const b = e.target.closest('button'); if (!b) return; W[isCx() ? 'vc' : 'v'] = b.dataset.v; head(); note(); $('lwv').querySelector(`[data-v="${b.dataset.v}"]`).focus({ preventScroll: true }); if (view() === '3d') paint(); };
+  $('lwv').onclick = e => { const b = e.target.closest('button'); if (!b) return; const was = view(); if (sec() === 'nam') W.kind = b.dataset.v; else W[isCx() ? 'vc' : 'v'] = b.dataset.v; if (sec() === 'lew' && (was === 'ox') !== (view() === 'ox')) { render(); $('side').scrollTop = 0; } else head(); note(); $('side').querySelectorAll('[data-kind]').forEach(x => x.setAttribute('aria-pressed', x.dataset.kind === W.kind)); $('lwv').querySelector(`[data-v="${b.dataset.v}"]`).focus({ preventScroll: true }); if (view() === '3d') paint(); };
+  $('lwv').addEventListener('scroll', more2, { passive: true }); addEventListener('resize', more2);
+  $('oxn').onclick = () => { View.ox(!View.oxOn); note(); };
   const setDom = o => { if (o === F.o) return; save(); F.o = o; F.c = F.g = ''; const l = F.q.trim() ? hits() : [], id = l.length ? l[0].id : def(sec(), o); $('q').placeholder = ph(); filters(); drawList(); $('items').scrollTop = 0; visit('pushState', url(S.tab, id)); load(id); };
   $('dom').onclick = e => { const b = e.target.closest('button'); if (b) setDom(b.dataset.o); };
   $('side').addEventListener('change', e => { const i = e.target.dataset.vis; if (i === undefined) return; S.vis.has(+i) ? S.vis.delete(+i) : S.vis.add(+i); render(); focusOn(`[data-vis="${i}"]`); });
@@ -426,7 +448,7 @@
   const FI = ['iname', 'ixyz', 'itol'], hot = window.claude && window.claude.hot; let kept = null;
   const start = async d => {
     d = d || kept; texts(); $('wait').hidden = false;
-    let data, so; try { const get = async f => { const r = await fetch(DIR + f, { cache: 'no-cache' }); if (!r.ok) throw 0; return r.json(); }; let vd; [data, so, vd] = await Promise.all([get('molecules.json'), get('soli.json'), get('vzorce.json')]); Druhy.init(vd); } catch (e) { kept = d; $('wait').innerHTML = `${t.loadE}<br><button id="retry">${t.retry}</button>`; $('retry').onclick = () => start(d); return; }
+    let data, so; try { const get = async f => { const r = await fetch(DIR + f, { cache: 'no-cache' }); if (!r.ok) throw 0; return r.json(); }; let vd, od; [data, so, vd, od] = await Promise.all([get('molecules.json'), get('soli.json'), get('vzorce.json'), get('oxidacne.json')]); Druhy.init(vd); Ox.init(od); } catch (e) { kept = d; $('wait').innerHTML = `${t.loadE}<br><button id="retry">${t.retry}</button>`; $('retry').onclick = () => start(d); return; }
     so.s.forEach(x => { x.c = 's-' + x.c; }); data.forEach(index); so.s.forEach(index); list = data; salts = so.s; STY = so.st; pools = {}; if (!$('wait').dataset.k) $('wait').hidden = true;
     const own = store('own'); if (own && Array.isArray(own.atoms)) try { addOwn({ ...ownRec(own.name, own.atoms), tol: own.tol || .1 }); } catch (e) { /* uložená molekula sa nedá použiť */ }
     if (d) { if (d.lang) L = d.lang; if (d.mol) { S.mol = d.sol || d.mol; } if (TABS.includes(d.tab)) S.tab = d.tab; if (d.F) Object.assign(F, d.F); }
