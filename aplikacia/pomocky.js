@@ -1,8 +1,13 @@
 // Pomôcky: spoločná kostra. Každá pomôcka sa prihlási cez POM.add({ id, n názov, s krátky popis, mount }) v súbore pom-*.js
-const POM = { list: [], add(x) { this.list.push(x); } };
+const POM = {
+  list: [], add(x) { this.list.push(x); }, by: id => POM.list.find(x => x.id === id),
+  // skupiny na prehľade; pomôcka s viacerými časťami (parts) je v zozname raz, stará adresa jej časti platí ďalej
+  groups: [['train', ['test', 'prvky', 'nazvy', 'skupiny']], ['look', ['izomeria', 'orbitaly', 'prekryv', 'mo', 'krystalove-pole']], ['calc', ['rovnice', 'hmotnost', 'ph', 'potencialy']]],
+  alias: { nenasytenost: 'hmotnost' }, main: () => POM.groups.flatMap(g => g[1]).map(POM.by).filter(Boolean), owner: t => POM.list.find(x => (x.parts || []).some(p => p[0] === t.id)) || t
+};
 POM.start = () => {
   const $ = id => document.getElementById(id), store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem('chemsymmetry.' + k)); localStorage.setItem('chemsymmetry.' + k, JSON.stringify(v)); } catch (e) { return null; } };
-  const me = document.querySelector('script[data-v]'), DIR = new URL('.', me.src).href, VER = me.dataset.v || '', T = { sk: { t: 'Pomôcky', back: 'Všetky pomôcky', more: 'Ďalšie pomôcky', allB: 'Zobraziť celý zoznam', g: { calc: 'Výpočty zo vzorcov a rovníc', sol: 'Roztoky a redoxné reakcie', bond: 'Atómy a väzby', quiz: 'Precvičovanie' } }, cs: { t: 'Pomůcky', back: 'Všechny pomůcky', more: 'Další pomůcky', allB: 'Zobrazit celý seznam', g: { calc: 'Výpočty ze vzorců a rovnic', sol: 'Roztoky a redoxní reakce', bond: 'Atomy a vazby', quiz: 'Procvičování' } } };
+  const me = document.querySelector('script[data-v]'), DIR = new URL('.', me.src).href, VER = me.dataset.v || '', T = { sk: { t: 'Pomôcky', back: 'Všetky pomôcky', more: 'Ďalšie pomôcky', allB: 'Zobraziť celý zoznam', g: { train: 'Trénovať', look: 'Pozrieť si', calc: 'Vypočítať' } }, cs: { t: 'Pomůcky', back: 'Všechny pomůcky', more: 'Další pomůcky', allB: 'Zobrazit celý seznam', g: { train: 'Trénovat', look: 'Podívat se', calc: 'Vypočítat' } } };
   let L = (/[?&]jazyk=(sk|cs)\b/.exec(location.search) || [])[1], cur, off = null; if (L) store('lang', L); else L = store('lang'); if (L !== 'sk' && L !== 'cs') L = /^cs/i.test(navigator.language || '') ? 'cs' : 'sk';
   const cache = {}, C = POM.ctx = { get L() { return L; }, DIR, store, load: f => cache[f] || (cache[f] = fetch(DIR + f + VER).then(r => r.json())), script: f => cache[f] || (cache[f] = new Promise((ok, no) => { const s = document.createElement('script'); s.src = DIR + f + VER; s.onload = ok; s.onerror = no; document.head.append(s); })), go: (h, push) => { try { history[push ? 'pushState' : 'replaceState'](null, '', h ? '#' + h : location.pathname + location.search); } catch (e) { /* mimo webu sa adresa nemení */ } } };
   // čísla podľa slovenského zápisu
@@ -21,9 +26,7 @@ POM.start = () => {
     return `<span class="oxf">${Ox.fmt(f, tok)}</span>`;
   };
   C.why = (t, h) => `<details class="why"><summary><span>${t}</span></summary><div>${h}</div></details>`;
-  // skupiny na prehľade; pomôcka, ktorá v žiadnej nie je, sa neukáže
-  const GR = [['calc', ['rovnice', 'hmotnost', 'vzorec', 'nenasytenost']], ['sol', ['ph', 'potencialy']], ['quiz', ['prvky', 'nazvy', 'skupiny']], ['bond', ['orbitaly', 'mo', 'krystalove-pole']]], by = id => POM.list.find(x => x.id === id);
-  POM.groups = GR;
+  const GR = POM.groups, by = id => POM.by(POM.alias[id] || id);
   function route() {
     const [id, ...a] = decodeURIComponent(location.hash.slice(1)).split('/'), t = by(id); if (t) show(t, a.join('/')); else home();
   }
@@ -32,8 +35,8 @@ POM.start = () => {
     stop(); const same = cur === null; cur = null; document.title = `${T[L].t} | ChemSymmetry`; const el = $('tool'); el.className = 'wrap all'; el.innerHTML = `<h2>${T[L].t}</h2><div class="gs">${GR.map(([g, ids]) => `<section><h3>${T[L].g[g]}</h3><ul class="cards">${ids.map(by).filter(Boolean).map(card).join('')}</ul></section>`).join('')}</div>`; if (!same) top();
   }
   function show(t, arg) {
-    stop(); const same = cur === t; cur = t; document.title = `${t.n[L]} | ChemSymmetry`; const el = $('tool'), rest = GR.find(g => g[1].includes(t.id))[1].filter(i => i !== t.id && by(i)), more = rest.concat(GR.flatMap(g => g[1]).filter(i => i !== t.id && !rest.includes(i) && by(i))).slice(0, 4);
-    el.className = 'wrap t-' + t.id; el.innerHTML = `<div class="th"><a class="bk" href="#" data-id="">${T[L].back}</a><h2>${t.n[L]}</h2><div class="act" id="act"></div></div><div class="tb"></div><section class="next"><h3>${T[L].more}</h3><ul class="cards sm">${more.map(by).map(card).join('')}</ul></section>`; if (!same) top(); off = t.mount(el.children[1], L, arg || '', C) || null;
+    stop(); const m = POM.owner(t), same = cur === m; cur = m; document.title = `${m.n[L]} | ChemSymmetry`; const el = $('tool'), rest = GR.find(g => g[1].includes(m.id))[1].filter(i => i !== m.id && by(i)), more = rest.concat(GR.flatMap(g => g[1]).filter(i => i !== m.id && !rest.includes(i) && by(i))).slice(0, 4);
+    el.className = 'wrap t-' + t.id; el.innerHTML = `<div class="th"><a class="bk" href="#" data-id="">${T[L].back}</a><h2>${m.n[L]}</h2><div class="act" id="act"></div></div>${m.parts ? `<div class="tabs pt" role="navigation">${m.parts.map(([i, n]) => `<a href="#${i}" data-id="${i}"${i === t.id ? ' aria-current="page"' : ''}>${n[L]}</a>`).join('')}</div>` : ''}<div class="tb"></div><section class="next"><h3>${T[L].more}</h3><ul class="cards sm">${more.map(by).map(card).join('')}</ul></section>`; if (!same) top(); off = t.mount(el.querySelector('.tb'), L, arg || '', C) || null;
   }
   function lang() {
     document.documentElement.lang = L; $('homel').href = DIR + (L === 'cs' ? '../cs/' : '../'); document.querySelectorAll('#lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === L)); NAVI($('tabs'), 'pom', L, DIR); route();
