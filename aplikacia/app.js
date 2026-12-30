@@ -292,11 +292,12 @@
 
   /* ---------- soli a tuhé látky ---------- */
   const isEl = f => /^[A-Z][a-z]?\^/.test(f), qOf = f => { const k = /\^(\d*)([+-])$/.exec(f); return k ? (+k[1] || 1) * (k[2] === '-' ? -1 : 1) : 0; }, byOx = x => ['ox', 'su', 'ni', 'ka', 'po', 'mx'].includes(x.c.slice(2)) && x.p[0].concat(x.p[1]).every(y => isEl(y[0])), bare = f => f.split('^')[0];
+  const inName = (x, a) => { const at = y => x[L][0].indexOf(y[2 + li]); return a.slice().sort((y, z) => at(y) - at(z)); }; // anióny v poradí, v akom sú v názve
   const oxS = f => chem(bare(f)) + (qOf(f) ? `<sup>${sgn(qOf(f))}</sup>` : ''); // prvok s oxidačným číslom
   const cell = (k, f, a) => `<li><b>${k > 1 ? `<i>${k}</i>` : ''}${f}</b><small>${a ? nm(a) : ''}</small></li>`, elN = e => Druhy.AW[e] ? Druhy.AW[e][1 + li] : '';
   function split(x) { // veľký vzorec a pod ním časti, z ktorých vzniká názov: ióny, ligandy, prvky s oxidačným číslom alebo skupiny
     let c = '', sub1 = ''; const el = () => { const n = Druhy.count(x), k = Object.keys(n); return k.length > 1 || n[k[0]] > 1 ? [...new Set(Druhy.bare(x.f || k.join('')).replace(/\((en|bpy|phen|gly|edta|dmgH)\)/g, '').match(/[A-Z][a-z]?/g).concat(k))].filter(e => n[e]).map(e => cell(n[e], e, elN(e))).join('') : ''; };
-    if (salt) { const ox = byOx(x), w = x.p[2]; c = x.p[0].concat(x.p[1]).map(y => cell(y[1], ox ? oxS(y[0]) : chem(y[0]), y[2 + li])).join('') + (w ? cell(w[0], chem('H2O'), w[1 + li]) : ''); }
+    if (salt) { const ox = byOx(x), w = x.p[2]; c = x.p[0].concat(inName(x, x.p[1])).map(y => cell(y[1], ox ? oxS(y[0]) : chem(y[0]), y[2 + li])).join('') + (w ? cell(w[0], chem('H2O'), w[1 + li]) : ''); }
     else {
       const d = m.d, sup = (e, q) => e + (q ? `<sup>${sgn(q)}</sup>` : '');
       if (d && d.t === 'kom') c = cell(d.n, sup(d.el, d.ox) || d.el, t.centre) + [...d.l].sort((a, b) => LIG[a[0]][li].localeCompare(LIG[b[0]][li], L)).map(([l, q, n]) => cell(n, ligF(l) + ligQ(q), LIG[l][li].replace(/ \(\w+\)$/, ''))).join('');
@@ -330,12 +331,13 @@
     return `<h3>${t.kdH}</h3><div class="kinds">${Ox.has(x) ? `<button data-kind="ox" aria-pressed="${W.kind === 'ox'}"${Ox.width(x) > 15 ? ' class="wide"' : ''}><small>${t.kd.ox}</small><b class="oxf">${Ox.formula(x)}</b></button>` : ''}${l.map(k => `<button data-kind="${k}" aria-pressed="${W.kind === k}"${T0[k] && T0[k].length > 26 ? ' class="wide"' : ''}><small>${k === 'ge' && isCx() ? t.kd.gc : t.kd[k]}</small>${T0[k] ? `<b>${chem(T0[k]).replace(/([–=≡])/g, '$1<wbr>')}</b>` : art(k).svg}</button>`).join('')}</div>`;
   }
   function saltHow() { // postup, ako z iónov vznikne názov
-    const x = salt, T1 = t.sol, [c, a, w] = x.p, all1 = c.concat(a), ox = byOx(x), out = [], f = y => ox ? chem(bare(y[0])) : chem(y[0]);
+    const NUM = ['', '', 'di', 'tri', 'tetra', 'penta', 'hexa'], x = salt, T1 = t.sol, [c, a, w] = x.p, all1 = c.concat(a), ox = byOx(x), out = [], f = y => ox ? chem(bare(y[0])) : chem(y[0]);
     if (all1.some(y => !qOf(y[0]))) return `<h3>${t.how}</h3><p>${T1.num}</p>`;
     const acid = c[0][0] === 'H^+'; if (acid) out.push(T1.acid);
-    a.forEach(y => { if (!acid) out.push((ox ? T1.anE : T1.an)(f(y), nm(y[2 + li]))); });
+    inName(x, a).forEach(y => { if (!acid) out.push((ox ? T1.anE : T1.an)(f(y), nm(y[2 + li]))); });
     out.push((ox ? T1.zeroO : T1.zero)(all1.map(y => { const q = qOf(y[0]); return `${y[1]} · (${q > 0 ? '+' : '−'}${Math.abs(q)})`; }).join(' + ')) + (x.pn ? ' ' + T1.two(chem(x.f)) : ''));
-    if (!acid) c.forEach(y => { const v = y[2 + li], e = /(ičitý|ičelý|ičný|ečný|istý|natý|itý|ový|n[ýy])$/.exec(v), q = /^Hg2\^/.test(y[0]) ? 1 : qOf(y[0]); out.push((isEl(y[0]) || /^Hg2\^/.test(y[0])) && e ? T1.suf(bare(y[0]).replace(/\d/, ''), ROM[q], e[1].replace(/y$/, 'ý'), nm(v)) + (/ny$/.test(v) ? T1.short : '') : T1.ktn(chem(y[0]), nm(v))); });
+    if (!acid) c.forEach(y => { const v = y[2 + li], e = /(ičitý|ičelý|ičný|ečný|istý|natý|itý|ový|n[ýy])$/.exec(v), q = /^Hg2\^/.test(y[0]) ? 1 : qOf(y[0]); out.push((isEl(y[0]) || /^Hg2\^/.test(y[0])) && e ? T1.suf(bare(y[0]).replace(/\d/, ''), ROM[q], e[1].replace(/y$/, 'ý'), nm(v)) + (/ny$/.test(v) ? T1.short : '') : T1.ktn(chem(y[0]), nm(v)));
+      const p = y[1] > 1 && (isEl(y[0]) || y[0] === 'NH4^+') && v.startsWith(NUM[y[1]]) && NUM[y[1]]; if (p) out.push(T1.cnt(p, chem(y[0]), y[1])); });
     if (w) out.push(T1.wat(w[1 + li], w[0], chem(x.f.replace(/·.*/, '').replace(/^\d+/, ''))));
     return `<h3>${t.how}</h3><ol class="steps">${out.map(y => `<li>${y}</li>`).join('')}</ol>`;
   }
@@ -364,7 +366,7 @@
     $('tabs').innerHTML = Object.keys(NAVS).map(k => NAVX(k, L, DIR, k === sec(), !!SECS[k])).join('');
     $('lang').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === L)); const w = $('wait').dataset.k; $('wait').textContent = w ? t[w] : t.load;
     $('foot').innerHTML = list.length ? `<span>${t.foot[sec()](whole().filter(x => !x.tol).length)}</span><button class="link" id="about2">${t.ab}</button>` : ''; if (list.length) { filters(); drawList(); }
-    $('abbody').innerHTML = t.abT.map(([h, p]) => `<h3>${h}</h3><p>${p}</p>`).join('') + `<h3>${t.srcs}</h3><ul>${SOURCES.map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join('')}</ul><p>${t.more} <a href="${MORE[1]}" target="_blank" rel="noopener">${esc(MORE[0])}</a>.</p>`;
+    $('abbody').innerHTML = t.abT.map(([h, p]) => `<h3>${h}</h3><p>${p}</p>`).join('') + `<h3>${t.srcs}</h3><ul>${SOURCES.map(([n, u]) => `<li>${u ? `<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>` : esc(n)}</li>`).join('')}</ul><p>${t.more} <a href="${MORE[1]}" target="_blank" rel="noopener">${esc(MORE[0])}</a>.</p>`;
   }
 
   /* ---------- ovládanie ---------- */

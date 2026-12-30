@@ -200,10 +200,12 @@ ${cxSec(up, app)}</div>`;
 <section><h2>${t.r1}</h2><p>${n.r1i}</p>${table(t.r1h, t.r1r.map(r => r.map(nw)), 'txt')}</section>
 <section><h2>${t.r2}</h2><p>${t.r2t}</p></section>
 <section><h2>${n.lig}</h2><p>${n.ligT}</p>${table(n.ligh, Object.entries(LIG).filter(([k]) => k !== 'en').map(([k, v]) => [chem({ C8H8: 'C8H8^2-', C2O4: 'C2O4^2-', O: 'O^2-', N: 'N^3-', O2: 'O2^2-', CO3: 'CO3^2-', S2O3: 'S2O3^2-', edta: 'edta^4-', bpy: 'C10H8N2', phen: 'C12H8N2', acac: 'C5H7O2^-', gly: 'H2NCH2COO^-', dmgH: 'C4H7N2O2^-', PPh3: 'P(C6H5)3', C6H6: 'C6H6', en: 'en' }[k] || (/^(Cl|I|H|CN|C5H5|F|Br|OH|N3|NO2|ONO|NO3|NCS|SCN|CH3COO|CH3)$/.test(k) ? k + '^-' : k)), v[li]]), 'txt')}</section>
-<section><h2>${t.r3}</h2><p>${t.r3t}</p></section>
+${n.mix ? `<section id="vice-iontu"><h2>${n.mix.h}</h2>${n.mix.p.map(y => `<p>${y}</p>`).join('')}${table(n.mix.th, n.mix.r.map(f => { const x = SO.find(y => y.f === f); if (!x) throw Error('podvojná soľ ' + f); return [`<a href="${app('#nazvy/' + encodeURIComponent(x.id))}">${chem(x.f)}</a>`, nm(x[l][0])]; }), 'txt')}</section>
+<section id="iupac-2005"><h2>${n.iu.h}</h2>${n.iu.p.map(y => `<p>${y}</p>`).join('')}${table(n.iu.th, n.iu.r.map(r => [chem(r[0]), ...r.slice(1).map(y => y.replace(/\(\|/g, '(<wbr>').replace(/\|/g, '&shy;'))]), 'txt')}</section>
+` : ''}<section><h2>${t.r3}</h2><p>${t.r3t}</p></section>
 <section><h2>${t.r4}</h2>${table(t.r4h, t.r4r.map(r => r.map(chem)), 'txt')}</section>
 <section><h2>${n.cmp}</h2><p>${t.r5t}</p>${table(n.cmph, ['h3po4', 'cr2o7m', 'n2o5', 'ferocen', 'metanol', 'etanol', 'tiofen', 'benzen', 'trimetylamin', 'cyklohexan', 'kofein', 'etin'].map(get).map(x => [molL(x, l, app, 'nazvy'), nm(x.sk[0]), nm(x.cs[0])]), 'txt')}</section>
-<section><h2>${n.srcs}</h2><ul>${SOURCES.filter((y, i) => i < 7 || y[1].includes('pac-2015-1204')).map(([a, u]) => `<li><a href="${u}">${esc(a)}</a></li>`).join('')}</ul></section></div>`;
+<section><h2>${n.srcs}</h2><ul>${SOURCES.filter((y, i) => i < 10 || y[1].includes('pac-2015-1204')).map(([a, u]) => `<li>${u ? `<a href="${u}">${esc(a)}</a>` : esc(a)}</li>`).join('')}</ul></section></div>`;
   });
 
   /* periodická tabuľka */
@@ -232,7 +234,7 @@ ${PO.POM.list.map(t => `<section id="${t.id}"><h2><a href="${u(t.id)}">${t.n[l]}
     const a = c.abo;
     return `${mast(up, a.h1, a.lead, 'c60')}<div class="in page">
 <section><h2>${a.ver}</h2>${t.abT.map(([h, p]) => `<h3>${h}</h3><p>${p}</p>`).join('')}<h3>${a.tabV[0]}</h3><p>${a.tabV[1]} <a href="${to('tab')}#zdroje">${a.tabV[2]}</a>.</p><h3>${a.pomV[0]}</h3><p>${a.pomV[1]} <a href="${to('pom')}#zdroje">${a.pomV[2]}</a>.</p></section>
-<section><h2>${t.srcs}</h2><ul>${SOURCES.map(([n, u]) => `<li><a href="${u}">${esc(n)}</a></li>`).join('')}</ul><p>${t.more} <a href="${MORE[1]}">${esc(MORE[0])}</a>.</p></section>
+<section><h2>${t.srcs}</h2><ul>${SOURCES.map(([n, u]) => `<li>${u ? `<a href="${u}">${esc(n)}</a>` : esc(n)}</li>`).join('')}</ul><p>${t.more} <a href="${MORE[1]}">${esc(MORE[0])}</a>.</p></section>
 <section><h2>${a.err}</h2><p>${a.errT}</p><p><a href="${REPO}/issues/new">${a.errL}</a></p></section>
 <section><h2>${a.priv}</h2><p>${a.privT}</p></section>
 <section><h2>${a.lic}</h2><p>${a.licT}</p></section></div>`;
