@@ -1,0 +1,23 @@
+<header>
+  <h1><a id="homel" href="../../"><svg viewBox="0 0 64 64" aria-hidden="true"><path class="l1" d="M28.5 10 11 20v24l17.5 10z"/><path class="l2" d="M35.5 10 53 20v24L35.5 54"/><path class="l3" d="M32 3v58"/></svg><span>ChemSymmetry</span></a></h1>
+  <nav id="tabs"></nav>
+  <div class="end"><div class="seg" id="lang" role="group"><button data-l="sk" lang="sk">SK</button><button data-l="cs" lang="cs">CZ</button></div></div>
+</header>
+<main id="main">
+  <section class="stage">
+    <div class="ctrl"><div class="ask"><input id="q" type="search" autocomplete="off" spellcheck="false"><div id="hits" hidden></div></div><span class="seg" role="group"><button id="m2"></button><button id="m3"></button></span></div>
+    <div id="props" role="group"></div>
+    <div id="slot"><div id="leg"></div></div>
+    <div id="view" data-m="2"><div id="grid" role="group"></div>
+      <div id="three" hidden><canvas id="c" tabindex="0" role="img"></canvas><p id="say"></p><div class="tools"><button id="zin">+</button><button id="zout">−</button><button id="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v5h5M5.6 10a7.5 7.5 0 1 1-.9 5"/></svg></button></div></div></div>
+    <div id="chart" hidden><svg aria-hidden="true"></svg><p id="tip" hidden></p></div>
+  </section>
+  <section class="side" id="side" tabindex="-1">
+    <h2>{{h}}</h2>
+    <p>{{p}}</p>
+    <noscript><p>Aplikácia potrebuje zapnutý JavaScript.</p></noscript>
+  </section>
+</main>
+<script src="three.min.js"></script>
+<script src="nav.js"></script><script src="prvky-i18n.js"></script><script src="prvky.js" data-v="{{v}}"></script>
+</body></html>

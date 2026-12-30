@@ -11,7 +11,6 @@
   const rowSym = r => r.t === 'i' ? 'i' : r.t === 's' ? 'σ' + sfx('s', r.sfx) : `${r.t}<sub>${r.n}</sub>${r.sfx}`;
   const kk = (o, t) => t === 'S' && o.n % 2 && o.k % 2 === 0 ? o.k + o.n : o.k; // S3⁵, nie S3²
   const opSym = o => { const t = Sym.kind(o); if (s.linear && (t === 'C' || t === 'S') && o.n === 5) return t + '<sub>∞</sub>'; return t === 'E' || t === 'i' ? t : t === 's' ? 'σ' + sfx('s', o.sfx || '') : `${t}<sub>${o.n}</sub>${o.sfx || ''}${kk(o, t) > 1 ? `<sup>${kk(o, t)}</sup>` : ''}`; };
-  const ICON = { sym: 'M12 3v18M9 7 4 9.5v5L9 17zM15 7l5 2.5v5L15 17', lew: 'M9 12h6M5 9.5v5M19 9.5v5M4 6h3M4 18h3M17 6h3M17 18h3', nam: 'M3.5 18 8.5 6l5 12M5.2 14h6.6M20.5 11v7M20.5 14.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0' }; // ikony spodnej lišty na telefóne
   // tri samostatné časti: každá má svoju adresu, svoje karty a iba látky, ktoré do nej patria
   const SECS = { sym: { dir: 'symetria', tabs: ['prvky', 'urcenie'], has: x => !!x.tol || !!x.g && x.g !== 'C1' }, lew: { dir: 'lewisove-vzorce', tabs: ['lewis'], has: x => !!x.l }, nam: { dir: 'nazvoslovie', tabs: ['nazvy'], has: x => !x.tol } }, SK = Object.keys(SECS);
   const DIR = document.currentScript && document.currentScript.src ? new URL('.', document.currentScript.src).href : './';
@@ -255,7 +254,7 @@
 
   /* ---------- vykreslenie ---------- */
   function render() {
-    const k = sec(); $('tabs').querySelectorAll('a').forEach(a => { const o = a.dataset.go, x = salt || m; a.href = url(o === k ? S.tab : SECS[o].tabs[0], o === k || SECS[o].has(x) ? x.id : def(o)); a.dataset.go === k ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
+    const k = sec(); $('tabs').querySelectorAll('a[data-go]').forEach(a => { const o = a.dataset.go, x = salt || m; a.href = url(o === k ? S.tab : SECS[o].tabs[0], o === k || SECS[o].has(x) ? x.id : def(o)); a.dataset.go === k ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
     S.finished = S.tab === 'urcenie' && S.step >= steps().length; head(); $('main').dataset.tab = S.tab;
     $('side').innerHTML = salt ? saltCard() : (k === 'sym' ? `<div class="sub" role="navigation" aria-label="${t.subL}">${SECS.sym.tabs.map(x => `<a href="#${x}"${x === S.tab ? ' aria-current="page"' : ''}>${t.sub[x]}</a>`).join('')}</div>` : '') + (s.ok || k !== 'sym' ? '' : `<p class="bad">${t.bad}</p>`) + { prvky: elements, lewis, nazvy: names, urcenie: flow }[S.tab](); paint();
   }
@@ -265,7 +264,7 @@
     for (const k of ['nums', 'axes', 'home']) { $(k).querySelector('.l').textContent = $(k).title = t[k]; $(k).setAttribute('aria-label', t[k]); }
     const al = { tabs: t.parts, lwv: t.lwvL, q: t.searchL, fc: t.kindL, fg: t.groupL, prev: t.prev, next: t.next, zin: t.zin, zout: t.zout, c: t.canvas, stage: t.stage, list: t.mols, lang: t.lang, zoom: t.lw, ab: t.ab }; for (const k in al) $(k).setAttribute('aria-label', al[k]);
     $('q').placeholder = sec() === 'sym' ? t.search : t.searchN; $('lwv').querySelectorAll('button').forEach((b, i) => { b.textContent = t.lwv[i]; }); [...$('itol').options].forEach((o, i) => { o.textContent = t.tols[i]; });
-    $('tabs').innerHTML = SK.map(k => `<a href="${DIR + SECS[k].dir}/" data-go="${k}"${k === sec() ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg><span class="l">${t.sec[k][0]}</span><span class="s">${t.sec[k][1]}</span></a>`).join('');
+    $('tabs').innerHTML = Object.keys(NAVS).map(k => NAVX(k, L, DIR, k === sec(), !!SECS[k])).join('');
     $('lang').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === L)); const w = $('wait').dataset.k; $('wait').textContent = w ? t[w] : t.load;
     $('foot').innerHTML = list.length ? `<span>${t.foot[sec()](pool().filter(x => !x.tol).length)}</span><button class="link" id="about2">${t.ab}</button>` : ''; if (list.length) { filters(); drawList(); }
     $('abbody').innerHTML = t.abT.map(([h, p]) => `<h3>${h}</h3><p>${p}</p>`).join('') + `<h3>${t.srcs}</h3><ul>${SOURCES.map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join('')}</ul><p>${t.more} <a href="${MORE[1]}" target="_blank" rel="noopener">${esc(MORE[0])}</a>.</p>`;

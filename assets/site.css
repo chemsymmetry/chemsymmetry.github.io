@@ -100,7 +100,8 @@ header .go{min-height:44px;padding:0 1.1rem;font-size:.9375rem}
 .word b{display:block;margin-right:3px;font-size:clamp(2.5rem,4.9vw,4rem);line-height:1.05;letter-spacing:-.045em;padding-bottom:.18em;border-bottom:2px solid var(--line2)}
 .word span:last-child b{border-color:#fff}
 .word small{display:block;max-width:11rem;padding:.7rem .75rem 0 0;color:var(--mid);font-size:.9375rem;line-height:1.4}
-.fig{display:grid;place-items:center;min-height:13rem}
+.fig{display:grid;place-items:center;min-height:13rem}.c-tab .fig img{width:100%;height:auto;mix-blend-mode:lighten}.c-tab h4{margin-bottom:.6rem}
+.els td:nth-child(2) a{font-weight:600}.els td:nth-child(n+6):nth-child(-n+9),.els th:nth-child(n+6):nth-child(-n+9){text-align:right}.els td{white-space:nowrap}
 .c-lew,.c-nam{display:grid!important;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:1.5rem 3rem;align-items:center}
 /* register látok */
 .index{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3rem 4rem;margin-top:3rem}
@@ -112,6 +113,7 @@ header .go{min-height:44px;padding:0 1.1rem;font-size:.9375rem}
 /* podstránky */
 .mast{position:relative;border-bottom:1px solid var(--line);overflow:hidden}
 .mast img{position:absolute;left:50%;top:50%;width:26rem;height:26rem;transform:translate(-50%,-50%);opacity:.34;pointer-events:none}
+.mast.wide img{width:min(52rem,150%);height:auto;opacity:.2}
 .mast .in{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:23rem;padding-block:3.5rem}
 .mast h1{font-size:clamp(2.35rem,1.5rem + 2.8vw,3.75rem);max-width:16em;text-shadow:0 0 24px #161616}
 .mast .lead{max-width:38rem;margin-top:1.1rem;color:#c0c0c0;text-shadow:0 0 12px #161616,0 0 4px #161616}
