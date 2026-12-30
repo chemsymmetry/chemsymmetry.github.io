@@ -36,7 +36,7 @@
   const fromUrl = () => { // časť je v adrese stránky, za # je karta a látka; látka, ktorá do časti nepatrí, sa otvorí tam, kde je
     let [a, b, c] = location.hash.slice(1).split('/'), h = here(); if (a === 'vibracie') a = 'prvky'; if (!TABS.includes(a)) { c = b; b = a; a = null; } try { b = decodeURIComponent(b || ''); } catch (e) { /* neplatná adresa */ }
     const x = all().find(y => y.id === b); let tab = a || (h ? (secOf(S.tab) === h ? S.tab : SECS[h].tabs[0]) : null); if (x && !SECS[secOf(tab || 'prvky')].has(x)) tab = SECS[bestSec(x)].tabs[0];
-    if ((c === 'ox' || c === 'izo') && x) W.kind = W.v = W.vc = c; return { tab, id: x ? x.id : null, ox: (c === 'ox' || c === 'izo') && !!x }; // …/ox otvorí rovno oxidačné čísla, …/izo izoméry
+    if ((c === 'ox' || c === 'izo') && x) W.kind = W.v = W.vc = c; if (c === 'kr' && Krystal.has(x)) W.kind = c; return { tab, id: x ? x.id : null, ox: (c === 'ox' || c === 'izo' || c === 'kr') && !!x }; // …/ox otvorí rovno oxidačné čísla, …/izo izoméry, …/kr kryštál soli
   };
 
   /* ---------- zoznam molekúl ---------- */
@@ -100,12 +100,12 @@
   const paint = () => View.show(shown());
   // poznámka k látke, mimo časti Symetria bez vety o symetrii
   const memo = () => { const n = m.note ? m.note[li] : ''; if (sec() === 'sym') return n; const r = n.replace(/^bez (atómov|atomů) H má kostra [^,]+(, )?/, ''); return /symetri[iue]|\bC1\b|grup[aeuy]/.test(r) ? '' : r; };
-  const note = () => { const k = sec(), v = view(); if (v === '3d' && View.oxOn) return say(`${t.ox.at} ${Ox.rows(m).map(y => `${y.e}\u00a0${y.v.length < 4 ? y.v.map(z => Ox.text(z[0])).join(', ') : `${Ox.text(y.v[0][0])} … ${Ox.text(y.v[y.v.length - 1][0])}`}`).join('; ')}.`); say(v === 'izo' ? '' : k !== 'sym' && v !== '3d' ? kindT(v) : memo() ? nm(memo()) : m.fx && k === 'sym' ? t.fx : matchMedia('(pointer: coarse)').matches ? t.touch : t.drag); };
+  const note = () => { const k = sec(), v = view(); if (v === '3d' && View.oxOn) return say(`${t.ox.at} ${Ox.rows(m).map(y => `${y.e}\u00a0${y.v.length < 4 ? y.v.map(z => Ox.text(z[0])).join(', ') : `${Ox.text(y.v[0][0])} … ${Ox.text(y.v[y.v.length - 1][0])}`}`).join('; ')}.`); say(v === 'izo' || v === 'kr' ? '' : k !== 'sym' && v !== '3d' ? kindT(v) : memo() ? nm(memo()) : m.fx && k === 'sym' ? t.fx : matchMedia('(pointer: coarse)').matches ? t.touch : t.drag); };
   /* ---------- druhy vzorcov ---------- */
   let IZ = {}; const izos = () => { const x = salt || m, k = x.id + L; return IZ[k] || (IZ = { [k]: Izo.sections(x, li) })[k]; }; // izoméry zobrazenej látky
   const vz = () => Druhy.V[m.id] || {}, isCx = () => !salt && !!vz().cx && !m.l, KD = ['em', 'mo', 'st', 'ra', 'sk', 'el', 'ge', 'do', 'fu'];
-  const views = () => { const d = Druhy.draw(m), l = ['el', 'st', 'ge', 'do', 'sk'].filter(k => d[k]); if (Ox.has(m)) l.splice(2, 0, 'ox'); return l.concat(izos().length ? 'izo' : [], '3d'); }, isTxt = v => TXT.has(v) || v === 'izo' || v === 'ox' && (sec() === 'nam' || !m.l); // oxidačné čísla: pri molekule s Lewisovým vzorcom pri atómoch, inak nad vzorcom
-  const view = () => { if (sec() === 'sym') return '3d'; if (sec() === 'nam') return W.kind === 'izo' && !izos().length ? '' : W.kind; const l = views(), w = isCx() ? W.vc : W.v; return l.includes(w) ? w : l[0]; }; // čo je práve na ploche
+  const views = () => { const d = Druhy.draw(m), l = ['el', 'st', 'ge', 'do', 'sk'].filter(k => d[k]); if (Ox.has(m)) l.splice(2, 0, 'ox'); return l.concat(izos().length ? 'izo' : [], '3d'); }, isTxt = v => TXT.has(v) || v === 'izo' || v === 'kr' || v === 'ox' && (sec() === 'nam' || !m.l); // oxidačné čísla: pri molekule s Lewisovým vzorcom pri atómoch, inak nad vzorcom
+  const view = () => { if (sec() === 'sym') return '3d'; if (sec() === 'nam') return W.kind === 'izo' && !izos().length || W.kind === 'kr' && !Krystal.has(salt) ? '' : W.kind; const l = views(), w = isCx() ? W.vc : W.v; return l.includes(w) ? w : l[0]; }; // čo je práve na ploche
   const kindT = k => { // jedna veta o tom, čo zvolený vzorec ukazuje
     if (k === 'ox' && !isTxt(k)) return t.kdT.oxL; if (k !== 'ge') return t.kdT[k] || ''; const v = vz(); if (v.cx) return W.cs === 'r' && v.cx.p ? t.kdT.gr : v.cx.d.some(d => d[3]) ? t.kdT.gw : t.kdT.ge; const z = v.gm.b.map(b => b[3]); return z.includes(2) ? t.kdT.gb : z.some(x => x) ? t.kdT.gw : t.kdT.ge;
   };
@@ -124,12 +124,15 @@
   const TXT = new Set(['em', 'mo', 'ra', 'fu']), big = (f, cls = '') => { const n = f.replace('^', ' ').length; return `<p class="fbig${n > 20 ? ' lg' : ''}${n > 30 ? ' wrap' : ''}${cls}" style="--n:${Math.min(n, 30)}"><span>${chem(f).replace(/([–=≡])/g, '$1<wbr>')}</span></p>`; };
   const molar = x => { const M = Druhy.massT(x); return M ? `<span title="${t.Mt}"><i>M</i> = ${M}\u00a0g/mol</span>` : ''; };
   const tabsAt = () => { const b = $('lwv'), a = b.querySelector('[aria-pressed=true]'); if (a) { const l = a.offsetLeft - b.offsetLeft; if (l < b.scrollLeft || l + a.offsetWidth > b.scrollLeft + b.clientWidth) b.scrollLeft = l - b.clientWidth / 3; } more2(); }, more2 = () => $('lwv').classList.toggle('more', $('lwv').scrollLeft + $('lwv').clientWidth < $('lwv').scrollWidth - 4); // zvolená karta je vždy vidieť, okraj naznačí, že vpravo sú ďalšie
-  let at = '';
+  let at = '', kv = null; // kv: otvorená plocha s kryštálom
+  const crystal = x => { // kryštál soli na ploche; ostáva otvorený, kým sa nezmení látka alebo jazyk
+    const k = x && x.id + L; if (kv && kv.k === k) return; if (kv) { kv.s.off(); kv = null; } if (!x) return; const e = $('nomol'); e.innerHTML = ''; const s = Krystal.stage(e, L, { wheel: true }); kv = { k, s }; Krystal.load(DIR).then(() => { if (kv && kv.s === s) s.show(x, salts); });
+  };
   function head() {
     const x = salt || m, k = sec(), v = view(), txt = k === 'nam' && !v || k !== 'sym' && isTxt(v); document.body.classList.toggle('nomol', txt);
-    $('nomol').innerHTML = txt ? v === 'izo' ? Izo.html(izos(), li, id => url(S.tab, id) + '/izo') : v === 'ox' ? oxBig(x) : v ? big(Druhy.text(x)[v]) : split(x) : ''; $('nomol').hidden = !txt; document.body.classList.toggle('izo', txt && v === 'izo'); $('nomol').classList.toggle('izv', txt && v === 'izo'); if (at !== x.id + v) { at = x.id + v; $('nomol').scrollTop = 0; }
+    document.body.classList.toggle('kry', v === 'kr'); $('nomol').classList.toggle('krn', v === 'kr'); crystal(v === 'kr' ? x : null); if (v !== 'kr') $('nomol').innerHTML = txt ? v === 'izo' ? Izo.html(izos(), li, id => url(S.tab, id) + '/izo') : v === 'ox' ? oxBig(x) : v ? big(Druhy.text(x)[v]) : split(x) : ''; $('nomol').hidden = !txt; document.body.classList.toggle('izo', txt && v === 'izo'); $('nomol').classList.toggle('izv', txt && v === 'izo'); if (at !== x.id + v) { at = x.id + v; $('nomol').scrollTop = 0; }
     $('links').innerHTML = SK.filter(o => o !== k && SECS[o].has(x)).map(o => `<a href="${url(SECS[o].tabs[0], x.id)}" data-go="${o}">${t.to[o]}</a>`).join('') + (k === 'sym' && izos().length ? `<a href="${url('nazvy', x.id)}/izo" data-go="nam" data-izo>${izT().link}</a>` : '');
-    $('main').dataset.view = txt ? 'none' : v === '3d' ? '3d' : 'lw'; $('main').dataset.sec = k; const nv = [['', 'vz'], ['ox', 'ox'], ['izo', 'izo']].filter(([y]) => y === 'ox' ? Ox.has(x) : y === 'izo' ? izos().length : true); $('lwv').hidden = k !== 'lew' && !(k === 'nam' && nv.length > 1);
+    $('main').dataset.view = txt ? 'none' : v === '3d' ? '3d' : 'lw'; $('main').dataset.sec = k; const nv = [['', 'vz'], ['ox', 'ox'], ['izo', 'izo'], ['kr', 'kr']].filter(([y]) => y === 'ox' ? Ox.has(x) : y === 'izo' ? izos().length : y === 'kr' ? Krystal.has(salt) : true); $('lwv').hidden = k !== 'lew' && !(k === 'nam' && nv.length > 1);
     if (k === 'nam') $('lwv').innerHTML = nv.map(([y, n]) => `<button data-v="${y}" aria-pressed="${y === v}">${t.kdS[n]}</button>`).join('');
     if (k === 'lew') $('lwv').innerHTML = views().map(y => `<button data-v="${y}" aria-pressed="${y === v}">${y === 'ge' && isCx() ? t.kdS.gc : t.kdS[y]}</button>`).join(''); $('lwv').classList.toggle('many', $('lwv').children.length > 5); tabsAt();
     board();
@@ -140,7 +143,7 @@
   function load(id) {
     salt = isSalt(id) || null; const x = salt || list.find(y => y.id === id); if (salt) id = 'voda';
     if (domOf(x) !== F.o) { F.o = domOf(x); F.c = ''; if (!hits().includes(x)) F.q = $('q').value = ''; $('q').placeholder = ph(); filters(); drawList(); } // odbor sa riadi podľa otvorenej látky
-    S.mol = id; m = list.find(x => x.id === id); s = sym(m); S.row = -1; S.el = 0; S.one = false; S.vis = new Set(few() ? allRows() : []); home(); W.k = 0; W.oct = false; W.kind = W.kind === 'ox' && Ox.has(salt || m) || W.kind === 'izo' && izos().length ? W.kind : ''; restart();
+    S.mol = id; m = list.find(x => x.id === id); s = sym(m); S.row = -1; S.el = 0; S.one = false; S.vis = new Set(few() ? allRows() : []); home(); W.k = 0; W.oct = false; W.kind = W.kind === 'ox' && Ox.has(salt || m) || W.kind === 'izo' && izos().length || W.kind === 'kr' && Krystal.has(salt) ? W.kind : ''; restart();
     { const no3 = salt || sec() === 'nam'; View.set(no3 ? [] : s.P, !no3 && m.b && !m.tol ? m.b : null, no3 || !Ox.has(m) ? null : tagL(Ox.atoms(m))); } render(); note(); mark(true); save(); toTop();
   }
   function restart() { S.step = 0; S.msg = ''; S.wrong = 0; S.finished = false; }
@@ -331,7 +334,7 @@
   // karty so všetkými druhmi vzorcov, ktoré má látka zmysel mať
   function kinds() {
     const x = salt || m, T0 = Druhy.text(x), D0 = salt ? {} : Druhy.draw(x), l = KD.filter(k => k !== 'do' && (T0[k] || D0[k])); if (!l.length) return '';
-    return `<h3>${t.kdH}</h3><div class="kinds">${Ox.has(x) ? `<button data-kind="ox" aria-pressed="${W.kind === 'ox'}"${Ox.width(x) > 15 ? ' class="wide"' : ''}><small>${t.kd.ox}</small><b class="oxf">${Ox.formula(x)}</b></button>` : ''}${l.map(k => `<button data-kind="${k}" aria-pressed="${W.kind === k}"${T0[k] && T0[k].length > 26 ? ' class="wide"' : ''}><small>${k === 'ge' && isCx() ? t.kd.gc : t.kd[k]}</small>${T0[k] ? `<b>${chem(T0[k]).replace(/([–=≡])/g, '$1<wbr>')}</b>` : art(k).svg}</button>`).join('')}</div>`;
+    return `<h3>${t.kdH}</h3><div class="kinds">${Ox.has(x) ? `<button data-kind="ox" aria-pressed="${W.kind === 'ox'}"${Ox.width(x) > 15 ? ' class="wide"' : ''}><small>${t.kd.ox}</small><b class="oxf">${Ox.formula(x)}</b></button>` : ''}${Krystal.has(salt) ? `<button data-kind="kr" aria-pressed="${W.kind === 'kr'}"><small>${t.kd.kr}</small><b>${esc(STY[salt.st][li])}</b></button>` : ''}${l.map(k => `<button data-kind="${k}" aria-pressed="${W.kind === k}"${T0[k] && T0[k].length > 26 ? ' class="wide"' : ''}><small>${k === 'ge' && isCx() ? t.kd.gc : t.kd[k]}</small>${T0[k] ? `<b>${chem(T0[k]).replace(/([–=≡])/g, '$1<wbr>')}</b>` : art(k).svg}</button>`).join('')}</div>`;
   }
   function saltHow() { // postup, ako z iónov vznikne názov
     const NUM = ['', '', 'di', 'tri', 'tetra', 'penta', 'hexa'], x = salt, T1 = t.sol, [c, a, w] = x.p, all1 = c.concat(a), ox = byOx(x), out = [], f = y => ox ? chem(bare(y[0])) : chem(y[0]);
@@ -350,14 +353,16 @@
     ${kinds()}${oxCard(x)}${saltHow()}
     <p class="muted">${x.n ? T1.aq : x.mk ? T1.mk(chem(x.mk)) : T1.info}</p>
     ${x.i ? `<h3>${T1.parts}</h3><div class="row">${x.i.map(i => list.find(y => y.id === i)).map(y => `<a class="btn" href="${hash('nazvy', y.id)}"><span>${chem(y.f)} ${nm(name(y))}</span></a>`).join('')}</div>` : ''}
-    ${st ? `<details><summary><span>${T1.cr}</span></summary><div><dl>${[st[li], st[2 + li], st[4], grp(st[5])].map((y, i) => row(T1.crh[i], y.replace(/(\d)\u0304/g, '<span class="bar">$1</span>'))).join('')}</dl></div></details>` : ''}${rulesH()}`;
+    ${st ? `<details id="krd"${W.kind === 'kr' ? ' open' : ''}><summary><span>${T1.cr}</span></summary><div><dl>${[st[li], st[2 + li], st[4], grp(st[5])].map((y, i) => row(T1.crh[i], y.replace(/(\d)\u0304/g, '<span class="bar">$1</span>'))).join('')}<span hidden></span></dl></div></details>` : ''}${rulesH()}`;
   }
 
+  // údaje z nameranej bunky sa doplnia do karty, keď sa načítajú
+  const cellRows = () => { const x = salt; if (!Krystal.has(x)) return; Krystal.load(DIR).then(() => { const d = document.querySelector('#krd dl [hidden]'); if (!d || salt !== x) return; const I = Krystal.info(x, salts); if (I) d.outerHTML = Krystal.rows(I, L).map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join(''); }); };
   /* ---------- vykreslenie ---------- */
   function render() {
     const k = sec(); $('tabs').querySelectorAll('a[data-go]').forEach(a => { const o = a.dataset.go, x = salt || m; a.href = url(o === k ? S.tab : SECS[o].tabs[0], o === k || SECS[o].has(x) ? x.id : def(o)); a.dataset.go === k ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
     S.finished = S.tab === 'urcenie' && S.step >= steps().length; head(); $('main').dataset.tab = S.tab;
-    $('side').innerHTML = salt ? saltCard() : (k === 'sym' ? `<div class="sub" role="navigation" aria-label="${t.subL}">${SECS.sym.tabs.map(x => `<a href="#${x}"${x === S.tab ? ' aria-current="page"' : ''}>${t.sub[x]}</a>`).join('')}</div>` : '') + (s.ok || k !== 'sym' ? '' : `<p class="bad">${t.bad}</p>`) + { prvky: elements, lewis, nazvy: names, urcenie: flow }[S.tab](); paint();
+    $('side').innerHTML = salt ? saltCard() : (k === 'sym' ? `<div class="sub" role="navigation" aria-label="${t.subL}">${SECS.sym.tabs.map(x => `<a href="#${x}"${x === S.tab ? ' aria-current="page"' : ''}>${t.sub[x]}</a>`).join('')}</div>` : '') + (s.ok || k !== 'sym' ? '' : `<p class="bad">${t.bad}</p>`) + { prvky: elements, lewis, nazvy: names, urcenie: flow }[S.tab](); if (salt) cellRows(); paint();
   }
   const ph = () => sec() === 'sym' ? t.search : t.searchN;
   function texts() {
