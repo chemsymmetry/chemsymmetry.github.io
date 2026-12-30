@@ -1,7 +1,5 @@
 // Spoločné 3D plátno pomôcok: plochy orbitálov (laloky) alebo oblak bodov, dve farby podľa znamienka vlnovej funkcie
-POM.PH = ['#e8b27e', '#8ab6e2'];
-// farby orbitálov podľa typu: [kladné, záporné znamienko]
-POM.OC = { s: ['#f4595b', '#f9b9b4'], p: ['#ffe83f', '#f79a3c'], d: ['#3fc9f7', '#5757f5'], f: ['#3fe046', '#83b79f'] };
+POM.PH = ['#f0a145', '#3a97b0'];
 POM.cloud = (cv, o = {}) => {
   let R; const nil = { set() {}, board() {}, view() {}, off() {} }; if (!window.THREE) return nil; try { R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); } catch (e) { return nil; }
   R.outputEncoding = THREE.sRGBEncoding; R.autoClear = false;

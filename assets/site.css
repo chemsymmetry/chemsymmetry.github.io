@@ -283,7 +283,7 @@ footer nav a{display:flex;align-items:center;min-height:44px;color:var(--mid);te
 .mols small{font-size:.875rem;color:var(--dim);white-space:nowrap}
 
 /* oxidačné čísla nad značkami, prepínač v zoznamoch */
-.on{display:inline-block;text-align:center;vertical-align:baseline}.on>i,.on>span{display:block}.on>i{font-style:normal;font-size:.62em;font-weight:500;line-height:1.2;letter-spacing:0;min-width:1.5em;text-align:center;white-space:nowrap}.on.w>i{min-width:2.4em}.mols .on span{flex:none}
+span.on{display:inline-block;text-align:center;vertical-align:baseline}span.on>i,span.on>span{display:block}span.on>i{font-style:normal;font-size:.62em;font-weight:500;line-height:1.2;letter-spacing:0;min-width:1.5em;text-align:center;white-space:nowrap}.on.w>i{min-width:2.4em}.mols .on span{flex:none}
 .on.p>i,.mols .on.p>i{color:#efbd86}.on.n>i,.mols .on.n>i{color:#9cc6f1}.on.z>i,.mols .on.z>i{color:var(--mid)}
 .lw .lw-ox{font-size:9.5px;font-weight:500}.lw .lw-ox.p{fill:#efbd86}.lw .lw-ox.n{fill:#9cc6f1}.lw .lw-ox.z{fill:var(--mid)}
 .sw{display:inline-flex;padding:4px;gap:2px;border:1px solid var(--line2);border-radius:99px;background:#1b1b1b;margin-bottom:2rem}.sw button{min-height:40px;padding:0 1.15rem;border:0;border-radius:99px;background:none;color:var(--mid);font:500 .9375rem Geist,system-ui,sans-serif;cursor:pointer}.sw button:hover{color:#fff}.sw button[aria-pressed=true]{background:#ededed;color:#161616}
