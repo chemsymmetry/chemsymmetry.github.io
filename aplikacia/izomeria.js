@@ -84,7 +84,7 @@ const Izo = (() => {
   /* ---------- texty a karty izomérov ---------- */
   const X = {
     sk: {
-      h: 'Izoméry', none: 'Táto látka izoméry nemá.', cur: 'táto látka', show: n => `Zobraziť izoméry (${n})`, link: 'Izoméry',
+      h: 'Izoméry', none: 'Táto látka izoméry nemá.', cur: 'táto látka', show: n => `Zobraziť izoméry (${n})`, link: 'Izoméry tejto látky',
       sp: 'Usporiadanie ligandov', ct: '<b>cis</b>: rovnaké ligandy sú vedľa seba, zvierajú uhol 90°. <b>trans</b>: ležia oproti sebe, uhol je 180°.', fm: '<b>fac</b> (faciálny): tri rovnaké donorové atómy tvoria jednu stenu oktaédra. <b>mer</b> (meridionálny): ležia v jednej rovine so stredovým atómom.',
       ix: 'Symboly SP-4 a OC-6 s indexom sú presný zápis usporiadania podľa IUPAC.', dl: '<b>Δ</b> a <b>Λ</b> sú zrkadlové obrazy, ktoré sa nedajú stotožniť. Chelátové kruhy tvoria pri Δ pravotočivú a pri Λ ľavotočivú skrutkovicu.', lab: 'V roztoku tohto komplexu sa obe formy rýchlo menia jedna na druhú, preto sa nedajú oddeliť.', pos: 'Izoméry bez odkazu nie sú v zbierke. Vzorec ich pripúšťa, ale nie každý bol pripravený.', opH: 'Optické izoméry',
       lnH: 'Väzbová izoméria', ln: { NO2: 'Ligand NO<sub>2</sub><sup>−</sup> sa môže viazať cez dusík (nitrito-κ<i>N</i>, starší názov nitro) alebo cez kyslík (nitrito-κ<i>O</i>).', NCS: 'Ligand NCS<sup>−</sup> sa môže viazať cez dusík (tiokyanáto-κ<i>N</i>, izotiokyanáto) alebo cez síru (tiokyanáto-κ<i>S</i>).' },
@@ -95,7 +95,7 @@ const Izo = (() => {
       cnt: 'Počet stereoizomérov', cC: (n, m) => `Molekula má ${n} ${n < 5 ? 'stereogénne centrá' : 'stereogénnych centier'}, preto môže mať najviac 2<sup>${n}</sup> = ${m} stereoizomérov. Látka s týmto názvom je jeden z nich.`, cD: (n, m) => `Na ${n} dvojitých väzbách je možná izoméria E/Z, preto môže mať molekula najviac 2<sup>${n}</sup> = ${m} stereoizomérov. Látka s týmto názvom je jeden z nich.`
     },
     cs: {
-      h: 'Izomery', none: 'Tato látka izomery nemá.', cur: 'tato látka', show: n => `Zobrazit izomery (${n})`, link: 'Izomery',
+      h: 'Izomery', none: 'Tato látka izomery nemá.', cur: 'tato látka', show: n => `Zobrazit izomery (${n})`, link: 'Izomery této látky',
       sp: 'Uspořádání ligandů', ct: '<b>cis</b>: stejné ligandy jsou vedle sebe, svírají úhel 90°. <b>trans</b>: leží proti sobě, úhel je 180°.', fm: '<b>fac</b> (faciální): tři stejné donorové atomy tvoří jednu stěnu oktaedru. <b>mer</b> (meridionální): leží v jedné rovině se středovým atomem.',
       ix: 'Symboly SP-4 a OC-6 s indexem jsou přesný zápis uspořádání podle IUPAC.', dl: '<b>Δ</b> a <b>Λ</b> jsou zrcadlové obrazy, které nelze ztotožnit. Chelátové kruhy tvoří u Δ pravotočivou a u Λ levotočivou šroubovici.', lab: 'V roztoku tohoto komplexu se obě formy rychle přeměňují jedna v druhou, proto je nelze oddělit.', pos: 'Izomery bez odkazu nejsou ve sbírce. Vzorec je připouští, ale ne každý byl připraven.', opH: 'Optické izomery',
       lnH: 'Vazebná izomerie', ln: { NO2: 'Ligand NO<sub>2</sub><sup>−</sup> se může vázat přes dusík (nitrito-κ<i>N</i>, starší název nitro) nebo přes kyslík (nitrito-κ<i>O</i>).', NCS: 'Ligand NCS<sup>−</sup> se může vázat přes dusík (thiokyanato-κ<i>N</i>, isothiokyanato) nebo přes síru (thiokyanato-κ<i>S</i>).' },

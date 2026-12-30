@@ -1,6 +1,5 @@
 // Spoločná navigácia častí aplikácie: látky (Symetria, Lewis, Názvy) a samostatné stránky (periodická tabuľka)
 const NAVS = {
-  kar: { dir: 'latka', i: 'M5 3.5h14v17H5zM8.5 8h7M8.5 12h7M8.5 16h4', sk: ['Karta látky', 'Látka'], cs: ['Karta látky', 'Látka'] },
   sym: { dir: 'symetria', i: 'M12 3v18M9 7 4 9.5v5L9 17zM15 7l5 2.5v5L15 17', sk: ['Symetria', 'Symetria'], cs: ['Symetrie', 'Symetrie'] },
   lew: { dir: 'lewisove-vzorce', i: 'M9 12h6M5 9.5v5M19 9.5v5M4 6h3M4 18h3M17 6h3M17 18h3', sk: ['Lewisove vzorce', 'Lewis'], cs: ['Lewisovy vzorce', 'Lewis'] },
   nam: { dir: 'nazvoslovie', i: 'M3.5 18 8.5 6l5 12M5.2 14h6.6M20.5 11v7M20.5 14.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0', sk: ['Názvoslovie', 'Názvy'], cs: ['Názvosloví', 'Názvy'] },

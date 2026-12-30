@@ -21,8 +21,8 @@
     const span = (m, a, b, r) => { const d = b.clone().sub(a), l = d.length(); m.visible = l > .01; m.position.copy(a).addScaledVector(d, .5); m.scale.set(r, l, r); if (l > .01) m.quaternion.setFromUnitVectors(UP, d.normalize()); };
     const place = () => { atoms.forEach((a, i) => { a.m.position.copy(pos[i]); if (a.l) a.l.position.copy(pos[i]); }); bonds.forEach(b => span(b.m, pos[b.i], pos[b.j], .075)); };
     const label = t => { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 128; g.fillStyle = '#ffffffee'; g.beginPath(); g.arc(64, 64, 46, 0, 7); g.fill(); g.fillStyle = '#161616'; g.font = '600 62px Geist,system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, 64, 68); const x = new THREE.CanvasTexture(c); x.encoding = THREE.sRGBEncoding; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: x, depthTest: false, transparent: true })); s.scale.setScalar(.62); s.renderOrder = 9; return s; };
-    const ring = (n, r, op) => { const p = []; for (let i = 0; i <= 160; i++) p.push(new THREE.Vector3(Math.cos(i / 80 * Math.PI) * r, Math.sin(i / 80 * Math.PI) * r, 0)); const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(p), new THREE.LineBasicMaterial({ color: INK('#ffffff', '#000000'), transparent: true, opacity: op })); l.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), V(n)); return l; };
-    const line = (u, r, op) => new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(u).multiplyScalar(-r), V(u).multiplyScalar(r)]), new THREE.LineBasicMaterial({ color: INK('#ffffff', '#000000'), transparent: true, opacity: op }));
+    const ring = (n, r, op) => { const p = []; for (let i = 0; i <= 160; i++) p.push(new THREE.Vector3(Math.cos(i / 80 * Math.PI) * r, Math.sin(i / 80 * Math.PI) * r, 0)); const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(p), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: op })); l.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), V(n)); return l; };
+    const line = (u, r, op) => new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(u).multiplyScalar(-r), V(u).multiplyScalar(r)]), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: op }));
     const draw = () => { const d = size * o.dist / Math.min(1, cam.aspect * o.slim); cam.position.set(0, 0, d); cam.near = d / 20; cam.far = d * 4; if (o.shift) cam.setViewOffset(cv.width, cv.height, 0, cv.height * o.shift(), cv.width, cv.height); cam.updateProjectionMatrix(); R.render(scene, cam); };
     const fit = () => { const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.setSize(w, h, false); cam.aspect = w / h; draw(); };
     function set(id) {
@@ -36,9 +36,9 @@
     // zvýrazní prvok a vykoná operáciu
     function show(x) {
       while (els.children.length) els.remove(els.children[0]); const u = x.u, r = size * 1.12;
-      if (x.t === 's' || x.t === 'S') { const d = new THREE.Mesh(new THREE.CircleGeometry(r, 96), new THREE.MeshBasicMaterial({ color: INK('#ffffff', '#5b7591'), transparent: true, opacity: .13, side: THREE.DoubleSide, depthWrite: false })); d.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), V(u)); els.add(d, ring(u, r, .75)); }
-      if (x.t === 'C' || x.t === 'S') { const m = new THREE.Mesh(ROD, new THREE.MeshBasicMaterial({ color: INK('#ffffff', '#111111') })); span(m, V(u).multiplyScalar(-size * 1.2), V(u).multiplyScalar(size * 1.2), size * .012); els.add(m); }
-      if (x.t === 'i') { const m = new THREE.Mesh(G, new THREE.MeshBasicMaterial({ color: INK('#ffffff', '#111111'), depthTest: false, transparent: true })); m.scale.setScalar(size * .05); m.renderOrder = 8; els.add(m); }
+      if (x.t === 's' || x.t === 'S') { const d = new THREE.Mesh(new THREE.CircleGeometry(r, 96), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .13, side: THREE.DoubleSide, depthWrite: false })); d.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), V(u)); els.add(d, ring(u, r, .75)); }
+      if (x.t === 'C' || x.t === 'S') { const m = new THREE.Mesh(ROD, new THREE.MeshBasicMaterial({ color: 0xffffff })); span(m, V(u).multiplyScalar(-size * 1.2), V(u).multiplyScalar(size * 1.2), size * .012); els.add(m); }
+      if (x.t === 'i') { const m = new THREE.Mesh(G, new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false, transparent: true })); m.scale.setScalar(size * .05); m.renderOrder = 8; els.add(m); }
       draw();
     }
     function op(x, ms) {
@@ -72,7 +72,7 @@
   const H = stage(hc, { dist: 4.75, slim: 1.35, spin: .16, faint: .15, auto: true, view: [.35, .5, 0], drag: v => hero.classList.toggle('drag', v) });
   if (H) {
     let cur = 'ferocen', wait = 0; H.set(cur); hc.classList.add('on');
-    const swap = id => { clearTimeout(wait); if (id === cur) return; wait = setTimeout(() => { cur = id; hc.classList.remove('on'); setTimeout(() => { H.set(id); now.innerHTML = D[id].h; now.href = now.href.replace(/#.*$/, '#' + id); hc.classList.add('on'); }, calm.matches ? 0 : 240); }, 90); };
+    const swap = id => { clearTimeout(wait); if (id === cur) return; wait = setTimeout(() => { cur = id; hc.classList.remove('on'); setTimeout(() => { H.set(id); now.innerHTML = D[id].h; now.href = now.href.replace(/[^/]*$/, id); hc.classList.add('on'); }, calm.matches ? 0 : 240); }, 90); };
     document.querySelectorAll('[data-m]').forEach(a => { a.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') swap(a.dataset.m); }); a.addEventListener('pointerleave', () => clearTimeout(wait)); a.addEventListener('focus', () => { if (a.matches(':focus-visible')) swap(a.dataset.m); }); });
   } else document.body.classList.add('no3d');
 
@@ -82,5 +82,4 @@
   const O = oc && stage(oc, { dist: 5.3, slim: 1, spin: 0, num: D.xef4.a.map((a, i) => a[0] === 'F' ? i : -1).filter(i => i >= 0), touch: false, view: [-1.12, 0, -.5], enter: () => go(B[0]) });
   if (O) { O.set('xef4'); B.forEach(b => { b.onclick = () => go(b); }); }
   document.fonts && document.fonts.ready.then(() => { if (O) O.set('xef4'); });
-  document.addEventListener('tema', () => { if (O) { O.set('xef4'); const b = B.find(y => y.getAttribute('aria-pressed') === 'true'); if (b) O.show(JSON.parse(b.dataset.op)); } if (H) H.set(now.href.replace(/.*#/, '')); });
 })();
