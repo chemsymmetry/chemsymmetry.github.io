@@ -78,6 +78,7 @@ header .go{min-height:44px;padding:0 1.1rem;font-size:.9375rem}
 .tiles i{position:absolute;top:.8rem;right:1rem;font-style:normal;color:var(--mid);font-size:.9375rem}
 /* jedna molekula, päť pohľadov */
 .part{margin-top:4rem;scroll-margin-top:6rem}.lead+.part{margin-top:3rem}
+.fz{font-style:normal;font-size:.8em;color:var(--mid);margin-left:.12em}
 .ph{display:flex;align-items:center;gap:.5rem 1.25rem;flex-wrap:wrap}.ph h3{font-size:1.875rem;letter-spacing:-.03em}.ph>p{color:var(--mid)}.ph .links{margin-left:auto;align-items:center}
 .bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:1rem;margin-top:1.25rem}
 .bento article{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:22px;background:var(--card);padding:1.75rem;min-width:0}
