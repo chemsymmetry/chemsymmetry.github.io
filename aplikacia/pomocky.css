@@ -7,7 +7,7 @@ main{display:block;overflow:auto;scrollbar-width:thin}
 .cards a{display:flex;flex-direction:column;height:100%;padding:0 1.35rem 1.35rem;border-radius:20px;background:var(--pn);text-decoration:none;transition:background .18s}.cards a:hover{background:var(--g26)}.cards b{font-size:1.1875rem;letter-spacing:-.015em}.cards span{color:var(--muted);margin-top:.2rem;line-height:1.4}
 .art{display:block;width:100%;max-width:17rem;margin:.6rem auto;height:auto;aspect-ratio:240/116}.art text{font-family:Geist,system-ui,sans-serif;letter-spacing:-.01em}
 .next{margin-top:4rem}.next h3{color:var(--muted);font-weight:500}.cards.sm{grid-template-columns:repeat(4,minmax(0,1fr))}.cards.sm a{padding:0 1rem 1rem;border-radius:16px}.cards.sm b{font-size:1rem}.cards.sm span{display:none}.cards.sm .art{max-width:11rem;margin:.35rem auto}
-@media (min-width:1100px){.all .cards{grid-template-columns:repeat(4,minmax(0,1fr))}.all section:nth-child(2) .cards{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (min-width:1280px){.all section:nth-child(2) .cards{grid-template-columns:repeat(6,minmax(0,1fr))}.all section:nth-child(2) .cards a{padding:0 .95rem 1.1rem}}
+@media (min-width:1100px){.all .cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
 /* hlavička pomôcky */
 .th{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:0 1.5rem;margin-bottom:1.25rem}.th h2{font-size:clamp(1.75rem,1.4rem + 1.3vw,2.4rem);letter-spacing:-.03em}.bk{grid-column:1/3;justify-self:start;display:inline-flex;align-items:center;min-height:44px;color:var(--muted);text-decoration:none}.bk::before{content:"";width:.5rem;height:.5rem;border:solid;border-width:0 0 1.6px 1.6px;rotate:45deg;margin:0 .55rem 0 .15rem}.bk:hover{color:var(--gff)}.act{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
 /* rozloženie z plôch */
@@ -189,3 +189,11 @@ span.on{display:inline-block;text-align:center;vertical-align:baseline}span.on>i
 @media (max-width:599px){.zx thead th{height:3.4rem;vertical-align:bottom;padding:0 0 .5rem}.zx thead span{display:inline-block;width:0;white-space:nowrap;line-height:1;transform:rotate(-90deg) translateY(50%);transform-origin:0 100%}.zx tbody th{font-size:.75rem}.zx thead td{width:2.9rem}}@media (max-width:359px){.zx tbody th{font-size:.6875rem;letter-spacing:-.02em}.zp .strip button{font-size:.8125rem;letter-spacing:-.02em}}.zp .strip button{overflow:visible}
 /* biely text na farebných políčkach ostáva aj vo svetlom režime */
 .q.y b,.q.no b,.q.no i{color:#fff}
+/* prehľad: naposledy použité hore, ostatné zbalené v skupinách */
+.rc h3{color:var(--muted);font-weight:500;font-size:1.0625rem}.gs{margin-top:3rem;border-top:1px solid var(--line)}.gs details{border-bottom:1px solid var(--line)}
+.gs summary{display:grid;grid-template-columns:auto minmax(0,1fr) 1.5rem;gap:.3rem .9rem;align-items:baseline;padding:1.35rem .25rem;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}.gs summary::-webkit-details-marker{display:none}
+.gs summary h3{font-size:1.4375rem;font-weight:600;letter-spacing:-.02em;color:var(--fg);margin:0}.gs summary small{color:var(--dim);font-size:.9375rem}.gs summary span{grid-column:1/3;color:var(--muted);line-height:1.5;text-wrap:pretty}
+.gs summary::after{content:"";grid-column:3;grid-row:1;justify-self:center;width:.55rem;height:.55rem;border:solid var(--muted);border-width:0 1.6px 1.6px 0;rotate:45deg;translate:0 -.15rem;transition:rotate .18s}.gs [open]>summary::after{rotate:225deg;translate:0 .1rem}.gs [open]>summary span{display:none}.gs summary:hover::after{border-color:var(--fg)}
+.gs .cards{margin:.15rem 0 1.9rem}.tml{margin-top:1.75rem;color:var(--muted)}.tml a{display:inline-flex;align-items:center;min-height:44px;color:var(--fg)}
+@media (max-width:699px){.rc .cards span{display:none}.rc .cards b{align-self:center;grid-row:1/3}.rc .cards a{padding-block:.3rem}.rc .cards .art{max-height:3.6rem}.gs{margin-top:2rem}.gs summary{padding:1.1rem .1rem}.gs summary h3{font-size:1.25rem}.gs summary span{font-size:.9375rem}}
+@media (prefers-reduced-motion:reduce){.gs summary::after{transition:none}}

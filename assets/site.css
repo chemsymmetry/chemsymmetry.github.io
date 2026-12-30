@@ -363,3 +363,5 @@ span.on{display:inline-block;text-align:center;vertical-align:baseline}span.on>i
 @media (max-width:699px){.thm{margin:0 -.35rem 0 -.5rem}}@media (max-width:399px){.thm{width:40px}}
 @media (max-width:469px){.lang a[aria-current]{display:none}.lang{padding:0}}
 .mast .go{background:rgb(var(--bgc)/.78)}:root[data-theme=light] .mast img{opacity:.26}:root[data-theme=light] .mast.wide img{opacity:.13}
+/* pomôcky v skupinách */
+.pg{margin-top:1.5rem}.page>.pg{margin:0 0 3.5rem}.page .pg.pg section{margin:0;padding:0}.page .pg.pg section>ul{margin:0;padding:0;max-width:none}.page .pg.pg li{padding:0}.pg section>ul>li>a{min-height:44px;display:flex;align-items:center;padding-block:.35rem}
