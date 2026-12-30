@@ -17,7 +17,7 @@ POM.start = () => {
   C.stat = (l, v, s) => `<div class="stat"><span>${l}</span><b>${v}</b>${s ? `<small>${s}</small>` : ''}</div>`;
   C.why = (t, h) => `<details class="why"><summary>${t}</summary><div>${h}</div></details>`;
   // skupiny na prehľade; pomôcka, ktorá v žiadnej nie je, sa neukáže
-  const GR = [['calc', ['rovnice', 'hmotnost', 'vzorec', 'nenasytenost']], ['sol', ['ph', 'potencialy']], ['quiz', ['nazvy', 'skupiny']], ['bond', ['orbitaly', 'mo', 'krystalove-pole']]], by = id => POM.list.find(x => x.id === id);
+  const GR = [['calc', ['rovnice', 'hmotnost', 'vzorec', 'nenasytenost']], ['sol', ['ph', 'potencialy']], ['quiz', ['prvky', 'nazvy', 'skupiny']], ['bond', ['orbitaly', 'mo', 'krystalove-pole']]], by = id => POM.list.find(x => x.id === id);
   POM.groups = GR;
   function route() {
     const [id, ...a] = decodeURIComponent(location.hash.slice(1)).split('/'), t = by(id); if (t) show(t, a.join('/')); else home();

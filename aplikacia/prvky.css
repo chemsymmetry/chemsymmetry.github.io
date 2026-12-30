@@ -9,6 +9,7 @@ main{grid-template-columns:minmax(0,1fr) 25.5rem}
 #props button{border:0;border-radius:99px;padding:0 .7rem;min-height:38px;color:var(--muted);font-size:.9375rem;white-space:nowrap}
 #props button:hover{color:#fff}#props button[aria-pressed=true]{background:#ededed;color:#161616}
 #leg{font-size:.875rem}
+.tq{display:inline-flex;align-items:center;min-height:44px;padding:0 1.1rem;border:1px solid var(--line2);border-radius:12px;text-decoration:none}.tq:hover{border-color:#8a8a8a}
 #grid #leg{grid-area:2/5/5/14;place-self:center;width:100%;font-size:clamp(11px,calc(var(--c)*.27),15px)}
 #three #leg{position:absolute;top:.35rem;left:50%;translate:-50% 0;width:min(36rem,calc(100% - 2rem));font-size:.8125rem;pointer-events:none}#three #leg button{pointer-events:auto}
 .cats{display:grid;grid-template-columns:repeat(3,auto);gap:0 1.1em;justify-content:center}
