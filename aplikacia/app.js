@@ -201,7 +201,7 @@
   function table() {
     const T0 = Sym.TABLES[s.group]; if (!T0) return s.linear ? `<p class="muted">${t.ctInf}</p>` : '';
     const h = T0.cols.reduce((a, c) => a + c.c, 0), pair = T0.irr.some(r => T0.cols.reduce((a, c, i) => a + c.c * r.ch[i] ** 2, 0) > 1.5 * h);
-    return `<details><summary>${t.ct} ${grp(s.group)}</summary><div><div class="scroll" tabindex="0" role="region" aria-label="${t.ct}"><table><thead><tr><th>${grp(s.group)}</th>${T0.cols.map(c => `<th>${c.c > 1 ? c.c + ' ' : ''}${col(c.l)}</th>`).join('')}<th class="f">${t.lin}</th><th class="f">${t.quad}</th></tr></thead>
+    return `<details><summary><span>${t.ct} ${grp(s.group)}</span></summary><div><div class="scroll" tabindex="0" role="region" aria-label="${t.ct}"><table><thead><tr><th>${grp(s.group)}</th>${T0.cols.map(c => `<th>${c.c > 1 ? c.c + ' ' : ''}${col(c.l)}</th>`).join('')}<th class="f">${t.lin}</th><th class="f">${t.quad}</th></tr></thead>
     <tbody>${T0.irr.map(r => `<tr><td>${irrep(r.n)}</td>${r.ch.map(x => `<td>${num(x)}</td>`).join('')}<td class="f">${r.a.replace(/R([xyz])/g, 'R<sub>$1</sub>')}</td><td class="f">${r.b}</td></tr>`).join('')}</tbody></table></div>
     <p class="muted">${s.group === 'C2v' ? t.c2v : s.group === 'D2h' ? t.d2h : t.zMain} ${pair ? t.pairE : ''}</p></div></details>`;
   }
@@ -275,8 +275,8 @@
   }
   const tbl = (h, r, f = x => x) => `<div class="scroll"><table class="txt"><thead><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${r.map(x => `<tr>${x.map(y => `<td>${f(y)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   const rulesH = () => `<h2>${t.rules}</h2>
-    <details><summary>${t.r1}</summary><div>${tbl(t.r1h, t.r1r, y => String(y).replace(/-[a-zá-ž]+/g, '<span class="nw">$&</span>'))}</div></details><details><summary>${t.r2}</summary><div><p>${t.r2t}</p></div></details><details><summary>${t.r3}</summary><div><p>${t.r3t}</p></div></details>
-    <details><summary>${t.r4}</summary><div>${tbl(t.r4h, t.r4r, y => chem(y))}</div></details><details><summary>${t.r5}</summary><div><p>${t.r5t}</p></div></details>`;
+    <details><summary><span>${t.r1}</span></summary><div>${tbl(t.r1h, t.r1r, y => String(y).replace(/-[a-zá-ž]+/g, '<span class="nw">$&</span>'))}</div></details><details><summary><span>${t.r2}</span></summary><div><p>${t.r2t}</p></div></details><details><summary><span>${t.r3}</span></summary><div><p>${t.r3t}</p></div></details>
+    <details><summary><span>${t.r4}</span></summary><div>${tbl(t.r4h, t.r4r, y => chem(y))}</div></details><details><summary><span>${t.r5}</span></summary><div><p>${t.r5t}</p></div></details>`;
   function names() {
     const x = m[L], o = m[L === 'sk' ? 'cs' : 'sk'], rules = rulesH();
     if (!x) return `<h2>${t.nm0}</h2><p>${t.nameOwn}</p>${rules}`;
@@ -325,7 +325,7 @@
     ${kinds()}${saltHow()}
     <p class="muted">${x.n ? T1.aq : x.mk ? T1.mk(chem(x.mk)) : T1.info}</p>
     ${x.i ? `<h3>${T1.parts}</h3><div class="row">${x.i.map(i => list.find(y => y.id === i)).map(y => `<a class="btn" href="${hash('nazvy', y.id)}"><span>${chem(y.f)} ${nm(name(y))}</span></a>`).join('')}</div>` : ''}
-    ${st ? `<details><summary>${T1.cr}</summary><div><dl>${[st[li], st[2 + li], st[4], grp(st[5])].map((y, i) => row(T1.crh[i], y.replace(/(\d)\u0304/g, '<span class="bar">$1</span>'))).join('')}</dl></div></details>` : ''}${rulesH()}`;
+    ${st ? `<details><summary><span>${T1.cr}</span></summary><div><dl>${[st[li], st[2 + li], st[4], grp(st[5])].map((y, i) => row(T1.crh[i], y.replace(/(\d)\u0304/g, '<span class="bar">$1</span>'))).join('')}</dl></div></details>` : ''}${rulesH()}`;
   }
 
   /* ---------- vykreslenie ---------- */

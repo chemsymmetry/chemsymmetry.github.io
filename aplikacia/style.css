@@ -196,10 +196,17 @@ label{font-size:.9375rem;font-weight:500}
 
 /* tablet nastojato: zoznam vľavo na celú výšku, model hore, panel pod ním */
 @media (min-width:700px) and (max-width:1099px) and (orientation:portrait){
-  main{grid-template-columns:clamp(15.5rem,33vw,20rem) minmax(0,1fr);grid-template-rows:minmax(0,46fr) minmax(0,54fr)}
+  main{grid-template-columns:clamp(15.5rem,33vw,20rem) minmax(0,1fr);grid-template-rows:minmax(0,1fr) clamp(16rem,35%,26rem)}
   .list{grid-row:1/3}
   .find .nowrap:has(select){flex-wrap:wrap}
   .side{border-left:0;border-top:1px solid var(--line)}
+}
+/* tablet: model má čo najviac miesta, ovládanie je v rohoch a údaje v jednom riadku */
+@media (min-width:700px) and (max-width:1399px) and (min-height:500px) and (pointer:coarse),(min-width:700px) and (max-width:1099px) and (orientation:portrait){
+  .cap{padding-top:1rem}.cap>div{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 1.25rem}.cap #formula,.cap #name{grid-column:1/3}.cap #links{flex-wrap:nowrap;white-space:nowrap;gap:0 1rem}
+  #say{padding:0 4rem .5rem;min-height:3rem}
+  .tools{position:absolute;inset:auto .75rem .75rem;padding:0;gap:0;display:grid;grid-template:repeat(3,48px)/48px 1fr 48px;grid-auto-flow:column;pointer-events:none;z-index:1}
+  .tools button{pointer-events:auto;width:48px;height:48px;padding:0;font-size:1rem;color:#d0d0d0}.tools .l{display:none}.tools .s{display:inline}.tools svg.s{display:block;margin:auto}#zin{grid-area:2/1;font-size:1.5rem}#zout{grid-area:3/1;font-size:1.5rem}#nums{grid-area:1/3}#axes{grid-area:2/3}#home{grid-area:3/3}
 }
 @media (max-width:899px){
   nav .l{display:none}nav .s{display:inline}

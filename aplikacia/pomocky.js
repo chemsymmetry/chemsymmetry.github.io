@@ -15,7 +15,7 @@ POM.start = () => {
   // dlhý zoznam: na telefóne sa ukáže iba začiatok a tlačidlo
   C.cut = e => { e.classList.add('cut'); const b = document.createElement('button'); b.className = 'mc'; b.textContent = T[L].allB; b.onclick = () => e.classList.remove('cut'); e.after(b); };
   C.stat = (l, v, s) => `<div class="stat"><span>${l}</span><b>${v}</b>${s ? `<small>${s}</small>` : ''}</div>`;
-  C.why = (t, h) => `<details class="why"><summary>${t}</summary><div>${h}</div></details>`;
+  C.why = (t, h) => `<details class="why"><summary><span>${t}</span></summary><div>${h}</div></details>`;
   // skupiny na prehľade; pomôcka, ktorá v žiadnej nie je, sa neukáže
   const GR = [['calc', ['rovnice', 'hmotnost', 'vzorec', 'nenasytenost']], ['sol', ['ph', 'potencialy']], ['quiz', ['prvky', 'nazvy', 'skupiny']], ['bond', ['orbitaly', 'mo', 'krystalove-pole']]], by = id => POM.list.find(x => x.id === id);
   POM.groups = GR;
