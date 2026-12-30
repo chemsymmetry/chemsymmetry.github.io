@@ -205,7 +205,9 @@
   /* ---------- tabuľka charakterov ---------- */
   const num = x => { const r = Math.round(x); if (Math.abs(x - r) < 1e-6) return String(r).replace('-', '−'); return x.toFixed(3).replace('.', ',').replace('-', '−'); };
   function table() {
-    const T0 = Sym.TABLES[s.group]; if (!T0) return s.linear ? `<p class="muted">${t.ctInf}</p>` : '';
+    const T0 = Sym.TABLES[s.group], I0 = Sym.INF[s.group], rr = x => x.replace(/R([xyz])/g, 'R<sub>$1</sub>');
+    if (I0) return `<details><summary><span>${t.ct} ${grp(s.group)}</span></summary><div><div class="scroll" tabindex="0" role="region" aria-label="${t.ct}"><table><thead><tr><th>${grp(s.group)}</th>${I0.cols.map(c => `<th>${c}</th>`).join('')}<th class="f">${t.lin}</th><th class="f">${t.quad}</th></tr></thead><tbody>${I0.irr.map(r => `<tr><td>${r[0]}${r[1] ? ` (${irrep(r[1])})` : ''}</td>${r[2].map(x => `<td>${x}</td>`).join('')}<td class="f">${rr(r[3])}</td><td class="f">${r[4]}</td></tr>`).join('')}</tbody></table></div><p class="muted">${t.ctInf}</p></div></details>`;
+    if (!T0) return '';
     const h = T0.cols.reduce((a, c) => a + c.c, 0), pair = T0.irr.some(r => T0.cols.reduce((a, c, i) => a + c.c * r.ch[i] ** 2, 0) > 1.5 * h);
     return `<details><summary><span>${t.ct} ${grp(s.group)}</span></summary><div><div class="scroll" tabindex="0" role="region" aria-label="${t.ct}"><table><thead><tr><th>${grp(s.group)}</th>${T0.cols.map(c => `<th>${c.c > 1 ? c.c + ' ' : ''}${col(c.l)}</th>`).join('')}<th class="f">${t.lin}</th><th class="f">${t.quad}</th></tr></thead>
     <tbody>${T0.irr.map(r => `<tr><td>${irrep(r.n)}</td>${r.ch.map(x => `<td>${num(x)}</td>`).join('')}<td class="f">${r.a.replace(/R([xyz])/g, 'R<sub>$1</sub>')}</td><td class="f">${r.b}</td></tr>`).join('')}</tbody></table></div>

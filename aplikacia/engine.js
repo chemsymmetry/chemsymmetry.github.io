@@ -257,6 +257,10 @@ const Sym = (() => {
   const I = [['A', [1, 1, 1, 1, 1]], ['T1', [3, p, q, 0, -1]], ['T2', [3, q, p, 0, -1]], ['G', [4, -1, -1, 1, 0]], ['H', [5, 0, 0, -1, 1]]], ic = [e, [12, 'C5', 'C1/5'], [12, 'C5²', 'C2/5'], [20, 'C3', 'C1/3'], [15, 'C2', 'C2']], q5 = '(2z²−x²−y², x²−y², xy, xz, yz)';
   def('I', ic, [[...I[0], '', s0], [...I[1], v3 + ', ' + ro], I[2], I[3], [...I[4], '', q5]]);
   prod('Ih', [...ic, ii, [12, 'S10³', 'S3/10'], [12, 'S10', 'S1/10'], [20, 'S6', 'S1/6'], [15, 'σ', 's']], I, { Ag: ['', s0], T1g: [ro], Hg: ['', q5], T1u: [v3] });
-  return { analyze, mm, TABLES, kind, key, matrix, mv, dot, cross, len, unit, orderOf };
+  // lineárne grupy majú nekonečne veľa operácií, znaky otočenia sa zapisujú cez uhol φ: [symbol, Mullikenov symbol (iba C∞v), charaktery, lineárne a rotácie, kvadratické]
+  const v2 = '(x, y)', r2 = '(Rx, Ry)', s2 = 'x²+y², z²', cv = [['Σ⁺', 'A1', '1 1 1', 'z', s2], ['Σ⁻', 'A2', '1 1 −1', 'Rz', ''], ['Π', 'E1', '2 c1 0', v2 + ', ' + r2, '(xz, yz)'], ['Δ', 'E2', '2 c2 0', '', '(x²−y², xy)'], ['Φ', 'E3', '2 c3 0', '', '']], cf = x => x.replace(/^(−?)c(\d)$/, (m, a, k) => `${a}2 cos ${k > 1 ? k : ''}φ`);
+  const gu = (u, l, q) => cv.map(([a, , c], i) => { const x = c.split(' '), neg = y => y === '0' ? y : y[0] === '−' ? y.slice(1) : '−' + y, s = [x[0], (i > 1 && i % 2 === 0) ? neg(x[1]) : x[1], i > 1 ? '0' : x[2]]; return [a[0] + '<sub>' + (u ? 'u' : 'g') + '</sub>' + a.slice(1), '', [...x, ...(u ? s.map(neg) : s)].map(cf), l[i] || '', q[i] || '']; });
+  const INF = { 'C∞v': { cols: ['E', '2C<sub>∞</sub><sup>φ</sup>', '∞σ<sub>v</sub>'], irr: cv.map(r => [r[0], r[1], r[2].split(' ').map(cf), r[3], r[4]]) }, 'D∞h': { cols: ['E', '2C<sub>∞</sub><sup>φ</sup>', '∞σ<sub>v</sub>', 'i', '2S<sub>∞</sub><sup>φ</sup>', '∞C<sub>2</sub>'], irr: [...gu(0, ['', 'Rz', r2], [s2, '', '(xz, yz)', '(x²−y², xy)']), ...gu(1, ['z', '', v2], [])] } };
+  return { analyze, mm, TABLES, INF, kind, key, matrix, mv, dot, cross, len, unit, orderOf };
 })();
 if (typeof module !== 'undefined') module.exports = Sym;
