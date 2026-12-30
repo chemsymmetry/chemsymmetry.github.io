@@ -74,6 +74,7 @@ module.exports = {
         ph: ['Výsledok počíta so všetkými rovnováhami naraz, vedľa neho je aj približný vzorec z cvičení, aby bolo vidieť, kedy sa naň dá spoľahnúť. Graf ukazuje, ktorá forma pri danom pH prevláda. Pri titrácii uvidíte celú krivku, bod ekvivalencie a indikátor, ktorého farebný prechod do nej zapadá.'],
         zrazanie: ['Pomôcka pozná 18 katiónov a 11 aniónov. Pri každej dvojici ukáže farbu zrazeniny, molekulovú, iónovú a skrátenú iónovú rovnicu a poznámku, ako sa zrazenina rozpúšťa. Zo súčinu rozpustnosti vypočíta, či sa pri zadaných koncentráciách zráža, koľko zrazeniny vznikne a čo zostane v roztoku. Pri sulfidoch rozhoduje pH.'],
         pourbaix: ['Diagram ukazuje, ktorá forma kovu je stála pri danom pH a potenciáli. Zvislé hranice patria zrážaniu a acidobázickým reakciám, vodorovné redoxným reakciám bez H⁺ a šikmé reakciám, v ktorých sa menia elektróny aj H⁺. Medzi prerušovanými čiarami je stála voda.'],
+        teplo: ['Pomôcka pozná vyše 400 látok a iónov s tabuľkovými entalpiami a entropiami. Zo zadanej reakcie vypočíta reakčnú entalpiu, entropiu, Gibbsovu energiu a rovnovážnu konštantu a ukáže každý krok. Graf ukazuje, od akej teploty prevládnu produkty, a pri každej reakcii je Hessov cyklus aj posun rovnováhy.'],
         potencialy: ['Polreakcia s vyšším potenciálom prebieha ako redukcia, druhá sa obráti. Napätie je rozdiel potenciálov, ΔG° = −nFE° a log K = nE° / 0,0592 V.']
       }
     },
@@ -159,6 +160,7 @@ module.exports = {
         ph: ['Výsledek počítá se všemi rovnováhami najednou, vedle něj je i přibližný vzorec ze cvičení, aby bylo vidět, kdy se na něj dá spolehnout. Graf ukazuje, která forma při daném pH převládá. U titrace uvidíte celou křivku, bod ekvivalence a indikátor, jehož barevný přechod do ní zapadá.'],
         zrazanie: ['Pomůcka zná 18 kationtů a 11 aniontů. U každé dvojice ukáže barvu sraženiny, molekulovou, iontovou a zkrácenou iontovou rovnici a poznámku, jak se sraženina rozpouští. Ze součinu rozpustnosti vypočítá, zda se při zadaných koncentracích sráží, kolik sraženiny vznikne a co zůstane v roztoku. U sulfidů rozhoduje pH.'],
         pourbaix: ['Diagram ukazuje, která forma kovu je stálá při daném pH a potenciálu. Svislé hranice patří srážení a acidobazickým reakcím, vodorovné redoxním reakcím bez H⁺ a šikmé reakcím, ve kterých se mění elektrony i H⁺. Mezi přerušovanými čarami je stálá voda.'],
+        teplo: ['Pomůcka zná přes 400 látek a iontů s tabulkovými entalpiemi a entropiemi. Ze zadané reakce vypočítá reakční entalpii, entropii, Gibbsovu energii a rovnovážnou konstantu a ukáže každý krok. Graf ukazuje, od jaké teploty převládnou produkty, a u každé reakce je Hessův cyklus i posun rovnováhy.'],
         potencialy: ['Poloreakce s vyšším potenciálem probíhá jako redukce, druhá se obrátí. Napětí je rozdíl potenciálů, ΔG° = −nFE° a log K = nE° / 0,0592 V.']
       }
     },
