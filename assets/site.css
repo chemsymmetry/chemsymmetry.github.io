@@ -28,11 +28,11 @@ a:hover{text-decoration-style:solid;text-decoration-color:currentColor}
 .go:hover{background:var(--up);border-color:#6a6a6a}
 /* hlavička */
 header{position:sticky;top:0;z-index:6;background:rgb(22 22 22/.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-header .in{display:flex;align-items:center;gap:1.75rem;min-height:4.25rem}
+header .in{display:flex;align-items:center;gap:1.4rem;min-height:4.25rem}
 .logo{display:flex;align-items:center;gap:.65rem;font-weight:600;font-size:1.125rem;letter-spacing:-.02em;text-decoration:none;min-height:44px}
 .logo svg{width:28px;height:28px;fill:none;stroke-linejoin:round;stroke-linecap:round}
 .l1{fill:#fff;stroke:#fff;stroke-width:3}.l2{stroke:#fff;stroke-width:3.4}.l3{stroke:#8f8f8f;stroke-width:2}
-header nav{display:flex;gap:1.75rem;margin-left:auto}
+header nav{display:flex;gap:1.35rem;margin-left:auto;font-size:.9375rem}
 header nav a{display:flex;align-items:center;min-height:44px;color:var(--mid);text-decoration:none;white-space:nowrap;transition:color .15s}
 header nav a:hover,header nav a[aria-current]{color:var(--fg)}
 .lang{display:flex;border-left:1px solid var(--line);padding-left:1rem}
@@ -100,6 +100,7 @@ header .go{min-height:44px;padding:0 1.1rem;font-size:.9375rem}
 .word b{display:block;margin-right:3px;font-size:clamp(2.5rem,4.9vw,4rem);line-height:1.05;letter-spacing:-.045em;padding-bottom:.18em;border-bottom:2px solid var(--line2)}
 .word span:last-child b{border-color:#fff}
 .word small{display:block;max-width:11rem;padding:.7rem .75rem 0 0;color:var(--mid);font-size:.9375rem;line-height:1.4}
+.tl{list-style:none;margin:1.25rem 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:var(--line)}.tl li{margin:0;background:var(--card)}.tl a{display:block;height:100%;padding:1.4rem 1.5rem 1.6rem;text-decoration:none;color:inherit}.tl a:hover{background:#262626}.tl b{display:block;font-size:1.125rem;font-weight:600;letter-spacing:-.01em}.tl span{display:block;color:var(--mid);margin-top:.4rem;font-size:.9375rem;line-height:1.45;text-wrap:pretty}
 .fig{display:grid;place-items:center;min-height:13rem}.c-tab .fig img{width:100%;height:auto;mix-blend-mode:lighten}.c-tab h4{margin-bottom:.6rem}
 .els td:nth-child(2) a{font-weight:600}.els td:nth-child(n+6):nth-child(-n+9),.els th:nth-child(n+6):nth-child(-n+9){text-align:right}.els td{white-space:nowrap}
 .c-lew,.c-nam{display:grid!important;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:1.5rem 3rem;align-items:center}
@@ -244,3 +245,10 @@ footer nav a{display:flex;align-items:center;min-height:44px;color:var(--mid);te
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{:root{--bg:#fff;--card:#fff;--fg:#000;--mid:#333;--dim:#555;--line:#ccc}header,footer,.ask,.chips,canvas,.mast img{display:none}.page *,.lead{color:#000!important;text-shadow:none!important}}
+
+@media (max-width:1099px){.tl{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:599px){.tl{grid-template-columns:minmax(0,1fr);border-radius:20px}.tl a{padding:1rem 1.25rem 1.1rem}}
+@media (min-width:1024px) and (max-width:1131px){header .in{flex-wrap:wrap;gap:0 1rem;padding-top:.5rem}.lang{margin-left:auto;border:0}header nav{order:9;width:100%;margin:0;gap:1.75rem}}
+.tg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 4rem}.tg>section{min-width:0;margin-top:4rem}.tg>section:nth-child(2){margin-top:0}.tg+section{margin-top:5rem}@media (max-width:899px){.tg{display:block}.tg>section:nth-child(2){margin-top:4rem}}
+@media (min-width:700px) and (max-width:767px){header nav{gap:1.2rem;justify-content:space-between}}@media (min-width:380px) and (max-width:399px){header .in{gap:.3rem}.menu summary{padding:0 .9rem}}
+.page section>ol{padding-left:1.4rem}.tt>div{min-width:0;margin-top:2rem}.tt h3{margin:0 0 .8rem}
+@media (max-width:699px){.tt td,.tt th{white-space:normal;padding-right:.55rem}.tt .els{font-size:.9375rem}.tt td:last-child{white-space:nowrap}}

@@ -27,14 +27,18 @@ const lw = (id, k = 0, scale = 1.25, t) => { const d = Lewis.draw(get(id).l, { k
 const img = f => `assets/m/${f}.webp${ver(path.join(root, 'assets/m', f + '.webp'))}`;
 const GLASS = '<svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>';
 // tri časti aplikácie; stará spoločná adresa aplikacia/#karta/látka sa presmeruje
-const DIRS = { sym: 'symetria', lew: 'lewisove-vzorce', nam: 'nazvoslovie' }, TAB = 'aplikacia/periodicka-tabulka/', tabSec = h => /^#lewis\b/.test(h) ? 'lew' : /^#nazvy\b/.test(h) ? 'nam' : 'sym';
+const DIRS = { sym: 'symetria', lew: 'lewisove-vzorce', nam: 'nazvoslovie' }, TAB = 'aplikacia/periodicka-tabulka/', POMD = 'aplikacia/pomocky/', tabSec = h => /^#lewis\b/.test(h) ? 'lew' : /^#nazvy\b/.test(h) ? 'nam' : 'sym';
 const home1 = x => x.g && x.g !== 'C1' ? '#prvky/' : x.l ? '#lewis/' : '#nazvy/'; // kde sa látka otvorí zo spoločného zoznamu
 const askF = (c, up, l, k = 'sym') => `<form class="ask" action="${up}aplikacia/${DIRS[k]}/" role="search"><label class="vh" for="h">${c.home.ask}</label><div>${GLASS}<input id="h" name="hladaj" type="search" autocomplete="off" spellcheck="false" placeholder="${c.home.ph}">${l === 'cs' ? '<input type="hidden" name="jazyk" value="cs">' : ''}<button class="go">${c.home.find}</button></div></form>`;
 
 /* ---------- kostra stránky ---------- */
 const ELS = [['CIAAW, IUPAC: štandardné atómové hmotnosti', 'https://ciaaw.org/atomic-weights.htm'], ['IUPAC: Periodic Table of Elements', 'https://iupac.org/what-we-do/periodic-table-of-elements/'], ['NIST: ionizačné energie a základné stavy atómov', 'https://physics.nist.gov/PhysRefData/ASD/ionEnergy.html'], ['P. Pyykkö, M. Atsumi: Molecular Single-Bond Covalent Radii for Elements 1–118 (2009)', 'https://doi.org/10.1002/chem.200800987'], ['R. D. Shannon: Revised effective ionic radii (1976)', 'https://doi.org/10.1107/S0567739476001551'], ['Elektrónová afinita: prehľad meraní', 'https://en.wikipedia.org/wiki/Electron_affinity_(data_page)'], ['Mendeleev, knižnica údajov o prvkoch (CRC Handbook, Clementi a Raimondi)', 'https://mendeleev.readthedocs.io/en/stable/data.html']];
 const ELC = { 'CIAAW, IUPAC: štandardné atómové hmotnosti': 'CIAAW, IUPAC: standardní atomové hmotnosti', 'NIST: ionizačné energie a základné stavy atómov': 'NIST: ionizační energie a základní stavy atomů', 'Elektrónová afinita: prehľad meraní': 'Elektronová afinita: přehled měření', 'Mendeleev, knižnica údajov o prvkoch (CRC Handbook, Clementi a Raimondi)': 'Mendeleev, knihovna údajů o prvcích (CRC Handbook, Clementi a Raimondi)' };
-const pages = [], KEYS = ['grp', 'lew', 'nam', 'tab', 'mol', 'abo'], PTX = require(A + 'prvky-i18n.js'), EL = JSON.parse(fs.readFileSync(A + 'prvky.json', 'utf8'));
+const PSRC = [['LibreTexts: Acid Dissociation Constants at 25 °C (CRC Handbook)', 'https://chem.libretexts.org/Ancillary_Materials/Reference/Reference_Tables/Equilibrium_Constants/E1:_Acid_Dissociation_Constants_at_25C'], ['Wikipedia: Hydrolysis constant (Baes a Mesmer 1976, Brown a Ekberg 2016)', 'https://en.wikipedia.org/wiki/Hydrolysis_constant'], ['D. Harvey, Analytical Chemistry 2.1: Standard Reduction Potentials', 'https://chem.libretexts.org/Bookshelves/Analytical_Chemistry/Analytical_Chemistry_2.1_by_David_Harvey/Analytical_Chemistry_2.1_(Harvey)/16%3A_Appendix/16.13%3A_Standard_Reduction_Potentials'], ['OpenStax: Standard Electrode (Half-Cell) Potentials', 'https://chem.libretexts.org/Courses/Smith_College/advanced_general_chemistry/11%3A_Appendices/11.11%3A_Standard_Electrode_(Half-Cell)_Potentials'], ['NIST CCCBDB: namerané dĺžky väzieb dvojatómových molekúl', 'https://cccbdb.nist.gov/diatomicexpbondx.asp', 'NIST CCCBDB: naměřené délky vazeb dvouatomových molekul'], ['LibreTexts: Introduction to Crystal Field Theory', 'https://chem.libretexts.org/Bookshelves/Inorganic_Chemistry/Supplemental_Modules_and_Websites_(Inorganic_Chemistry)/Crystal_Field_Theory/Introduction_to_Crystal_Field_Theory']];
+const pages = [], KEYS = ['grp', 'lew', 'nam', 'tab', 'pom', 'mol', 'abo'], PTX = require(A + 'prvky-i18n.js'), EL = JSON.parse(fs.readFileSync(A + 'prvky.json', 'utf8'));
+// pomôcky: názvy a údaje priamo z ich súborov
+const PO = (() => { const files = [...fs.readFileSync(path.join(__dirname, 'pom-body.html'), 'utf8').matchAll(/src="(pom-[\w-]+\.js)"/g)].map(x => x[1]), vm = require('vm'), x = { window: {}, document: {}, Math, console }; vm.createContext(x); vm.runInContext(['chem.js', 'pomocky.js', ...files].map(f => fs.readFileSync(A + f, 'utf8')).join('\n') + '\nthis.POM = POM; this.Chem = Chem;', x); x.Chem.init(EL); return x; })();
+const PEX = { rovnice: [['MnO4- + Fe2+ = Mn2+ + Fe3+', 'MnO₄⁻ + Fe²⁺'], ['K2Cr2O7 + FeSO4 + H2SO4 = Cr2(SO4)3 + Fe2(SO4)3 + K2SO4 + H2O', 'K₂Cr₂O₇ + FeSO₄'], ['Cu + HNO3 = Cu(NO3)2 + NO + H2O', 'Cu + HNO₃']], hmotnost: [['CuSO4·5H2O', 'CuSO₄·5H₂O'], ['K4[Fe(CN)6]', 'K₄[Fe(CN)₆]']], orbitaly: [['3s', '3s'], ['3d.z2', '3d'], ['4f.xyz', '4f']], mo: [['O2', 'O₂'], ['CO', 'CO'], ['NO+', 'NO⁺'], ['HF', 'HF']], 'krystalove-pole': [['Fe2.h', 'Fe²⁺ vysoký spin'], ['Co3.l', 'Co³⁺ nízky spin'], ['Cr3', 'Cr³⁺']], ph: [['CH3COOH.0.0_1', 'CH₃COOH'], ['H3PO4.1.0_1.2.0_1', 'fosfátový tlmivý roztok'], ['Al3+', 'Al³⁺']], potencialy: [['a.57.38', 'MnO₄⁻ + Fe²⁺'], ['a.32.9', 'Cu²⁺ + Zn']] }, PXC = { 'Fe²⁺ vysoký spin': 'Fe²⁺ vysoký spin', 'Co³⁺ nízky spin': 'Co³⁺ nízký spin', 'fosfátový tlmivý roztok': 'fosfátový pufr' };
 function page(l, key, title, desc, body, extra = '') {
   const c = C[l], url = c.paths[key], up = '../'.repeat(url.split('/').length - 1), o = l === 'sk' ? 'cs' : 'sk', app = (h, k = h ? tabSec(h) : { lew: 'lew', nam: 'nam', sol: 'nam' }[key] || 'sym') => `${up}aplikacia/${DIRS[k]}/${l === 'cs' ? '?jazyk=cs' : ''}${(h || '').replace(/^#(lewis|nazvy)\/?/, '#')}`, to = (k, ll = l) => up + C[ll].paths[k] || './';
   const crumb = key === 'home' ? '' : `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'ChemSymmetry', item: BASE + c.paths.home }, { '@type': 'ListItem', position: 2, name: c.nav[key], item: BASE + url }] })}</script>\n`;
@@ -52,7 +56,7 @@ ${crumb}${extra}<meta name="color-scheme" content="dark"><meta name="theme-color
 <a class="skip" href="#obsah">${c.skip}</a>
 <header><div class="in">
   <a class="logo" href="${to('home')}" aria-label="${c.homeL}">${LOGO}<span>ChemSymmetry</span></a>
-  <nav aria-label="${c.main}">${nav}</nav>
+  <nav aria-label="${c.main}">${nav.replace(/<a [^>]*>[^<]*<\/a>$/, '')}</nav>
   <div class="lang" role="group" aria-label="${c.langL}"><a href="${to(key, 'sk')}" lang="sk" hreflang="sk"${l === 'sk' ? ' aria-current="true"' : ''}>SK</a><a href="${to(key, 'cs')}" lang="cs" hreflang="cs"${l === 'cs' ? ' aria-current="true"' : ''}>CZ</a></div>
   <a class="go" href="${app()}">${c.open}</a>
   <details class="menu"><summary>${c.menu}</summary><div>${nav}<a href="${app()}">${c.open}</a></div></details>
@@ -91,7 +95,7 @@ for (const l of ['sk', 'cs']) {
     const data = Object.fromEntries([...CH, 'xef4'].map(i => [i, model(i, l)]));
     const idx = (L0, names, key) => `<ul>${Object.keys(names).filter(n => L0.some(x => x.c === n)).map(n => `<li><a href="${to(key)}#${n}"><span>${names[n]}</span><i>${L0.filter(x => x.c === n).length}</i></a></li>`).join('')}</ul>`;
     return `<section class="hero"><canvas id="hero3d" aria-hidden="true"></canvas><div class="in"><h1>${two(h.h1)}</h1><p class="lead">${nb(h.lead(N + NS))}</p>${askF(c, up, l)}
-<ul class="pills">${CH.map(i => `<li><a data-m="${i}" href="${app('#prvky/' + i)}">${nm(short(get(i)[l][0]))}</a></li>`).join('')}</ul><p class="links secs">${['sym', 'lew', 'nam'].map(k => `<a href="${app('', k)}">${t.sec[k][0]}</a>`).join('')}<a href="${up + TAB}${l === 'cs' ? '?jazyk=cs' : ''}">${c.nav.tab}</a></p></div><a class="now" id="now" href="${app('#prvky/ferocen')}">${data.ferocen.h}</a></section>
+<ul class="pills">${CH.map(i => `<li><a data-m="${i}" href="${app('#prvky/' + i)}">${nm(short(get(i)[l][0]))}</a></li>`).join('')}</ul><p class="links secs">${['sym', 'lew', 'nam'].map(k => `<a href="${app('', k)}">${t.sec[k][0]}</a>`).join('')}<a href="${up + TAB}${l === 'cs' ? '?jazyk=cs' : ''}">${c.nav.tab}</a><a href="${up + POMD}${l === 'cs' ? '?jazyk=cs' : ''}">${c.nav.pom}</a></p></div><a class="now" id="now" href="${app('#prvky/ferocen')}">${data.ferocen.h}</a></section>
 <section class="band"><div class="in"><h2>${two(h.start)}</h2>
 <ul class="tiles">${TL.map(i => { const x = get(i); return `<li><a href="${app('#prvky/' + i)}"><img src="${up}${img('d-' + i)}" width="480" height="480" alt="" loading="lazy"><b>${nm(short(x[l][0])).replace('minster', 'minster&shy;')}</b><span>${chem(x.f)}</span><i>${grp(x.g)}</i></a></li>`; }).join('')}</ul></div></section>
 <section class="band"><div class="in"><h2>${two(h.five)}</h2><p class="lead">${nb(h.fiveT)}</p>
@@ -101,6 +105,7 @@ ${part('sym', SYM, 'grp')}<div class="bento">
 ${part('lew', LEW, 'lew')}<div class="bento"><article class="c-lew"><div>${txt('lew')}</div><div class="fig">${lw('xef4', 0, 1.6, `${c.nav.lew}: ${X[l][0]}`)}</div></article></div></section>
 ${part('nam', NAM, 'nam')}<div class="bento"><article class="c-nam"><div>${txt('nam')}</div><p class="word" aria-label="${X[l][0]}">${r.nam[2].map(([a, b]) => `<span><b>${a}</b><small>${b}</small></span>`).join('')}</p></article></div></section>
 <section class="part" id="periodicka-tabulka"><div class="ph"><h3>${c.nav.tab}</h3><p>${h.partT.tab(EL.length)}</p><p class="links"><a class="go" href="${up + TAB}${l === 'cs' ? '?jazyk=cs' : ''}">${h.partO}</a><a href="${to('tab')}">${h.tabR}</a></p></div><div class="bento"><article class="c-lew c-tab"><div><h4>${h.tab[0]}</h4><p>${nb(h.tab[1])}</p></div><a class="fig" href="${up + TAB}${l === 'cs' ? '?jazyk=cs' : ''}#elektronegativita"><img src="${up}${img('d-tabulka')}" width="1200" height="727" alt="${esc(h.tab[2])}" loading="lazy"></a></article></div></section>
+<section class="part" id="pomocky"><div class="ph"><h3>${c.nav.pom}</h3><p>${h.partT.pom(PO.POM.list.length)}</p><p class="links"><a class="go" href="${up + POMD}${l === 'cs' ? '?jazyk=cs' : ''}">${h.partO}</a><a href="${to('pom')}">${h.pomR}</a></p></div><ul class="tl">${PO.POM.list.map(t => `<li><a href="${up + POMD}${l === 'cs' ? '?jazyk=cs' : ''}#${t.id}"><b>${t.n[l]}</b><span>${nb(c.pom.t[t.id])}</span></a></li>`).join('')}</ul></section>
 </div></section>
 <section class="band"><div class="in"><h2>${two(h.index(N + NS))}</h2><div class="index"><div><h3><a href="${to('mol')}">${h.all(N)}</a></h3>${idx(M, t.cat, 'mol')}</div><div><h3><a href="${to('sol')}">${h.allS(NS)}</a></h3>${idx(SO, t.sol.cat, 'sol')}</div></div>
 <h3 class="gh"><a href="${to('grp')}#tabulky">${h.tabs(Object.keys(Sym.TABLES).length)}</a></h3><ul class="pills left">${Object.keys(Sym.TABLES).sort(gcmp).map(g => `<li><a href="${to('grp')}#${g}">${grp(g)}</a></li>`).join('')}</ul></div></section>
@@ -173,11 +178,22 @@ ${cats.map(n => `<section class="cat" id="${n}"><h2>${names[n]} <small>${L0.filt
 <section id="zdroje"><h2>${b.srcs}</h2><ul>${ELS.map(([a, u]) => `<li><a href="${u}">${esc(l === 'cs' ? ELC[a] || a : a)}</a></li>`).join('')}</ul></section></div>`;
   });
 
+  /* pomôcky */
+  page(l, 'pom', c.pom.title, c.pom.desc, ({ up }) => {
+    const b = c.pom, q = l === 'cs' ? '?jazyk=cs' : '', u = h => `${up + POMD}${q}#${h}`, H = PO.Chem.html, n = v => String(v).replace('.', ',').replace('-', '−'), sd = L => L.map(x => (x.c > 1 ? x.c + ' ' : '') + H(x.f)).join(' + '), hr = e => PO.POM.pot.HR[e].slice().reverse().map(x => [`${sd(x.L)} + ${x.n > 1 ? x.n + ' ' : ''}e<sup>−</sup> → ${sd(x.R)}`, (x.E > 0 ? '+' : '') + n(x.E.toFixed(2))]), st = f => H(f.replace('(s)', '')) + (/\(s\)$/.test(f) ? ' (s)' : '');
+    return `${mast(up, b.h1, b.lead, 'orbital', `<p class="links"><a class="go" href="${up + POMD}${q}">${b.open}</a></p>`)}<div class="in page"><div class="tg">
+${PO.POM.list.map(t => `<section id="${t.id}"><h2><a href="${u(t.id)}">${t.n[l]}</a></h2><p>${t.d[l]}</p><p>${b.h[t.id][0]}</p>${b.h[t.id][1] ? `<ol>${b.h[t.id][1].map(x => `<li>${x}</li>`).join('')}</ol>` : ''}<p class="links"><a href="${u(t.id)}">${b.go}</a>${(PEX[t.id] || []).map(([h, s]) => `<a href="${u(t.id + '/' + encodeURIComponent(h.replace(/ /g, '_')))}">${l === 'cs' ? PXC[s] || s : s}</a>`).join('')}</p></section>`).join('\n')}</div>
+<section id="tabulky"><h2>${b.tb}</h2><div class="tg tt"><div><h3>${b.pk}</h3>${table(b.pkh, PO.POM.ph.S.filter(x => x[1] === 'a').map(x => [H(x[0]), x[l === 'cs' ? 6 : 5], ...[0, 1, 2].map(i => x[3][i] === undefined ? '' : n(x[3][i]))]), 'els')}</div>
+<div><h3>${b.kt}</h3>${table(b.kth, PO.POM.ph.K.map(x => [H(x[0]), n(x[1]), st(x[2])]), 'els')}</div>
+<div><h3>${b.ep}</h3>${table(b.eph, hr('a'), 'els')}</div><div><h3>${b.eb}</h3>${table(b.eph, hr('b'), 'els')}</div></div></section>
+<section id="zdroje"><h2>${b.srcs}</h2><ul>${PSRC.map(([a, u, z]) => `<li><a href="${u}">${esc(l === 'cs' && z || a)}</a></li>`).join('')}</ul></section></div>`;
+  });
+
   /* o aplikácii */
   page(l, 'abo', c.abo.title, c.abo.desc, ({ t, up, to }) => {
     const a = c.abo;
     return `${mast(up, a.h1, a.lead, 'c60')}<div class="in page">
-<section><h2>${a.ver}</h2>${t.abT.map(([h, p]) => `<h3>${h}</h3><p>${p}</p>`).join('')}<h3>${a.tabV[0]}</h3><p>${a.tabV[1]} <a href="${to('tab')}#zdroje">${a.tabV[2]}</a>.</p></section>
+<section><h2>${a.ver}</h2>${t.abT.map(([h, p]) => `<h3>${h}</h3><p>${p}</p>`).join('')}<h3>${a.tabV[0]}</h3><p>${a.tabV[1]} <a href="${to('tab')}#zdroje">${a.tabV[2]}</a>.</p><h3>${a.pomV[0]}</h3><p>${a.pomV[1]} <a href="${to('pom')}#zdroje">${a.pomV[2]}</a>.</p></section>
 <section><h2>${t.srcs}</h2><ul>${SOURCES.map(([n, u]) => `<li><a href="${u}">${esc(n)}</a></li>`).join('')}</ul><p>${t.more} <a href="${MORE[1]}">${esc(MORE[0])}</a>.</p></section>
 <section><h2>${a.err}</h2><p>${a.errT}</p><p><a href="${REPO}/issues/new">${a.errL}</a></p></section>
 <section><h2>${a.priv}</h2><p>${a.privT}</p></section>
@@ -225,10 +241,22 @@ ${bodyA.replace('{{h}}', h).replace('{{p}}', d)}`);
 </head><body>
 ${b}`);
 }
+/* pomôcky: zoznam látok na názvy v rovniciach a na precvičovanie */
+{
+  const cnt = {}; M.concat(SO).forEach(x => { cnt[x.f] = (cnt[x.f] || 0) + 1; });
+  fs.writeFileSync(A + 'latky.json', JSON.stringify(M.concat(SO).filter(x => x.sk && x.cs).map(x => [x.f, x.sk[0], x.cs[0], cnt[x.f] > 1 && !x.z ? 1 : 0, (x.z ? 's:' : 'm:') + x.c, x.id, x.z || !x.g || x.g === 'C1' ? 'nazvoslovie' : 'symetria', typeof x.sk[1] === 'string' ? x.sk[1] : '', typeof x.cs[1] === 'string' ? x.cs[1] : ''])));
+  const PT = ['Chemické pomôcky: rovnice, pH a orbitály', 'Vyčíslovanie chemických rovníc s postupom, molárna hmotnosť, precvičovanie názvoslovia, atómové a molekulové orbitály v 3D, kryštálové pole, pH a redoxné potenciály. V slovenčine a češtine.'], u = POMD, v = ver(A + 'latky.json');
+  const b = fs.readFileSync(path.join(__dirname, 'pom-body.html'), 'utf8').replace(/src="([\w.-]+\.js)"/g, (x, f) => `src="../${f}${ver(A + f)}"`).replace('{{h}}', PT[0]).replace('{{p}}', PT[1]).replace('{{v}}', v);
+  fs.mkdirSync(path.join(root, u), { recursive: true });
+  fs.writeFileSync(path.join(root, u, 'index.html'), `${headA(PT[0], PT[1], u, '../../')}<meta property="og:site_name" content="ChemSymmetry"><meta property="og:type" content="website"><meta property="og:title" content="${PT[0]}"><meta property="og:description" content="${PT[1]}"><meta property="og:url" content="${BASE + u}"><meta property="og:image" content="${BASE}assets/og.png">
+<link rel="stylesheet" href="../style.css${ver(A + 'style.css')}"><link rel="stylesheet" href="../pomocky.css${ver(A + 'pomocky.css')}">
+</head><body>
+${b}`);
+}
 // stará adresa aplikacia/ a odkazy aplikacia/#karta/látka
 fs.writeFileSync(A + 'index.html', `${headA('Aplikácia ChemSymmetry', APP.sym[1], `aplikacia/${DIRS.sym}/`, '../')}<link rel="stylesheet" href="../assets/site.css${ver(path.join(root, 'assets/site.css'))}">
 <script>(()=>{const h=location.hash,k=/^#lewis\\b/.test(h)?'${DIRS.lew}':/^#nazvy\\b/.test(h)?'${DIRS.nam}':'${DIRS.sym}';location.replace(k+'/'+location.search+h.replace(/^#(lewis|nazvy)\\/?/,'#'))})()</script>
-</head><body><main><div class="mast"><div class="in"><h1>ChemSymmetry</h1><p class="links">${Object.keys(DIRS).map(k => `<a href="${DIRS[k]}/">${C.sk.nav[{ sym: 'grp' }[k] || k]}</a>`).join('')}</p></div></div></main></body></html>
+</head><body><main><div class="mast"><div class="in"><h1>ChemSymmetry</h1><p class="links">${Object.keys(DIRS).map(k => `<a href="${DIRS[k]}/">${C.sk.nav[{ sym: 'grp' }[k] || k]}</a>`).join('')}<a href="${TAB.slice(10)}">${C.sk.nav.tab}</a><a href="${POMD.slice(10)}">${C.sk.nav.pom}</a></p></div></div></main></body></html>
 `);
 const nf = C.sk.nf, nfc = C.cs.nf;
 fs.writeFileSync(path.join(root, '404.html'), `<!DOCTYPE html>
@@ -237,8 +265,8 @@ fs.writeFileSync(path.join(root, '404.html'), `<!DOCTYPE html>
 `);
 fs.writeFileSync(path.join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${[...pages.map(p => p[0]), ...Object.values(DIRS).map(d => `aplikacia/${d}/`), TAB].map(u => `  <url><loc>${BASE + u}</loc><lastmod>${DATE}</lastmod></url>`).join('\n')}
+${[...pages.map(p => p[0]), ...Object.values(DIRS).map(d => `aplikacia/${d}/`), TAB, POMD].map(u => `  <url><loc>${BASE + u}</loc><lastmod>${DATE}</lastmod></url>`).join('\n')}
 </urlset>
 `);
 fs.writeFileSync(path.join(root, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${BASE}sitemap.xml\n`);
-console.log(pages.length + 4, 'stránok');
+console.log(pages.length + 5, 'stránok');

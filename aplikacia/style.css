@@ -205,6 +205,12 @@ label{font-size:.9375rem;font-weight:500}
   .find{grid-template-columns:1fr 1fr;padding-top:.6rem}.find .between{grid-column:1/-1}
 }
 @media (min-width:700px) and (max-width:999px) and (min-height:500px) and (orientation:landscape){h1 a span{display:inline}}
+/* päť častí v hlavičke: na užšej obrazovke krátke názvy */
+@media (min-width:700px) and (max-width:799px),(min-width:845px) and (max-width:999px) and (min-height:500px){nav .l{display:none}nav .s{display:inline}}
+@media (min-width:1000px) and (max-width:1023px){nav a{padding:0 .6rem}}
+@media (min-width:700px) and (max-width:799px){header{gap:.75rem;padding-inline:1rem}nav a{padding:0 .5rem}}
+@media (min-width:700px) and (max-width:739px){h1 a span{display:none}}
+@media (min-width:471px) and (max-width:640px){.tools .l{display:none}.tools .s{display:inline}}
 
 /* telefón nastojato: model ostáva hore, obsah sa posúva pod ním, karty sú dole pri palci */
 @media (max-width:499px),(max-width:699px) and (orientation:portrait),(max-width:699px) and (min-height:500px){
