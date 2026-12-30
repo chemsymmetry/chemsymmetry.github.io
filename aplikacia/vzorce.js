@@ -89,6 +89,14 @@ const Vzorce = (() => {
     });
     return wrap(b, `<g class="lw-b">${bd.join('')}</g>${top.join('')}`, lab, 'sk', 8);
   }
-  return { complex, geo, skel };
+  // Fischerova projekcia: zvislý reťazec, H a OH vodorovne; f = [horná skupina, vzor R/L, dolná skupina, 0 | 1 = C=O | 2 = CH2 pod hornou skupinou]
+  function fischer([top, pat, bot, mode], { label: lab = '' } = {}) {
+    const b = box0(), H = 40, X = 40, bd = [], tx = [], T = { CHO: 'C|HO', CH2OH: 'C|H2|OH', COOH: 'C|OOH' }, put = (s, x, y, left) => { const l = label(s, x, y, left); tx.push(l.svg); b.add(x, y, l.l, l.r, 11); }; let y = 0; put(T[top], 0, 0);
+    const down = () => { bd.push(line(0, y + 11, 0, y + H - 11)); y += H; }; let first = true;
+    if (mode) { down(); put(mode === 1 ? 'C' : 'C|H2', 0, y); if (mode === 1) { bd.push(bond(9, y, X - 10, y, 0, 2)); put('O', X, y); } }
+    for (const c of pat) { bd.push(line(0, y + (first ? 11 : 0), 0, y + H)); y += H; first = false; bd.push(line(-X + 9, y, X - 9, y)); put(c === 'R' ? 'O|H' : 'H', X, y); put(c === 'L' ? 'O|H' : 'H', -X, y, true); }
+    bd.push(line(0, y, 0, y + H - 11)); y += H; put(T[bot], 0, y); return wrap(b, `<g class="lw-b">${bd.join('')}</g>${tx.join('')}`, lab, 'sk', 6);
+  }
+  return { complex, geo, skel, fischer };
 })();
 if (typeof module !== 'undefined') module.exports = Vzorce;

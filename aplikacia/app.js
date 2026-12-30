@@ -36,7 +36,7 @@
   const fromUrl = () => { // časť je v adrese stránky, za # je karta a látka; látka, ktorá do časti nepatrí, sa otvorí tam, kde je
     let [a, b, c] = location.hash.slice(1).split('/'), h = here(); if (a === 'vibracie') a = 'prvky'; if (!TABS.includes(a)) { c = b; b = a; a = null; } try { b = decodeURIComponent(b || ''); } catch (e) { /* neplatná adresa */ }
     const x = all().find(y => y.id === b); let tab = a || (h ? (secOf(S.tab) === h ? S.tab : SECS[h].tabs[0]) : null); if (x && !SECS[secOf(tab || 'prvky')].has(x)) tab = SECS[bestSec(x)].tabs[0];
-    if (c === 'ox' && x) W.kind = W.v = W.vc = 'ox'; return { tab, id: x ? x.id : null, ox: c === 'ox' && !!x }; // …/ox otvorí rovno oxidačné čísla
+    if ((c === 'ox' || c === 'izo') && x) W.kind = W.v = W.vc = c; return { tab, id: x ? x.id : null, ox: (c === 'ox' || c === 'izo') && !!x }; // …/ox otvorí rovno oxidačné čísla, …/izo izoméry
   };
 
   /* ---------- zoznam molekúl ---------- */
@@ -100,11 +100,12 @@
   const paint = () => View.show(shown());
   // poznámka k látke, mimo časti Symetria bez vety o symetrii
   const memo = () => { const n = m.note ? m.note[li] : ''; if (sec() === 'sym') return n; const r = n.replace(/^bez (atómov|atomů) H má kostra [^,]+(, )?/, ''); return /symetri[iue]|\bC1\b|grup[aeuy]/.test(r) ? '' : r; };
-  const note = () => { const k = sec(), v = view(); if (v === '3d' && View.oxOn) return say(`${t.ox.at} ${Ox.rows(m).map(y => `${y.e}\u00a0${y.v.length < 4 ? y.v.map(z => Ox.text(z[0])).join(', ') : `${Ox.text(y.v[0][0])} … ${Ox.text(y.v[y.v.length - 1][0])}`}`).join('; ')}.`); say(k !== 'sym' && v !== '3d' ? kindT(v) : memo() ? nm(memo()) : m.fx && k === 'sym' ? t.fx : matchMedia('(pointer: coarse)').matches ? t.touch : t.drag); };
+  const note = () => { const k = sec(), v = view(); if (v === '3d' && View.oxOn) return say(`${t.ox.at} ${Ox.rows(m).map(y => `${y.e}\u00a0${y.v.length < 4 ? y.v.map(z => Ox.text(z[0])).join(', ') : `${Ox.text(y.v[0][0])} … ${Ox.text(y.v[y.v.length - 1][0])}`}`).join('; ')}.`); say(v === 'izo' ? '' : k !== 'sym' && v !== '3d' ? kindT(v) : memo() ? nm(memo()) : m.fx && k === 'sym' ? t.fx : matchMedia('(pointer: coarse)').matches ? t.touch : t.drag); };
   /* ---------- druhy vzorcov ---------- */
+  let IZ = {}; const izos = () => { const x = salt || m, k = x.id + L; return IZ[k] || (IZ = { [k]: Izo.sections(x, li) })[k]; }; // izoméry zobrazenej látky
   const vz = () => Druhy.V[m.id] || {}, isCx = () => !salt && !!vz().cx && !m.l, KD = ['em', 'mo', 'st', 'ra', 'sk', 'el', 'ge', 'do', 'fu'];
-  const views = () => { const d = Druhy.draw(m), l = ['el', 'st', 'ge', 'do', 'sk'].filter(k => d[k]); if (Ox.has(m)) l.splice(2, 0, 'ox'); return l.concat('3d'); }, isTxt = v => TXT.has(v) || v === 'ox' && (sec() === 'nam' || !m.l); // oxidačné čísla: pri molekule s Lewisovým vzorcom pri atómoch, inak nad vzorcom
-  const view = () => { if (sec() === 'sym') return '3d'; if (sec() === 'nam') return W.kind; const l = views(), w = isCx() ? W.vc : W.v; return l.includes(w) ? w : l[0]; }; // čo je práve na ploche
+  const views = () => { const d = Druhy.draw(m), l = ['el', 'st', 'ge', 'do', 'sk'].filter(k => d[k]); if (Ox.has(m)) l.splice(2, 0, 'ox'); return l.concat(izos().length ? 'izo' : [], '3d'); }, isTxt = v => TXT.has(v) || v === 'izo' || v === 'ox' && (sec() === 'nam' || !m.l); // oxidačné čísla: pri molekule s Lewisovým vzorcom pri atómoch, inak nad vzorcom
+  const view = () => { if (sec() === 'sym') return '3d'; if (sec() === 'nam') return W.kind === 'izo' && !izos().length ? '' : W.kind; const l = views(), w = isCx() ? W.vc : W.v; return l.includes(w) ? w : l[0]; }; // čo je práve na ploche
   const kindT = k => { // jedna veta o tom, čo zvolený vzorec ukazuje
     if (k === 'ox' && !isTxt(k)) return t.kdT.oxL; if (k !== 'ge') return t.kdT[k] || ''; const v = vz(); if (v.cx) return W.cs === 'r' && v.cx.p ? t.kdT.gr : v.cx.d.some(d => d[3]) ? t.kdT.gw : t.kdT.ge; const z = v.gm.b.map(b => b[3]); return z.includes(2) ? t.kdT.gb : z.some(x => x) ? t.kdT.gw : t.kdT.ge;
   };
@@ -123,12 +124,13 @@
   const TXT = new Set(['em', 'mo', 'ra', 'fu']), big = (f, cls = '') => { const n = f.replace('^', ' ').length; return `<p class="fbig${n > 20 ? ' lg' : ''}${n > 30 ? ' wrap' : ''}${cls}" style="--n:${Math.min(n, 30)}"><span>${chem(f).replace(/([–=≡])/g, '$1<wbr>')}</span></p>`; };
   const molar = x => { const M = Druhy.massT(x); return M ? `<span title="${t.Mt}"><i>M</i> = ${M}\u00a0g/mol</span>` : ''; };
   const tabsAt = () => { const b = $('lwv'), a = b.querySelector('[aria-pressed=true]'); if (a) { const l = a.offsetLeft - b.offsetLeft; if (l < b.scrollLeft || l + a.offsetWidth > b.scrollLeft + b.clientWidth) b.scrollLeft = l - b.clientWidth / 3; } more2(); }, more2 = () => $('lwv').classList.toggle('more', $('lwv').scrollLeft + $('lwv').clientWidth < $('lwv').scrollWidth - 4); // zvolená karta je vždy vidieť, okraj naznačí, že vpravo sú ďalšie
+  let at = '';
   function head() {
     const x = salt || m, k = sec(), v = view(), txt = k === 'nam' && !v || k !== 'sym' && isTxt(v); document.body.classList.toggle('nomol', txt);
-    $('nomol').innerHTML = txt ? v === 'ox' ? oxBig(x) : v ? big(Druhy.text(x)[v]) : split(x) : ''; $('nomol').hidden = !txt;
-    $('links').innerHTML = SK.filter(o => o !== k && SECS[o].has(x)).map(o => `<a href="${url(SECS[o].tabs[0], x.id)}" data-go="${o}">${t.to[o]}</a>`).join('');
-    $('main').dataset.view = txt ? 'none' : v === '3d' ? '3d' : 'lw'; $('main').dataset.sec = k; $('lwv').hidden = k !== 'lew' && !(k === 'nam' && Ox.has(x));
-    if (k === 'nam') $('lwv').innerHTML = [['', 'vz'], ['ox', 'ox']].map(([y, n]) => `<button data-v="${y}" aria-pressed="${y === v}">${t.kdS[n]}</button>`).join('');
+    $('nomol').innerHTML = txt ? v === 'izo' ? Izo.html(izos(), li, id => url(S.tab, id) + '/izo') : v === 'ox' ? oxBig(x) : v ? big(Druhy.text(x)[v]) : split(x) : ''; $('nomol').hidden = !txt; document.body.classList.toggle('izo', txt && v === 'izo'); $('nomol').classList.toggle('izv', txt && v === 'izo'); if (at !== x.id + v) { at = x.id + v; $('nomol').scrollTop = 0; }
+    $('links').innerHTML = SK.filter(o => o !== k && SECS[o].has(x)).map(o => `<a href="${url(SECS[o].tabs[0], x.id)}" data-go="${o}">${t.to[o]}</a>`).join('') + (k === 'sym' && izos().length ? `<a href="${url('nazvy', x.id)}/izo" data-go="nam" data-izo>${izT().link}</a>` : '');
+    $('main').dataset.view = txt ? 'none' : v === '3d' ? '3d' : 'lw'; $('main').dataset.sec = k; const nv = [['', 'vz'], ['ox', 'ox'], ['izo', 'izo']].filter(([y]) => y === 'ox' ? Ox.has(x) : y === 'izo' ? izos().length : true); $('lwv').hidden = k !== 'lew' && !(k === 'nam' && nv.length > 1);
+    if (k === 'nam') $('lwv').innerHTML = nv.map(([y, n]) => `<button data-v="${y}" aria-pressed="${y === v}">${t.kdS[n]}</button>`).join('');
     if (k === 'lew') $('lwv').innerHTML = views().map(y => `<button data-v="${y}" aria-pressed="${y === v}">${y === 'ge' && isCx() ? t.kdS.gc : t.kdS[y]}</button>`).join(''); $('lwv').classList.toggle('many', $('lwv').children.length > 5); tabsAt();
     board();
     $('open').innerHTML = `<span><b>${x.f ? chem(x.f) : esc(x.name)}</b> ${x.f ? nm(name(x)) : ''}<small>${Druhy.massT(x) ? `${Druhy.massT(x)}\u00a0g/mol · ` : ''}${t.pickN(pool().length)}</small></span>`;
@@ -138,7 +140,7 @@
   function load(id) {
     salt = isSalt(id) || null; const x = salt || list.find(y => y.id === id); if (salt) id = 'voda';
     if (domOf(x) !== F.o) { F.o = domOf(x); F.c = ''; if (!hits().includes(x)) F.q = $('q').value = ''; $('q').placeholder = ph(); filters(); drawList(); } // odbor sa riadi podľa otvorenej látky
-    S.mol = id; m = list.find(x => x.id === id); s = sym(m); S.row = -1; S.el = 0; S.one = false; S.vis = new Set(few() ? allRows() : []); home(); W.k = 0; W.oct = false; W.kind = W.kind === 'ox' && Ox.has(salt || m) ? 'ox' : ''; restart();
+    S.mol = id; m = list.find(x => x.id === id); s = sym(m); S.row = -1; S.el = 0; S.one = false; S.vis = new Set(few() ? allRows() : []); home(); W.k = 0; W.oct = false; W.kind = W.kind === 'ox' && Ox.has(salt || m) || W.kind === 'izo' && izos().length ? W.kind : ''; restart();
     { const no3 = salt || sec() === 'nam'; View.set(no3 ? [] : s.P, !no3 && m.b && !m.tol ? m.b : null, no3 || !Ox.has(m) ? null : tagL(Ox.atoms(m))); } render(); note(); mark(true); save(); toTop();
   }
   function restart() { S.step = 0; S.msg = ''; S.wrong = 0; S.finished = false; }
@@ -256,13 +258,8 @@
     }
     return h + iso;
   }
-  // látky s rovnakým vzorcom: cis/trans a fac/mer komplexy, konštitučné izoméry organických látok a iné konformácie tej istej látky
-  function isomers() {
-    if (salt || m.tol) return ''; const key = x => JSON.stringify(Object.entries(Druhy.count(x)).sort()), c = key(m), cx = m.c === 'kom', q = Druhy.charge(m.f), base = x => x[L][0].split(', ')[0];
-    const l = list.filter(x => x !== m && !x.tol && x.a.length === m.a.length && (cx ? x.c === 'kom' && x.f === m.f : !q && !Druhy.charge(x.f) && Druhy.org(m) && Druhy.org(x) && key(x) === c)), conf = l.filter(x => base(x) === base(m)), iso = l.filter((x, i) => base(x) !== base(m) && l.findIndex(y => base(y) === base(x)) === i);
-    const box = (h, a) => a.length ? `<h3>${h}</h3><div class="row iso">${a.slice(0, 16).map(x => `<a class="btn" href="${hash(S.tab, x.id)}" data-id="${esc(x.id)}"><span>${nm(name(x))}</span></a>`).join('')}</div>` : '';
-    return box(t.isoF, conf) + box(cx ? t.isoC : t.isoO, iso);
-  }
+  // blok s izomériou v bočnom paneli; samotné izoméry sú na ploche
+  const izT = () => Izo.X[L]; function isomers() { const l = izos(); if (!l.length) return ''; const n = Izo.count(l); return `<h3>${t.izH}</h3><ul class="izl">${l.map(x => `<li>${x.h}${x.i.length ? ` <span>${Izo.count([x])}</span>` : ''}</li>`).join('')}</ul><button data-izo aria-pressed="${view() === 'izo'}">${n ? izT().show(n) : izT().h}</button>`; }
 
   /* ---------- názvoslovie ---------- */
   const sgn = n => (n > 0 ? '+' : n < 0 ? '−' : '') + (ROM[Math.abs(n)] || Math.abs(n)), arab = n => n < 0 ? `(−${Math.abs(n)})` : n;
@@ -380,13 +377,14 @@
   const go = k => { save(); const tab = SECS[k].tabs[0], id = keep(k); visit('pushState', url(tab, id)); into(tab, id); };
   const route = () => { if (!m) return; const { tab: h, id, ox } = fromUrl(); if (!h) return; if (secOf(h) !== sec()) into(h, id || keep(secOf(h))); else if (id && id !== cur()) { S.tab = h; load(id); } else if (h !== S.tab) { S.tab = h; S.row = -1; restart(); View.reset(); home(); render(); note(); toTop(); } else if (ox) { render(); note(); } save(); };
   addEventListener('hashchange', route); addEventListener('popstate', route);
-  document.addEventListener('click', e => { const a = e.target.closest('a[data-go]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); if (a.dataset.go !== sec()) go(a.dataset.go); });
+  document.addEventListener('click', e => { const a = e.target.closest('a[data-go]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); if (a.dataset.go === sec()) return; go(a.dataset.go); if (a.dataset.izo !== undefined) { W.kind = 'izo'; head(); note(); } });
   const random = () => { const o = pool('sym').filter(x => x.id !== S.mol && !x.fx && !x.tol && !skel(x)), l = o.filter(x => !S.solved.includes(x.id)), p = l.length ? l : o; load(p[Math.floor(Math.random() * p.length)].id); };
   const focusOn = q => { const x = $('side').querySelector(q); x && x.focus({ preventScroll: true }); };
   const see = q => { const x = $('side').querySelector(q); x && x.scrollIntoView({ block: 'nearest' }); return x; };
   $('side').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-    if (d.kind) { W.kind = W.kind === d.kind ? '' : d.kind; head(); note(); $('side').querySelectorAll('[data-kind]').forEach(x => x.setAttribute('aria-pressed', x.dataset.kind === W.kind)); if (matchMedia('(max-width:999px)').matches) toTop(); }
+    if (d.izo !== undefined) { if (sec() === 'nam') W.kind = 'izo'; else W.v = W.vc = 'izo'; render(); note(); if (matchMedia('(max-width:999px)').matches) toTop(); }
+    else if (d.kind) { W.kind = W.kind === d.kind ? '' : d.kind; head(); note(); $('side').querySelectorAll('[data-kind]').forEach(x => x.setAttribute('aria-pressed', x.dataset.kind === W.kind)); if (matchMedia('(max-width:999px)').matches) toTop(); }
     else if (d.row) { const i = +d.row; S.row = S.row === i ? -1 : i; S.el = 0; S.one = false; if (S.row >= 0) S.vis = new Set([i]); render(); focusOn(`[data-row="${i}"]`); see('.el.on'); }
     else if (d.step) { const n = s.rows[S.row].els.length; S.el = (S.el + +d.step + n) % n; S.vis.add(S.row); render(); focusOn(`[data-step="${d.step}"]`); }
     else if (d.one !== undefined) { S.one = !!d.one; S.vis.add(S.row); render(); focusOn(`[data-one="${d.one}"]`); }
@@ -405,7 +403,7 @@
     else if (b.id === 'rnd') random();
     else if (b.id === 'again') { restart(); render(); }
   });
-  $('side').addEventListener('click', e => { const a = e.target.closest('a[data-id]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); save(); visit('pushState', url(S.tab, a.dataset.id)); load(a.dataset.id); });
+  for (const w of ['side', 'nomol']) $(w).addEventListener('click', e => { const a = e.target.closest('a[data-id]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); save(); visit('pushState', url(S.tab, a.dataset.id)); load(a.dataset.id); });
   $('lwt').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.res) { const n = m.l.r.length + 1; W.k = (W.k + +b.dataset.res + n) % n; render(); $('lwt').querySelector(`[data-res="${b.dataset.res}"]`).focus({ preventScroll: true }); }
@@ -454,7 +452,7 @@
   const FI = ['iname', 'ixyz', 'itol'], hot = window.claude && window.claude.hot; let kept = null;
   const start = async d => {
     d = d || kept; texts(); $('wait').hidden = false;
-    let data, so; try { const get = async f => { const r = await fetch(DIR + f, { cache: 'no-cache' }); if (!r.ok) throw 0; return r.json(); }; let vd, od; [data, so, vd, od, NX] = await Promise.all([get('molecules.json'), get('soli.json'), get('vzorce.json'), get('oxidacne.json'), get('nazvy.json')]); Druhy.init(vd); Ox.init(od); } catch (e) { kept = d; $('wait').innerHTML = `${t.loadE}<br><button id="retry">${t.retry}</button>`; $('retry').onclick = () => start(d); return; }
+    let data, so; try { const get = async f => { const r = await fetch(DIR + f, { cache: 'no-cache' }); if (!r.ok) throw 0; return r.json(); }; let vd, od, iz; [data, so, vd, od, NX, iz] = await Promise.all([get('molecules.json'), get('soli.json'), get('vzorce.json'), get('oxidacne.json'), get('nazvy.json'), get('izomery.json')]); Druhy.init(vd); Ox.init(od); Izo.init(iz, { list: () => list.filter(x => !x.tol), salts: () => salts, V: Druhy.V, nm: x => brk(nm(x)), chem }); } catch (e) { kept = d; $('wait').innerHTML = `${t.loadE}<br><button id="retry">${t.retry}</button>`; $('retry').onclick = () => start(d); return; }
     so.s.forEach(x => { x.c = 's-' + x.c; }); data.forEach(index); so.s.forEach(index); list = data; salts = so.s; STY = so.st; pools = {}; if (!$('wait').dataset.k) $('wait').hidden = true;
     const own = store('own'); if (own && Array.isArray(own.atoms)) try { addOwn({ ...ownRec(own.name, own.atoms), tol: own.tol || .1 }); } catch (e) { /* uložená molekula sa nedá použiť */ }
     if (d) { if (d.lang) L = d.lang; if (d.mol) { S.mol = d.sol || d.mol; } if (TABS.includes(d.tab)) S.tab = d.tab; if (d.F) Object.assign(F, d.F); }
