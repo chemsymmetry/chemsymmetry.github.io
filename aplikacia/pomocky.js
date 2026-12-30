@@ -2,7 +2,7 @@
 const POM = {
   list: [], add(x) { this.list.push(x); }, by: id => POM.list.find(x => x.id === id),
   // skupiny na prehľade; pomôcka s viacerými časťami (parts) je v zozname raz, stará adresa jej časti platí ďalej
-  groups: [['train', ['test', 'prvky', 'nazvy', 'skupiny']], ['look', ['izomeria', 'orbitaly', 'prekryv', 'mo', 'krystalove-pole']], ['calc', ['rovnice', 'hmotnost', 'ph', 'potencialy', 'pourbaix']]],
+  groups: [['train', ['test', 'prvky', 'nazvy', 'skupiny']], ['look', ['izomeria', 'orbitaly', 'prekryv', 'mo', 'krystalove-pole']], ['calc', ['rovnice', 'hmotnost', 'zrazanie', 'ph', 'potencialy', 'pourbaix']]],
   alias: { nenasytenost: 'hmotnost' }, main: () => POM.groups.flatMap(g => g[1]).map(POM.by).filter(Boolean), owner: t => POM.list.find(x => (x.parts || []).some(p => p[0] === t.id)) || t
 };
 POM.start = () => {
