@@ -12,7 +12,7 @@
   const kk = (o, t) => t === 'S' && o.n % 2 && o.k % 2 === 0 ? o.k + o.n : o.k; // S3⁵, nie S3²
   const opSym = o => { const t = Sym.kind(o); if (s.linear && (t === 'C' || t === 'S') && o.n === 5) return t + '<sub>∞</sub>'; return t === 'E' || t === 'i' ? t : t === 's' ? 'σ' + sfx('s', o.sfx || '') : `${t}<sub>${o.n}</sub>${o.sfx || ''}${kk(o, t) > 1 ? `<sup>${kk(o, t)}</sup>` : ''}`; };
   // tri samostatné časti: každá má svoju adresu, svoje karty a iba látky, ktoré do nej patria
-  const SECS = { sym: { dir: 'symetria', tabs: ['prvky', 'urcenie'], has: x => !!x.tol || !!x.g && x.g !== 'C1' }, lew: { dir: 'lewisove-vzorce', tabs: ['lewis'], has: x => !!x.l }, nam: { dir: 'nazvoslovie', tabs: ['nazvy'], has: x => !x.tol } }, SK = Object.keys(SECS);
+  const SECS = { sym: { dir: 'symetria', tabs: ['prvky', 'urcenie'], has: x => !!x.tol || !!x.g && x.g !== 'C1' }, lew: { dir: 'lewisove-vzorce', tabs: ['lewis'], has: x => !!x.l || !!(Druhy.V[x.id] && Druhy.V[x.id].cx) }, nam: { dir: 'nazvoslovie', tabs: ['nazvy'], has: x => !x.tol } }, SK = Object.keys(SECS);
   const DIR = document.currentScript && document.currentScript.src ? new URL('.', document.currentScript.src).href : './';
   const secOf = tab => SK.find(k => SECS[k].tabs.includes(tab)), here = () => SK.find(k => location.pathname.includes('/' + SECS[k].dir + '/')), bestSec = x => SK.find(k => SECS[k].has(x));
   const TABS = SK.flatMap(k => SECS[k].tabs), ROM = ['0', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
@@ -21,15 +21,17 @@
   if (L !== 'sk' && L !== 'cs') L = /^cs/i.test(navigator.language || '') ? 'cs' : 'sk';
   const S = { mol: 'voda', tab: 'prvky', row: -1, el: 0, total: null, hist: [], step: 0, msg: '', wrong: 0, sol: null, solved: store('solved') || [], by: {}, ...(store('last') || {}) };
   if (!TABS.includes(S.tab)) S.tab = 'prvky'; // karta uložená staršou verziou
-  const F = { q: '', c: '', g: '' }, W = { k: 0, oct: false, dots: !!store('dots'), d3: false };
+  const F = { q: '', c: '', g: '', o: store('odbor') === 'o' ? 'o' : 'a' }, W = { k: 0, oct: false, dots: !!store('dots'), v: 'el', vc: 'ge', cs: 'k', kind: '' }; // F.o: odbor a = anorganická, o = organická; W.v a W.vc: zobrazený vzorec molekuly a komplexu, W.kind: vzorec zvolený v názvosloví
   if (!Array.isArray(S.solved)) S.solved = []; if (!TABS.includes(S.tab)) S.tab = 'prvky'; if (!S.by || typeof S.by !== 'object') S.by = {};
-  const sec = () => secOf(S.tab), pool = (k = sec()) => pools[k] || (pools[k] = all().filter(SECS[k].has));
+  const sec = () => secOf(S.tab), whole = (k = sec()) => pools[k] || (pools[k] = all().filter(SECS[k].has)), domOf = x => x.tol ? F.o : Druhy.dom(x); // vlastná molekula patrí do oboch odborov
+  const RANK = ['own', 'el', 'hyd', 'ox', 'hal', 'acid', 'uhl', 'aro', 'hdr', 'kys', 'dus', 'het', 'ion', 'kom', 'klt', ...Object.keys(T.sk.sol.cat).map(k => 's-' + k)]; // poradie skupín v zozname
+  const pool = (k = sec(), o = F.o) => pools[k + o] || (pools[k + o] = whole(k).filter(x => x.tol || Druhy.dom(x) === o).map((x, i) => [RANK.indexOf(x.c), i, x]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]));
   const sym = x => { if (!cache.has(x)) cache.set(x, Sym.analyze(x.a, x.tol || .02)); return cache.get(x); };
   const name = (x, l = L) => x[l] ? x[l][0] : x.name;
   const say = h => { $('say').innerHTML = h; };
   const hash = (tab, id) => '#' + [SECS[secOf(tab)].tabs.length > 1 && tab, id !== 'vlastna' && encodeURIComponent(id)].filter(Boolean).join('/'), url = (tab, id) => DIR + SECS[secOf(tab)].dir + '/' + hash(tab, id);
   const visit = (how, u) => { try { history[how](null, '', u); } catch (e) { /* mimo webu sa adresa nemení */ } };
-  const save = () => { S.by[sec()] = cur(); store('last', { mol: S.mol, tab: S.tab, by: S.by }); visit('replaceState', url(S.tab, cur())); };
+  const save = () => { S.by[sec() + F.o] = cur(); store('odbor', F.o); store('last', { mol: S.mol, tab: S.tab, by: S.by }); visit('replaceState', url(S.tab, cur())); };
   const cur = () => salt ? salt.id : S.mol, all = () => list.concat(salts), isSalt = id => salts.find(x => x.id === id);
   const fromUrl = () => { // časť je v adrese stránky, za # je karta a látka; látka, ktorá do časti nepatrí, sa otvorí tam, kde je
     let [a, b] = location.hash.slice(1).split('/'), h = here(); if (a === 'vibracie') a = 'prvky'; if (!TABS.includes(a)) { b = a; a = null; } try { b = decodeURIComponent(b || ''); } catch (e) { /* neplatná adresa */ }
@@ -44,18 +46,20 @@
     x.s = x.z ? [...new Set([...x.sk, ...x.cs].flatMap((n, i) => i % 3 === 2 ? n.replace(/minerál /g, '').split(', ') : n))].filter(Boolean).map(norm) : x.sk ? [...new Set([...x.sk.slice(0, 2), ...x.cs.slice(0, 2)])].filter(Boolean).map(norm) : [norm(x.name)];
     x.sf = norm(sub(x.f || '')).replace(/[[\]() ·]/g, '');
   }
-  function hits(k = sec()) {
+  function hits(k = sec(), o = F.o) {
     const q = norm(F.q.trim()), qf = q.replace(/[₀-₉]/g, d => LOW.indexOf(d)).replace(/[\s()^[\]·.*]/g, '');
-    const base = pool(k).filter(x => (!F.c || x.c === F.c) && (!F.g || x.g === F.g)); if (!q) return base;
+    const base = pool(k, o).filter(x => (!F.c || x.c === F.c) && (!F.g || x.g === F.g)); if (!q) return base;
     const rank = x => x.sf === qf ? 0 : x.s.some(n => n === q) ? 1 : x.s.some(n => n.startsWith(q)) ? 2 : k === 'sym' && x.g && norm(x.g) === qf ? 3 : x.sf.startsWith(qf) ? 4 : x.s.some(n => n.includes(q)) ? 5 : /\d/.test(qf) && x.sf.includes(qf) ? 6 : 9;
     return base.map(x => [rank(x), x]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0]).map(x => x[1]);
   }
+  const other = () => F.o === 'o' ? 'a' : 'o', away = k => hits(k).concat(hits(k, other())).filter(x => !SECS[sec()].has(x));
   const catN = c => c.startsWith('s-') ? t.sol.h + ': ' + t.sol.cat[c.slice(2)].toLowerCase() : t.cat[c];
   function more(n = 150) { // zoznam sa dopĺňa po častiach, aby bol rýchly aj na telefóne
     const q = F.q.trim(), from = drawn, id = cur(); drawn = Math.min(H.length, drawn + n);
-    $('items').insertAdjacentHTML('beforeend', H.slice(from, drawn).map((x, i) => `${!q && (!H[from + i - 1] || H[from + i - 1].c !== x.c) ? `<h3>${catN(x.c)}</h3>` : ''}<button data-id="${esc(x.id)}"${x.id === id ? ' aria-current="true"' : ''}><span>${nm(name(x))}<small>${x.f ? chem(x.f) : ''}</small></span>${sec() === 'sym' ? `<span class="g">${grp(x.g)}</span>` : ''}</button>`).join(''));
-    if (q && drawn >= H.length) { // rovnaké hľadanie v ostatných častiach, iba látky, ktoré tu nie sú
-      const o = SK.filter(k => k !== sec()).map(k => [k, hits(k).filter(x => !SECS[sec()].has(x)).length]).filter(x => x[1]);
+    $('items').insertAdjacentHTML('beforeend', H.slice(from, drawn).map((x, i) => `${!q && (!H[from + i - 1] || H[from + i - 1].c !== x.c) ? `<h3>${catN(x.c)}</h3>` : ''}<button data-id="${esc(x.id)}"${x.id === id ? ' aria-current="true"' : ''}><span>${nm(name(x))}<small>${x.f ? chem(x.f) : ''}${Druhy.massT(x) ? `<i>${Druhy.massT(x)}\u00a0g/mol</i>` : ''}</small></span>${sec() === 'sym' ? `<span class="g">${grp(x.g)}</span>` : ''}</button>`).join(''));
+    if (q && drawn >= H.length) { // rovnaké hľadanie v druhom odbore a v ostatných častiach, iba látky, ktoré tu nie sú
+      const n2 = hits(sec(), other()).length, o = SK.filter(k => k !== sec()).map(k => [k, away(k).length]).filter(x => x[1]);
+      if (n2) $('items').insertAdjacentHTML('beforeend', `<h3>${t.domH}</h3><button data-dom="${other()}"><span>${t.dom[other() === 'o' ? 1 : 0]}</span><span class="g">${n2}</span></button>`);
       if (o.length) $('items').insertAdjacentHTML('beforeend', `<h3>${t.also}</h3>${o.map(([k, c]) => `<button data-go="${k}"><span>${t.sec[k][0]}</span><span class="g">${c}</span></button>`).join('')}`);
     }
   }
@@ -67,9 +71,9 @@
   function filters() {
     const cnt = k => pool().reduce((o, x) => { if (x[k]) o[x[k]] = (o[x[k]] || 0) + 1; return o; }, {}), c = cnt('c'), g = cnt('g');
     const key = x => { const r = /^(.)(∞|\d*)(.*)$/.exec(x); return [/^[TOI]/.test(x) ? 9 : r[2] === '∞' ? 8 : 'CSD'.indexOf(r[1]), +r[2] || 0, r[3]]; }, cmp = (a, b) => { const p = key(a), q = key(b); return p[0] - q[0] || p[1] - q[1] || (p[2] < q[2] ? -1 : 1); };
-    $('fc').innerHTML = `<option value="">${t.allC}</option>` + Object.keys(t.cat).filter(k => c[k]).map(k => `<option value="${k}">${t.cat[k]} (${c[k]})</option>`).join('') + (sec() === 'nam' ? `<optgroup label="${t.sol.h}">${Object.keys(t.sol.cat).filter(k => c['s-' + k]).map(k => `<option value="s-${k}">${t.sol.cat[k]} (${c['s-' + k]})</option>`).join('')}</optgroup>` : '');
+    $('fc').innerHTML = `<option value="">${t.allC}</option>` + Object.keys(t.cat).filter(k => c[k]).map(k => `<option value="${k}">${t.cat[k]} (${c[k]})</option>`).join('') + (sec() === 'nam' && Object.keys(t.sol.cat).some(k => c['s-' + k]) ? `<optgroup label="${t.sol.h}">${Object.keys(t.sol.cat).filter(k => c['s-' + k]).map(k => `<option value="s-${k}">${t.sol.cat[k]} (${c['s-' + k]})</option>`).join('')}</optgroup>` : '');
     $('fg').innerHTML = `<option value="">${t.allG}</option>` + Object.keys(g).sort(cmp).map(k => `<option value="${k}">${k} (${g[k]})</option>`).join('');
-    $('fc').value = F.c; $('fg').value = F.g; $('fg').hidden = sec() !== 'sym'; $('own').hidden = sec() !== 'sym';
+    $('fc').value = F.c; $('fg').value = F.g; $('fg').hidden = sec() !== 'sym'; $('own').hidden = sec() !== 'sym'; $('dom').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.o === F.o));
   }
   const openList = on => { $('list').classList.toggle('open', on); document.body.style.overflow = on ? 'hidden' : ''; if (on) { mark(true); $('lclose').focus(); } else if (getComputedStyle($('open')).display !== 'none') $('open').focus({ preventScroll: true }); };
 
@@ -95,20 +99,43 @@
   const paint = () => View.show(shown());
   // poznámka k látke, mimo časti Symetria bez vety o symetrii
   const memo = () => { const n = m.note ? m.note[li] : ''; if (sec() === 'sym') return n; const r = n.replace(/^bez (atómov|atomů) H má kostra [^,]+(, )?/, ''); return /symetri[iue]|\bC1\b|grup[aeuy]/.test(r) ? '' : r; };
-  const note = () => say(sec() === 'lew' && !W.d3 ? '' : salt ? '' : memo() ? nm(memo()) : m.fx && sec() === 'sym' ? t.fx : matchMedia('(pointer: coarse)').matches ? t.touch : t.drag);
+  const note = () => { const k = sec(), v = view(); say(k !== 'sym' && v !== '3d' ? kindT(v) : memo() ? nm(memo()) : m.fx && k === 'sym' ? t.fx : matchMedia('(pointer: coarse)').matches ? t.touch : t.drag); };
+  /* ---------- druhy vzorcov ---------- */
+  const vz = () => Druhy.V[m.id] || {}, isCx = () => !salt && !!vz().cx && !m.l, KD = ['em', 'mo', 'st', 'ra', 'sk', 'el', 'ge', 'do', 'fu'];
+  const views = () => { const d = Druhy.draw(m); return ['el', 'st', 'ge', 'do', 'sk'].filter(k => d[k]).concat('3d'); };
+  const view = () => { if (sec() === 'sym') return '3d'; if (sec() === 'nam') return W.kind; const l = views(), w = isCx() ? W.vc : W.v; return l.includes(w) ? w : l[0]; }; // čo je práve na ploche
+  const kindT = k => { // jedna veta o tom, čo zvolený vzorec ukazuje
+    if (k !== 'ge') return t.kdT[k] || ''; const v = vz(); if (v.cx) return W.cs === 'r' && v.cx.p ? t.kdT.gr : v.cx.d.some(d => d[3]) ? t.kdT.gw : t.kdT.ge; const z = v.gm.b.map(b => b[3]); return z.includes(2) ? t.kdT.gb : z.some(x => x) ? t.kdT.gw : t.kdT.ge;
+  };
+  const art = (k, x = m) => { // nakreslí zvolený druh vzorca
+    const v = Druhy.V[x.id] || {}, label = `${t.kd[k]}: ${name(x)}`, q = Druhy.charge(x.f);
+    return k === 'el' ? Lewis.draw(x.l, { ...lwOpt(), label }) : k === 'st' ? Lewis.draw(x.l, { k: x === m ? W.k : 0, octet: W.oct, pairs: false, label }) : k === 'sk' ? Vzorce.skel(v.sk, { label }) : v.cx ? Vzorce.complex(v.cx, { st: k === 'do' ? 'd' : v.cx.p ? W.cs : 'k', q, label }) : Vzorce.geo(v.gm, { q, label });
+  };
+  const fit = (d, z) => d.svg.replace('<svg ', `<svg style="width:min(100cqw,100cqh*${(d.w / d.h).toFixed(3)},${(d.w * z).toFixed(0)}px)" `);
+  const res = () => view() === 'el' && m.l && m.l.r.length && !(W.oct && Lewis.same(m.l));
+  function board() { // kresba a ovládanie pod ňou
+    const v = view(), on = v && v !== '3d' && !TXT.has(v); $('lw').innerHTML = on ? fit(art(v), 2.3) : ''; if (!on) { $('lwt').innerHTML = ''; return; }
+    const pl = v === 'ge' && vz().cx && vz().cx.p;
+    $('lwt').innerHTML = `${res() ? `<span class="row step" role="group" aria-label="${t.res}"><button data-res="-1" aria-label="${t.prevE}">‹</button><span>${W.k + 1} ${t.of} ${m.l.r.length + 1}</span><button data-res="1" aria-label="${t.nextE}">›</button></span>` : ''}${pl ? `<span class="seg" role="group" aria-label="${t.csL}">${['k', 'r'].map((c, i) => `<button data-cs="${c}" aria-pressed="${W.cs === c}">${t.cs[i]}</button>`).join('')}</span>` : ''}<button id="big">${t.big}</button>`;
+  }
+  const TXT = new Set(['em', 'mo', 'ra', 'fu']), big = (f, cls = '') => { const n = f.replace('^', ' ').length; return `<p class="fbig${n > 20 ? ' lg' : ''}${n > 30 ? ' wrap' : ''}${cls}" style="--n:${Math.min(n, 30)}"><span>${chem(f).replace(/([–=≡])/g, '$1<wbr>')}</span></p>`; };
+  const molar = x => { const M = Druhy.massT(x); return M ? `<span title="${t.Mt}"><i>M</i> = ${M}\u00a0g/mol</span>` : ''; };
   function head() {
-    const none = !!salt, k = sec(), x = salt || m; document.body.classList.toggle('nomol', none); $('nomol').innerHTML = none ? broken() : ''; $('nomol').hidden = !none;
+    const x = salt || m, k = sec(), v = view(), txt = k === 'nam' && (!v || TXT.has(v)); document.body.classList.toggle('nomol', txt);
+    $('nomol').innerHTML = txt ? v ? big(Druhy.text(x)[v]) : split(x) : ''; $('nomol').hidden = !txt;
     $('links').innerHTML = SK.filter(o => o !== k && SECS[o].has(x)).map(o => `<a href="${url(SECS[o].tabs[0], x.id)}" data-go="${o}">${t.to[o]}</a>`).join('');
-    $('main').dataset.view = k === 'lew' && !W.d3 ? 'lw' : none ? 'none' : '3d'; $('lwv').hidden = k !== 'lew'; $('lwv').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', !!b.dataset.d3 === W.d3));
-    if (salt) { $('open').innerHTML = `<span><b>${chem(salt.f)}</b> ${nm(name(salt))}<small>${t.pickN(pool().length)}</small></span>`; $('formula').innerHTML = chem(salt.f); $('name').innerHTML = nm(name(salt)); $('group').innerHTML = ''; return; }
-    $('open').innerHTML = `<span><b>${m.f ? chem(m.f) : esc(m.name)}</b> ${m.f ? nm(name(m)) : ''}<small>${t.pickN(pool().length)}</small></span>`;
-    $('formula').innerHTML = m.f ? chem(m.f) : esc(m.name); $('name').innerHTML = m.f ? nm(name(m)) : '';
+    $('main').dataset.view = txt ? 'none' : v === '3d' ? '3d' : 'lw'; $('main').dataset.sec = k; $('lwv').hidden = k !== 'lew';
+    if (k === 'lew') $('lwv').innerHTML = views().map(y => `<button data-v="${y}" aria-pressed="${y === v}">${y === 'ge' && isCx() ? t.kdS.gc : t.kdS[y]}</button>`).join('');
+    board();
+    $('open').innerHTML = `<span><b>${x.f ? chem(x.f) : esc(x.name)}</b> ${x.f ? nm(name(x)) : ''}<small>${Druhy.massT(x) ? `${Druhy.massT(x)}\u00a0g/mol · ` : ''}${t.pickN(pool().length)}</small></span>`;
+    $('formula').innerHTML = x.f ? chem(x.f) : esc(x.name); $('name').innerHTML = x.f ? nm(name(x)) : ''; $('mm').innerHTML = molar(x);
     $('group').innerHTML = k !== 'sym' ? '' : S.tab === 'urcenie' && !S.finished ? '?' : grp(s.group);
   }
   function load(id) {
-    salt = isSalt(id) || null; if (salt) id = 'voda';
-    S.mol = id; m = list.find(x => x.id === id); s = sym(m); S.row = -1; S.el = 0; S.one = false; S.vis = new Set(few() ? allRows() : []); home(); W.k = 0; W.oct = false; restart();
-    View.set(salt ? [] : s.P, m.b && !m.tol ? m.b : null); render(); note(); mark(true); save(); toTop();
+    salt = isSalt(id) || null; const x = salt || list.find(y => y.id === id); if (salt) id = 'voda';
+    if (domOf(x) !== F.o) { F.o = domOf(x); F.c = ''; if (!hits().includes(x)) F.q = $('q').value = ''; $('q').placeholder = ph(); filters(); drawList(); } // odbor sa riadi podľa otvorenej látky
+    S.mol = id; m = list.find(x => x.id === id); s = sym(m); S.row = -1; S.el = 0; S.one = false; S.vis = new Set(few() ? allRows() : []); home(); W.k = 0; W.oct = false; W.kind = ''; restart();
+    { const no3 = salt || sec() === 'nam'; View.set(no3 ? [] : s.P, !no3 && m.b && !m.tol ? m.b : null); } render(); note(); mark(true); save(); toTop();
   }
   function restart() { S.step = 0; S.msg = ''; S.wrong = 0; S.finished = false; }
   const same = (a, b) => a.every((r, i) => r.every((c, j) => Math.abs(c - b[i][j]) < .06));
@@ -180,14 +207,13 @@
   }
 
   /* ---------- Lewisov vzorec ---------- */
-  const lwOpt = () => ({ k: W.k, octet: W.oct, dots: W.dots, label: `${t.lw}: ${name(m)}` });
+  const lwOpt = () => ({ k: W.k, octet: W.oct, dots: W.dots });
   function lewis() {
+    if (!m.l) return complexH();
     const l = m.l, one = W.oct && Lewis.same(l), many = l.r.length && !one, d = Lewis.draw(l, lwOpt()), st = d.s, c = Lewis.count(l), can = Lewis.canOctet(l), sb = st.o.length + st.h.reduce((a, b) => a + b, 0), bp = st.o.reduce((a, b) => a + b, 0) + st.h.reduce((a, b) => a + b, 0), lp = st.f.reduce((a, x) => a + Math.floor(x / 2), 0);
     const seg = (k, v, a, b) => `<span class="seg" role="group"><button data-w="${k}" data-v="" aria-pressed="${!v}">${a}</button><button data-w="${k}" data-v="1" aria-pressed="${!!v}">${b}</button></span>`;
     const odd = {}; l.e.forEach((e, i) => { const n = st.over[i], full = e === 'H' ? 2 : 8; if (n !== full) odd[e + n] = [e, n, n < full]; });
     const sg = (x, y) => `AX<sub>${x}</sub>${y ? 'E' + (y > 1 ? `<sub>${Math.ceil(y)}</sub>` : '') : ''}`;
-    $('lw').innerHTML = d.svg.replace('<svg ', `<svg style="width:min(100cqw,100cqh*${(d.w / d.h).toFixed(3)},${(d.w * 2.3).toFixed(0)}px)" `);
-    $('lwt').innerHTML = `${many ? `<span class="row step" role="group" aria-label="${t.res}"><button data-res="-1" aria-label="${t.prevE}">‹</button><span>${W.k + 1} ${t.of} ${l.r.length + 1}</span><button data-res="1" aria-label="${t.nextE}">›</button></span>` : ''}<button id="big">${t.big}</button>`;
     return `<h2>${t.lw}</h2><div class="opt">${lp ? `<div><span>${t.lp}</span>${seg('dots', W.dots, t.line, t.dots)}</div>` : ''}
     ${can ? `<div><span>${t.octL}</span>${seg('oct', W.oct, t.ext, t.oct)}</div>` : ''}</div>${can ? `<p class="muted">${t.octT}</p>` : ''}
     ${many ? `<p class="muted">${t.resN(l.r.length + 1)} ${t.resT} ${l.ne ? t.resD : t.resE}${!l.ne && !W.oct && l.m && l.m.length ? ' ' + t.mean(l.m.map(([b, v]) => `${b} ${String(v).replace('.', ',')}`).join(', ')) : ''}</p>` : ''}${l.h && l.e.includes('C') ? `<p class="muted">${t.hc}</p>` : ''}
@@ -196,7 +222,39 @@
     <p>${t.pairs(bp, lp, pl)} ${t.sp(sb, bp - sb)}${c.rad ? '. ' + t.rad(c.rad, pl) : ''}.</p>
     ${Object.values(odd).filter(x => !(c.rad && x[1] === 7)).map(([e, n, less]) => `<p>${(less ? t.oLess : t.oMore)(e, n)}</p>`).join('')}${m.ln ? `<p>${t.o2}</p>` : ''}
     ${st.c.some(x => x) ? `<p class="muted">${t.fc}</p>` : ''}
-    ${l.v.length ? `<h3>${t.vs}</h3><table class="txt"><thead><tr><th>${t.at}</th><th>${t.type}</th><th>${t.shape}</th></tr></thead><tbody>${l.v.map(([e, X, E, fl, n]) => `<tr><td>${n > 1 ? n + ' × ' : ''}${e}</td><td>${sg(X, E)}</td><td>${fl ? t.planN : t.shapes[X + ',' + (X === 2 && E % 1 ? 1 : E)]}</td></tr>`).join('')}</tbody></table><p class="muted">${t.axe}</p>` : ''}${!l.q && !m.fx && l.e.length > 1 ? `<p>${t.dip[0]}: ${t.dip[/^C(\d+v?|∞v|s)$/.test(m.g) ? 2 : 1]}.</p>` : ''}`;
+    ${l.v.length ? `<h3>${t.vs}</h3><table class="txt"><thead><tr><th>${t.at}</th><th>${t.type}</th><th>${t.shape}</th></tr></thead><tbody>${l.v.map(([e, X, E, fl, n]) => `<tr><td>${n > 1 ? n + ' × ' : ''}${e}</td><td>${sg(X, E)}</td><td>${fl ? t.planN : t.shapes[X + ',' + (X === 2 && E % 1 ? 1 : E)]}</td></tr>`).join('')}</tbody></table><p class="muted">${t.axe}</p>` : ''}${!l.q && !m.fx && l.e.length > 1 ? `<p>${t.dip[0]}: ${t.dip[/^C(\d+v?|∞v|s)$/.test(m.g) ? 2 : 1]}.</p>` : ''}${vz().cx ? complexH() : ''}`;
+  }
+
+  /* ---------- väzby v komplexe ---------- */
+  const DON = { NH3: 'N', H2O: 'O', CO: 'C', CN: 'C', OH: 'O', en: 'N, N', NO2: 'N', acac: 'O, O', NCS: 'N', C2O4: 'O, O', NO: 'N', bpy: 'N, N', phen: 'N, N', edta: 'N, N, O, O, O, O', gly: 'N, O', PF3: 'P', PPh3: 'P', CH3: 'C', N3: 'N', ONO: 'O', dmgH: 'N, N', CH3COO: 'O', N2: 'N', S2O3: 'S', SCN: 'S' }, HAP = { C5H5: 5, C6H6: 6, C8H8: 8, C2H4: 2 };
+  const COV = { CO: 2, NO: 3, CN: 1, Cl: 1, Br: 1, I: 1, F: 1, H: 1, CH3: 1, C5H5: 5, C6H6: 6, C8H8: 8, C2H4: 2, N2: 2, PF3: 2, PPh3: 2, NH3: 2, H2O: 2 }; // elektróny, ktoré ligand prináša pri počítaní neutrálnych častí
+  const ligF = l => /^(en|acac|bpy|phen|edta|gly|dmgH)$/.test(l) ? l : chem(l), ligQ = q => q ? `<sup>${Math.abs(q) > 1 ? Math.abs(q) : ''}${q < 0 ? '−' : '+'}</sup>` : '';
+  const LINK = { NH3: 'NH3', H2O: 'H2O', CO: 'CO', CN: 'CN^-', OH: 'OH^-', NO2: 'NO2^-', ONO: 'NO2^-', NCS: 'SCN^-', SCN: 'SCN^-', C2O4: 'C2O4^2-', N3: 'N3^-', S2O3: 'S2O3^2-', PF3: 'PF3', NO3: 'NO3^-', CO3: 'CO3^2-', C6H6: 'C6H6', C5H5: 'C5H5^-', C2H4: 'C2H4', CH3COO: 'CH3COO^-', en: 'C2H4(NH2)2', bpy: 'C10H8N2', phen: 'C12H8N2', PPh3: 'P(C6H5)3', O2: 'O2^2-', NO: 'NO', N2: 'N2' };
+  function sites(d, cx) { // počet väzieb jedného ligandu; pri NO3 a CO3 podľa počtu nakreslených donorov
+    const o = {}; let rest = cx.d.length, amb = []; d.l.forEach(([l, , n]) => { const h = HAP[l], k = h ? 0 : l === 'O2' ? 2 : DON[l] ? DON[l].split(', ').length : /^(NO3|CO3)$/.test(l) ? 0 : 1; if (/^(NO3|CO3)$/.test(l)) amb.push([l, n]); else o[l] = k; rest -= k * n; });
+    amb.forEach(([l, n]) => { o[l] = amb.length === 1 ? Math.round(rest / n) : 1; }); return o;
+  }
+  function complexH() {
+    const cx = vz().cx, d = m.d || {}, T1 = t.cx, row = (a, b) => b || b === 0 ? `<dt>${a}</dt><dd>${b}</dd>` : '', el = d.el || cx.m[0], G = (Druhy.AW[el] || [])[3], ox = d.ox, whole1 = Number.isInteger(ox), dn = G >= 3 && G <= 12 && whole1 ? G - ox : null, iso = isomers(), n = d.n || 1;
+    let h = `<h2>${T1.h}</h2>`;
+    if (!d.l || d.l.some(x => !LIG[x[0]])) return h + `<p class="muted">${T1.arrow}</p>${iso}`;
+    const st = sites(d, cx), hap = d.l.some(x => HAP[x[0]]), cn = n === 1 && !hap ? d.l.reduce((a, x) => a + st[x[0]] * x[2], 0) : null, per = d.l.filter(x => HAP[x[0]]).map(x => `η<sup>${HAP[x[0]]}</sup>`);
+    h += `<dl>${row(T1.c, `<b>${el}</b>${Druhy.AW[el] ? ', ' + Druhy.AW[el][1 + li] : ''}${n > 1 ? ` (${n} ${T1.at})` : ''}`)}${row(T1.ox, whole1 ? sgn(ox) : '')}${row(T1.cn, cn)}${row(T1.dn, dn !== null && dn >= 0 && dn <= 10 ? `d<sup>${dn}</sup>` : '')}${row(T1.geo, T1.g[cx.t])}</dl>
+    <h3>${T1.lig}</h3><div class="scroll"><table class="txt"><thead><tr>${T1.th.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${[...d.l].sort((a, b) => LIG[a[0]][li].localeCompare(LIG[b[0]][li], L)).map(([l, q, c]) => { const f = LINK[l] && list.find(y => y.f === LINK[l] && y.l), nmL = LIG[l][li].replace(/ \(\w+\)$/, ''); return `<tr><td>${c > 1 ? c + ' × ' : ''}${ligF(l)}${ligQ(q)}</td><td>${f ? `<a href="#${encodeURIComponent(f.id)}" data-id="${esc(f.id)}">${nmL}</a>` : nmL}</td><td>${HAP[l] ? `C, η<sup>${HAP[l]}</sup>` : l === 'O2' ? 'O, O' : /^(NO3|CO3)$/.test(l) ? Array(st[l]).fill('O').join(', ') : DON[l] || l}</td></tr>`; }).join('')}</tbody></table></div>
+    <p class="muted">${d.l.some(x => !HAP[x[0]]) ? T1.arrow : ''} ${hap ? T1.hap : ''} ${['O', 'N'].filter(e => d.l.some(x => x[0] === e)).map(e => T1[e]).join(' ')}</p>`;
+    const orgm = d.l.some(x => ['CO', 'NO', 'C5H5', 'C6H6', 'C8H8', 'C2H4', 'PF3'].includes(x[0])) && d.l.every(x => COV[x[0]]) && G >= 3 && G <= 12;
+    if (orgm) { // elektrónový počet
+      const q = Druhy.charge(m.f), mm = (cx.mm || []).reduce((a, x) => a + (x[2] || 1), 0) * 2 / n, tot = (G * n - q + d.l.reduce((a, x) => a + COV[x[0]] * x[2], 0)) / n + mm, sum = [`${n > 1 ? n + ' · ' : ''}${G} (${el})`, ...d.l.map(x => `${x[2] > 1 ? x[2] + ' · ' : ''}${COV[x[0]]} (${ligF(x[0])})`)].join(' + ') + (q ? ` ${q < 0 ? '+' : '−'} ${Math.abs(q)} (${t.charge})` : '');
+      h += `<h3>${T1.ve}</h3><p>${n > 1 ? `(${sum}) / ${n}` : sum}${mm ? ` + ${mm} (${T1.mm})` : ''} = <b>${String(+tot.toFixed(1)).replace('.', ',')}</b></p><p class="muted">${tot === 18 ? T1.v18 : T1.vx(String(+tot.toFixed(1)).replace('.', ','))}</p>`;
+    }
+    return h + iso;
+  }
+  // látky s rovnakým vzorcom: cis/trans a fac/mer komplexy, konštitučné izoméry organických látok a iné konformácie tej istej látky
+  function isomers() {
+    if (salt || m.tol) return ''; const key = x => JSON.stringify(Object.entries(Druhy.count(x)).sort()), c = key(m), cx = m.c === 'kom', q = Druhy.charge(m.f), base = x => x[L][0].split(', ')[0];
+    const l = list.filter(x => x !== m && !x.tol && x.a.length === m.a.length && (cx ? x.c === 'kom' && x.f === m.f : !q && !Druhy.charge(x.f) && Druhy.org(m) && Druhy.org(x) && key(x) === c)), conf = l.filter(x => base(x) === base(m)), iso = l.filter((x, i) => base(x) !== base(m) && l.findIndex(y => base(y) === base(x)) === i);
+    const box = (h, a) => a.length ? `<h3>${h}</h3><div class="row iso">${a.slice(0, 16).map(x => `<a class="btn" href="${hash(S.tab, x.id)}" data-id="${esc(x.id)}"><span>${nm(name(x))}</span></a>`).join('')}</div>` : '';
+    return box(t.isoF, conf) + box(cx ? t.isoC : t.isoO, iso);
   }
 
   /* ---------- názvoslovie ---------- */
@@ -223,15 +281,33 @@
     const x = m[L], o = m[L === 'sk' ? 'cs' : 'sk'], rules = rulesH();
     if (!x) return `<h2>${t.nm0}</h2><p>${t.nameOwn}</p>${rules}`;
     const sys = x[2] ? x[1] : x[0], tri = x[2] ? x[0] : x[1];
-    return `<h2>${nm(x[0])}</h2><dl><dt>${t.sys}</dt><dd>${nm(sys)}</dd>${tri ? `<dt>${x[2] ? t.trivM : t.triv}</dt><dd>${nm(tri)}</dd>` : ''}<dt>${t.other}</dt><dd lang="${L === 'sk' ? 'cs' : 'sk'}">${nm(o[0])}${o[1] ? `, ${nm(o[1])}` : ''}</dd><dt>${t.formula}</dt><dd>${chem(m.f)}</dd><dt>${t.cls}</dt><dd>${t.cat[m.c]}</dd></dl>${derive()}${rules}`;
+    return `<h2>${nm(x[0])}</h2><dl><dt>${t.sys}</dt><dd>${nm(sys)}</dd>${tri ? `<dt>${x[2] ? t.trivM : t.triv}</dt><dd>${nm(tri)}</dd>` : ''}<dt>${t.other}</dt><dd lang="${L === 'sk' ? 'cs' : 'sk'}">${nm(o[0])}${o[1] ? `, ${nm(o[1])}` : ''}</dd><dt>${t.formula}</dt><dd>${chem(m.f)}</dd><dt>${t.cls}</dt><dd>${t.cat[m.c]}</dd><dt>${t.Mt}</dt><dd>${Druhy.massT(m)}\u00a0g/mol</dd></dl>${kinds()}${derive()}${isomers()}${rules}`;
   }
 
   /* ---------- soli a tuhé látky ---------- */
   const isEl = f => /^[A-Z][a-z]?\^/.test(f), qOf = f => { const k = /\^(\d*)([+-])$/.exec(f); return k ? (+k[1] || 1) * (k[2] === '-' ? -1 : 1) : 0; }, byOx = x => ['ox', 'su', 'ni', 'ka', 'po', 'mx'].includes(x.c.slice(2)) && x.p[0].concat(x.p[1]).every(y => isEl(y[0])), bare = f => f.split('^')[0];
   const oxS = f => chem(bare(f)) + (qOf(f) ? `<sup>${sgn(qOf(f))}</sup>` : ''); // prvok s oxidačným číslom
-  function broken() { // vzorec rozložený na ióny: počet, značka a slovo z názvu
-    const x = salt, n = sub(x.f).length, ox = byOx(x), w = x.p[2], cell = (k, f, a) => `<li><b>${k > 1 ? `<i>${k}</i>` : ''}${f}</b><small>${nm(a)}</small></li>`;
-    return `<p class="fbig${n > 20 ? ' lg' : ''}" style="--n:${n}"><span>${chem(x.f)}</span></p><ul>${x.p[0].concat(x.p[1]).map(y => cell(y[1], ox ? oxS(y[0]) : chem(y[0]), y[2 + li])).join('')}${w ? cell(w[0], chem('H2O'), w[1 + li]) : ''}</ul>`;
+  const cell = (k, f, a) => `<li><b>${k > 1 ? `<i>${k}</i>` : ''}${f}</b><small>${a ? nm(a) : ''}</small></li>`, elN = e => Druhy.AW[e] ? Druhy.AW[e][1 + li] : '';
+  function split(x) { // veľký vzorec a pod ním časti, z ktorých vzniká názov: ióny, ligandy, prvky s oxidačným číslom alebo skupiny
+    let c = '', sub1 = ''; const el = () => { const n = Druhy.count(x), k = Object.keys(n); return k.length > 1 || n[k[0]] > 1 ? [...new Set(Druhy.bare(x.f || k.join('')).replace(/\((en|bpy|phen|gly|edta|dmgH)\)/g, '').match(/[A-Z][a-z]?/g).concat(k))].filter(e => n[e]).map(e => cell(n[e], e, elN(e))).join('') : ''; };
+    if (salt) { const ox = byOx(x), w = x.p[2]; c = x.p[0].concat(x.p[1]).map(y => cell(y[1], ox ? oxS(y[0]) : chem(y[0]), y[2 + li])).join('') + (w ? cell(w[0], chem('H2O'), w[1 + li]) : ''); }
+    else {
+      const d = m.d, sup = (e, q) => e + (q ? `<sup>${sgn(q)}</sup>` : '');
+      if (d && d.t === 'kom') c = cell(d.n, sup(d.el, d.ox) || d.el, t.centre) + [...d.l].sort((a, b) => LIG[a[0]][li].localeCompare(LIG[b[0]][li], L)).map(([l, q, n]) => cell(n, ligF(l) + ligQ(q), LIG[l][li].replace(/ \(\w+\)$/, ''))).join('');
+      else if (d && /^(bin|acid|ion|cat)$/.test(d.t) && Number.isInteger(d.ox) && d.l.every(l => Number.isInteger(l[1]))) {
+        const seq = Druhy.bare(x.f).match(/[A-Z][a-z]?/g), pos = e => seq.indexOf(e[0].match(/[A-Z][a-z]?/)[0]), P = [[d.el, d.ox, d.n, d.w[li]], ...d.l.map(([l, q, n]) => [l, q, n, d.t === 'bin' && q < 0 && t.neg[l] || (d.t !== 'acid' && l !== 'O' && LIG[l] ? LIG[l][li] : elN(l))])];
+        c = P.sort((a, b) => pos(a) - pos(b)).map(([e, q, n, w]) => cell(n, /^[A-Z][a-z]?$/.test(e) ? sup(e, q) : chem(e) + ligQ(q), w)).join('');
+      } else if (d && d.t === 'org') { // časti systematického názvu
+        let k = 1, full = true; const o = []; d[L].forEach(([w, i]) => { if (i < 0) return; const T0 = TOKENS[i][3], g = /^(\d)×$/.exec(T0), f = /(?:^|\s)([–=][^ ]+|C[≡=–]C|C=O)/.exec(T0), a = /^atóm ([A-Z][a-z]?)$/.exec(T0), n = /^(\d+) atóm[yov]* C$/.exec(T0); if (g) { k = +g[1]; return; } if (f || a || n) o.push([k, f ? f[1] : a ? a[1] : n[1] === '1' ? 'C' : 'C' + n[1], w.trim()]); else if (TOKENS[i][0] !== 'X') full = false; k = 1; });
+        full = full && o.length > 1; c = full ? o.map(y => cell(y[0], chem(y[1]).replace(/^–(.*)–$/, '–$1–'), y[2])).join('') : el(); const v = x[L], sys = v[2] ? v[1] : v[0]; if (full && sys && sys !== v[0]) sub1 = `<p class="sysn">${nm(sys)}</p>`;
+      } else c = el();
+    }
+    return big(x.f || '') + sub1 + (c ? `<ul>${c}</ul>` : '');
+  }
+  // karty so všetkými druhmi vzorcov, ktoré má látka zmysel mať
+  function kinds() {
+    const x = salt || m, T0 = Druhy.text(x), D0 = salt ? {} : Druhy.draw(x), l = KD.filter(k => k !== 'do' && (T0[k] || D0[k])); if (!l.length) return '';
+    return `<h3>${t.kdH}</h3><div class="kinds">${l.map(k => `<button data-kind="${k}" aria-pressed="${W.kind === k}"${T0[k] && T0[k].length > 26 ? ' class="wide"' : ''}><small>${k === 'ge' && isCx() ? t.kd.gc : t.kd[k]}</small>${T0[k] ? `<b>${chem(T0[k]).replace(/([–=≡])/g, '$1<wbr>')}</b>` : art(k).svg}</button>`).join('')}</div>`;
   }
   function saltHow() { // postup, ako z iónov vznikne názov
     const x = salt, T1 = t.sol, [c, a, w] = x.p, all1 = c.concat(a), ox = byOx(x), out = [], f = y => ox ? chem(bare(y[0])) : chem(y[0]);
@@ -245,8 +321,8 @@
   }
   function saltCard() {
     const x = salt, o = L === 'sk' ? 'cs' : 'sk', v = x[L], T1 = t.sol, row = (a, b) => b ? `<dt>${a}</dt><dd>${b}</dd>` : '', st = STY[x.st];
-    return `<h2>${nm(v[0])}</h2><dl>${row(t.triv, nm(v[1]))}${row(T1.triv, nm(v[2]))}<dt>${t.other}</dt><dd lang="${o}">${nm(x[o][0])}${x[o][1] ? `, ${nm(x[o][1])}` : ''}${x[o][2] && x[o][2] !== v[2] ? ` (${nm(x[o][2])})` : ''}</dd>${row(t.formula, chem(x.f))}${row(t.cls, T1.cat[x.c.slice(2)])}</dl>
-    ${saltHow()}
+    return `<h2>${nm(v[0])}</h2><dl>${row(t.triv, nm(v[1]))}${row(T1.triv, nm(v[2]))}<dt>${t.other}</dt><dd lang="${o}">${nm(x[o][0])}${x[o][1] ? `, ${nm(x[o][1])}` : ''}${x[o][2] && x[o][2] !== v[2] ? ` (${nm(x[o][2])})` : ''}</dd>${row(t.formula, chem(x.f))}${row(t.cls, T1.cat[x.c.slice(2)])}${row(t.Mt, Druhy.massT(x) + '\u00a0g/mol')}</dl>
+    ${kinds()}${saltHow()}
     <p class="muted">${x.n ? T1.aq : x.mk ? T1.mk(chem(x.mk)) : T1.info}</p>
     ${x.i ? `<h3>${T1.parts}</h3><div class="row">${x.i.map(i => list.find(y => y.id === i)).map(y => `<a class="btn" href="${hash('nazvy', y.id)}"><span>${chem(y.f)} ${nm(name(y))}</span></a>`).join('')}</div>` : ''}
     ${st ? `<details><summary>${T1.cr}</summary><div><dl>${[st[li], st[2 + li], st[4], grp(st[5])].map((y, i) => row(T1.crh[i], y.replace(/(\d)\u0304/g, '<span class="bar">$1</span>'))).join('')}</dl></div></details>` : ''}${rulesH()}`;
@@ -258,21 +334,22 @@
     S.finished = S.tab === 'urcenie' && S.step >= steps().length; head(); $('main').dataset.tab = S.tab;
     $('side').innerHTML = salt ? saltCard() : (k === 'sym' ? `<div class="sub" role="navigation" aria-label="${t.subL}">${SECS.sym.tabs.map(x => `<a href="#${x}"${x === S.tab ? ' aria-current="page"' : ''}>${t.sub[x]}</a>`).join('')}</div>` : '') + (s.ok || k !== 'sym' ? '' : `<p class="bad">${t.bad}</p>`) + { prvky: elements, lewis, nazvy: names, urcenie: flow }[S.tab](); paint();
   }
+  const ph = () => sec() === 'sym' ? t.search : t.searchN;
   function texts() {
     t = T[L]; li = L === 'sk' ? 0 : 1; document.documentElement.lang = L; $('homel').href = DIR + (L === 'sk' ? '../' : '../cs/'); document.title = `${t.secT[sec()]} | ChemSymmetry`; $('homel').title = L === 'sk' ? 'Úvodná stránka' : 'Úvodní stránka';
     const tx = { about: t.about, own: t.own, lclose: t.close, zclose: t.close, abclose: t.close, zt: t.lw, abh: t.ab, dt: t.ownT, dp: t.ownP, ln: t.name, lx: t.coords, lt: t.tol, iok: t.calc, ino: t.close }; for (const k in tx) $(k).textContent = tx[k];
     for (const k of ['nums', 'axes', 'home']) { $(k).querySelector('.l').textContent = $(k).title = t[k]; $(k).setAttribute('aria-label', t[k]); }
-    const al = { tabs: t.parts, lwv: t.lwvL, q: t.searchL, fc: t.kindL, fg: t.groupL, prev: t.prev, next: t.next, zin: t.zin, zout: t.zout, c: t.canvas, stage: t.stage, list: t.mols, lang: t.lang, zoom: t.lw, ab: t.ab }; for (const k in al) $(k).setAttribute('aria-label', al[k]);
-    $('q').placeholder = sec() === 'sym' ? t.search : t.searchN; $('lwv').querySelectorAll('button').forEach((b, i) => { b.textContent = t.lwv[i]; }); [...$('itol').options].forEach((o, i) => { o.textContent = t.tols[i]; });
+    const al = { tabs: t.parts, dom: t.domL, lwv: t.lwvL, q: t.searchL, fc: t.kindL, fg: t.groupL, prev: t.prev, next: t.next, zin: t.zin, zout: t.zout, c: t.canvas, stage: t.stage, list: t.mols, lang: t.lang, zoom: t.lw, ab: t.ab }; for (const k in al) $(k).setAttribute('aria-label', al[k]);
+    $('q').placeholder = ph(); $('dom').querySelectorAll('button').forEach((b, i) => { b.textContent = t.dom[i]; }); [...$('itol').options].forEach((o, i) => { o.textContent = t.tols[i]; });
     $('tabs').innerHTML = Object.keys(NAVS).map(k => NAVX(k, L, DIR, k === sec(), !!SECS[k])).join('');
     $('lang').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === L)); const w = $('wait').dataset.k; $('wait').textContent = w ? t[w] : t.load;
-    $('foot').innerHTML = list.length ? `<span>${t.foot[sec()](pool().filter(x => !x.tol).length)}</span><button class="link" id="about2">${t.ab}</button>` : ''; if (list.length) { filters(); drawList(); }
+    $('foot').innerHTML = list.length ? `<span>${t.foot[sec()](whole().filter(x => !x.tol).length)}</span><button class="link" id="about2">${t.ab}</button>` : ''; if (list.length) { filters(); drawList(); }
     $('abbody').innerHTML = t.abT.map(([h, p]) => `<h3>${h}</h3><p>${p}</p>`).join('') + `<h3>${t.srcs}</h3><ul>${SOURCES.map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join('')}</ul><p>${t.more} <a href="${MORE[1]}" target="_blank" rel="noopener">${esc(MORE[0])}</a>.</p>`;
   }
 
   /* ---------- ovládanie ---------- */
-  const def = k => { const id = S.by[k]; return pool(k).some(x => x.id === id) ? id : 'voda'; };
-  const into = (tab, id) => { const k = secOf(tab), was = sec(); S.tab = tab; if (k !== was) { F.c = ''; if (k !== 'sym') F.g = ''; texts(); } load(id); }; // prechod do inej časti
+  const DEF = { a: 'voda', o: 'benzen' }, def = (k, o = F.o) => { const id = S.by[k + o]; return pool(k, o).some(x => x.id === id) ? id : DEF[o]; };
+  const into = (tab, id) => { const k = secOf(tab), was = sec(); S.tab = tab; if (k !== was) { F.c = ''; if (k !== 'sym') F.g = ''; const y = all().find(z => z.id === id); if (y) F.o = domOf(y); texts(); } load(id); }; // prechod do inej časti
   const keep = k => SECS[k].has(salt || m) ? cur() : def(k); // tá istá látka, ak do časti patrí
   const go = k => { save(); const tab = SECS[k].tabs[0], id = keep(k); visit('pushState', url(tab, id)); into(tab, id); };
   const route = () => { if (!m) return; const { tab: h, id } = fromUrl(); if (!h) return; if (secOf(h) !== sec()) into(h, id || keep(secOf(h))); else if (id && id !== cur()) { S.tab = h; load(id); } else if (h !== S.tab) { S.tab = h; S.row = -1; restart(); View.reset(); home(); render(); note(); toTop(); } save(); };
@@ -283,7 +360,8 @@
   const see = q => { const x = $('side').querySelector(q); x && x.scrollIntoView({ block: 'nearest' }); return x; };
   $('side').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-    if (d.row) { const i = +d.row; S.row = S.row === i ? -1 : i; S.el = 0; S.one = false; if (S.row >= 0) S.vis = new Set([i]); render(); focusOn(`[data-row="${i}"]`); see('.el.on'); }
+    if (d.kind) { W.kind = W.kind === d.kind ? '' : d.kind; head(); note(); $('side').querySelectorAll('[data-kind]').forEach(x => x.setAttribute('aria-pressed', x.dataset.kind === W.kind)); if (matchMedia('(max-width:999px)').matches) toTop(); }
+    else if (d.row) { const i = +d.row; S.row = S.row === i ? -1 : i; S.el = 0; S.one = false; if (S.row >= 0) S.vis = new Set([i]); render(); focusOn(`[data-row="${i}"]`); see('.el.on'); }
     else if (d.step) { const n = s.rows[S.row].els.length; S.el = (S.el + +d.step + n) % n; S.vis.add(S.row); render(); focusOn(`[data-step="${d.step}"]`); }
     else if (d.one !== undefined) { S.one = !!d.one; S.vis.add(S.row); render(); focusOn(`[data-one="${d.one}"]`); }
     else if (d.op) play(s.rows[S.row].els[S.el].ops[+d.op]);
@@ -301,19 +379,23 @@
     else if (b.id === 'rnd') random();
     else if (b.id === 'again') { restart(); render(); }
   });
+  $('side').addEventListener('click', e => { const a = e.target.closest('a[data-id]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); save(); visit('pushState', url(S.tab, a.dataset.id)); load(a.dataset.id); });
   $('lwt').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.res) { const n = m.l.r.length + 1; W.k = (W.k + +b.dataset.res + n) % n; render(); $('lwt').querySelector(`[data-res="${b.dataset.res}"]`).focus({ preventScroll: true }); }
-    else { const d = Lewis.draw(m.l, lwOpt()); $('zbody').innerHTML = d.svg.replace('<svg ', `<svg style="width:${Math.round(d.w * 2.6)}px" `); $('zoom').showModal(); }
+    else if (b.dataset.cs) { W.cs = b.dataset.cs; board(); note(); $('lwt').querySelector(`[data-cs="${W.cs}"]`).focus({ preventScroll: true }); }
+    else { const v = view(), d = art(v); $('zt').textContent = v === 'ge' && isCx() ? t.kd.gc : t.kd[v]; $('zbody').innerHTML = d.svg.replace('<svg ', `<svg style="width:${Math.round(d.w * 2.6)}px" `); $('zoom').showModal(); }
   });
-  $('lwv').onclick = e => { const b = e.target.closest('button'); if (b) { W.d3 = !!b.dataset.d3; head(); note(); } };
+  $('lwv').onclick = e => { const b = e.target.closest('button'); if (!b) return; W[isCx() ? 'vc' : 'v'] = b.dataset.v; head(); note(); $('lwv').querySelector(`[data-v="${b.dataset.v}"]`).focus({ preventScroll: true }); if (view() === '3d') paint(); };
+  const setDom = o => { if (o === F.o) return; save(); F.o = o; F.c = F.g = ''; const l = F.q.trim() ? hits() : [], id = l.length ? l[0].id : def(sec(), o); $('q').placeholder = ph(); filters(); drawList(); $('items').scrollTop = 0; visit('pushState', url(S.tab, id)); load(id); };
+  $('dom').onclick = e => { const b = e.target.closest('button'); if (b) setDom(b.dataset.o); };
   $('side').addEventListener('change', e => { const i = e.target.dataset.vis; if (i === undefined) return; S.vis.has(+i) ? S.vis.delete(+i) : S.vis.add(+i); render(); focusOn(`[data-vis="${i}"]`); });
   const hop = d => { const l = H.length ? H : pool(), id = cur(), i = l.findIndex(x => x.id === id); load(l[i < 0 ? 0 : (i + d + l.length) % l.length].id); };
   $('items').addEventListener('scroll', e => { const x = e.target; if (drawn < H.length && x.scrollTop + x.clientHeight > x.scrollHeight - 900) more(); });
   $('prev').onclick = () => hop(-1); $('next').onclick = () => hop(1); $('open').onclick = () => openList(true); $('lclose').onclick = () => openList(false);
   addEventListener('keydown', e => { if (e.key === 'Escape' && $('list').classList.contains('open')) openList(false); });
   $('q').oninput = e => { F.q = e.target.value; drawList(); $('items').scrollTop = 0; }; $('fc').onchange = e => { F.c = e.target.value; drawList(); $('items').scrollTop = 0; }; $('fg').onchange = e => { F.g = e.target.value; drawList(); $('items').scrollTop = 0; };
-  $('items').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'fclr') { F.q = F.c = F.g = $('q').value = $('fc').value = $('fg').value = ''; drawList(); $('q').focus(); return; } if (b.dataset.go) { const k = b.dataset.go, f = hits(k).find(x => !SECS[sec()].has(x)); save(); visit('pushState', url(SECS[k].tabs[0], f.id)); into(SECS[k].tabs[0], f.id); return; } load(b.dataset.id); if ($('list').classList.contains('open')) openList(false); };
+  $('items').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'fclr') { F.q = F.c = F.g = $('q').value = $('fc').value = $('fg').value = ''; drawList(); $('q').focus(); return; } if (b.dataset.dom) { setDom(b.dataset.dom); return; } if (b.dataset.go) { const k = b.dataset.go, f = away(k)[0]; save(); visit('pushState', url(SECS[k].tabs[0], f.id)); into(SECS[k].tabs[0], f.id); return; } load(b.dataset.id); if ($('list').classList.contains('open')) openList(false); };
   const setLang = l => { L = l; store('lang', l); texts(); if (m) { render(); note(); mark(true); } };
   $('lang').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.l !== L) setLang(b.dataset.l); };
   $('about').onclick = () => $('ab').showModal(); $('foot').onclick = e => { if (e.target.id === 'about2') $('ab').showModal(); }; $('abclose').onclick = () => $('ab').close(); $('zclose').onclick = () => $('zoom').close();
@@ -344,14 +426,18 @@
   const FI = ['iname', 'ixyz', 'itol'], hot = window.claude && window.claude.hot; let kept = null;
   const start = async d => {
     d = d || kept; texts(); $('wait').hidden = false;
-    let data, so; try { const get = async f => { const r = await fetch(DIR + f, { cache: 'no-cache' }); if (!r.ok) throw 0; return r.json(); }; [data, so] = await Promise.all([get('molecules.json'), get('soli.json')]); } catch (e) { kept = d; $('wait').innerHTML = `${t.loadE}<br><button id="retry">${t.retry}</button>`; $('retry').onclick = () => start(d); return; }
+    let data, so; try { const get = async f => { const r = await fetch(DIR + f, { cache: 'no-cache' }); if (!r.ok) throw 0; return r.json(); }; let vd; [data, so, vd] = await Promise.all([get('molecules.json'), get('soli.json'), get('vzorce.json')]); Druhy.init(vd); } catch (e) { kept = d; $('wait').innerHTML = `${t.loadE}<br><button id="retry">${t.retry}</button>`; $('retry').onclick = () => start(d); return; }
     so.s.forEach(x => { x.c = 's-' + x.c; }); data.forEach(index); so.s.forEach(index); list = data; salts = so.s; STY = so.st; pools = {}; if (!$('wait').dataset.k) $('wait').hidden = true;
     const own = store('own'); if (own && Array.isArray(own.atoms)) try { addOwn({ ...ownRec(own.name, own.atoms), tol: own.tol || .1 }); } catch (e) { /* uložená molekula sa nedá použiť */ }
     if (d) { if (d.lang) L = d.lang; if (d.mol) { S.mol = d.sol || d.mol; } if (TABS.includes(d.tab)) S.tab = d.tab; if (d.F) Object.assign(F, d.F); }
     const h = fromUrl(); if (h.tab) S.tab = h.tab; let id = h.id || (d && d.mol && SECS[sec()].has(all().find(x => x.id === S.mol) || {}) ? S.mol : def(sec())), wide = false;
+    const P0 = new URLSearchParams(location.search), od = { anorganicka: 'a', organicka: 'o' }[P0.get('odbor')], dr = P0.get('druh'); if (!d && !h.id && od) { // odkaz zo stránky odboru
+      F.o = od; if (dr && pool().some(x => x.c === dr)) F.c = dr; const l = hits(); id = !dr && l.some(x => x.id === def(sec())) ? def(sec()) : (l[0] || {}).id || def(sec()); wide = !!F.c;
+    }
     const ask = !d && !h.id && new URLSearchParams(location.search).get('hladaj'); if (ask) { // hľadanie z webu: najlepšia zhoda, ak do tejto časti nepatrí, otvorí sa tam, kde je; na telefóne aj zoznam
-      F.q = ask; const q = norm(ask.trim()), qf = q.replace(/[\s()[\]·.^]/g, ''), exact = x => x.sf === qf || x.s.includes(q); let f = hits(); const w = hits('nam');
-      if (w[0] && (!f.length || exact(w[0]) && !exact(f[0]))) { S.tab = SECS[bestSec(w[0])].tabs[0]; f = hits(); }
+      F.q = ask; const q = norm(ask.trim()), qf = q.replace(/[\s()[\]·.^]/g, ''), exact = x => x.sf === qf || x.s.includes(q); const best = k => { const a = hits(k), b = hits(k, other()); return !b.length || a.length && (exact(a[0]) || !exact(b[0])) ? a : b; }; let f = best(sec()); const w = best('nam');
+      if (w[0] && (!f.length || exact(w[0]) && !exact(f[0]))) { S.tab = SECS[bestSec(w[0])].tabs[0]; f = best(sec()); }
+      if (f[0]) F.o = domOf(f[0]);
       if (f[0]) id = f[0].id; wide = !(f.length === 1 || f[0] && exact(f[0]));
     }
     $('q').value = F.q; texts(); load(id); if (wide && getComputedStyle($('open')).display !== 'none') openList(true);

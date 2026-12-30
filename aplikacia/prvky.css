@@ -16,7 +16,7 @@ main{grid-template-columns:minmax(0,1fr) 25.5rem}
 .cats i,.ctl i{width:12px;height:12px;border-radius:3px;flex:none}
 .scale{display:grid;gap:.45em;text-align:center;justify-items:center}
 .scale p{color:var(--muted)}.scale b{color:var(--fg);font-size:1.2em}.scale .ramp{width:min(100%,22rem)}.scale .dir span{display:block}
-.ramp{display:flex;align-items:center;gap:.6rem;font-variant-numeric:tabular-nums;white-space:nowrap}.ramp i{flex:1;height:8px;border-radius:4px;min-width:5rem}
+.ramp{display:flex;align-items:center;gap:.6rem;font-variant-numeric:tabular-nums;white-space:nowrap}.ramp i{flex:1;height:10px;border-radius:4px;min-width:5rem}
 #view{flex:1 1 0;min-height:0;position:relative;container-type:size;margin:.25rem 1rem .5rem .5rem;display:grid;place-items:center}
 /* bunka sa prispôsobí šírke aj výške miesta */
 #grid{--c:min(calc((100cqw - 1.6rem)/18),calc((100cqh - 2.3rem)/9.45),6.2rem);display:grid;grid-template-columns:1.6rem repeat(18,var(--c));grid-template-rows:1.7rem repeat(7,var(--c)) calc(var(--c)*.4) repeat(2,var(--c));width:max-content;height:max-content}
@@ -33,7 +33,7 @@ main{grid-template-columns:minmax(0,1fr) 25.5rem}
 #say{position:absolute;left:1.25rem;bottom:.6rem;min-height:0;padding:0;font-size:.8125rem;pointer-events:none}
 #chart{position:relative;flex:0 0 clamp(110px,21cqh,210px);margin:0 .75rem .5rem .5rem;cursor:crosshair}
 #chart svg{width:100%;height:100%;display:block}
-#chart .gr{stroke:#2a2a2a}#chart .z0{stroke:#4a4a4a}#chart .ln{fill:none;stroke:#a8a8a8;stroke-width:1.75;stroke-linejoin:round}#chart .ln.dim{stroke:#454545}
+#chart .gr{stroke:#2a2a2a}#chart .z0{stroke:#4a4a4a}#chart .ln{fill:none;stroke:url(#lg);stroke-width:2;stroke-linejoin:round}#chart .ln.dim{stroke:#454545}
 #chart text{fill:#9a9a9a;font:400 11px Geist,sans-serif;text-anchor:middle;font-variant-numeric:tabular-nums}#chart .ay{text-anchor:end}#chart .lb{fill:#dcdcdc;font-size:12px}
 #chart .pt{fill:#ededed;stroke:#161616;stroke-width:2}#chart .cr{stroke:#6a6a6a}#chart .on{fill:#fff;stroke:#161616;stroke-width:2}
 #tip{position:absolute;top:-.6rem;background:#2b2b2b;border-radius:8px;padding:.15rem .55rem;font-size:.8125rem;white-space:nowrap;pointer-events:none}

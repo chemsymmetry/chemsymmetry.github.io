@@ -45,7 +45,7 @@ const Lewis = (() => {
   }
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'), SUB = n => n > 1 ? `<tspan class="lw-s" dy="4">${n}</tspan><tspan dy="-4">\u200b</tspan>` : '';
 
-  function draw(L, { k = 0, octet = false, dots = false, label = '' } = {}) {
+  function draw(L, { k = 0, octet = false, dots = false, pairs: showP = true, label = '' } = {}) { // pairs: false = štruktúrny vzorec bez voľných párov
     const s = state(L, k, octet), P = L.x.map(([x, y]) => [x * U, -y * U]), n = P.length, out = [], top = [];
     const nb = Array.from({ length: n }, () => []); L.b.forEach(([a, b]) => { nb[a].push(b); nb[b].push(a); });
     const ang = (i, j) => Math.atan2(P[j][1] - P[i][1], P[j][0] - P[i][0]);
@@ -65,7 +65,7 @@ const Lewis = (() => {
       const T = `<text x="${x.toFixed(1)}" y="${(y + 5.6).toFixed(1)}" text-anchor="middle">${esc(e)}</text>`;
       if (s.h[i]) { const w = wid(i), dx = e.length > 1 ? 11 : 6; top.push(T + `<text x="${(x + (left[i] ? -dx : dx)).toFixed(1)}" y="${(y + 5.6).toFixed(1)}" text-anchor="${left[i] ? 'end' : 'start'}">H${SUB(s.h[i])}</text>`); grow(x + (left[i] ? -1 : 1) * (w + 4), y, 10); } else top.push(T);
       const dirs = nb[i].map(j => ang(i, j)); if (s.h[i]) dirs.push(left[i] ? Math.PI : 0);
-      const pairs = Math.floor(s.f[i] / 2), rad = s.f[i] % 2, spots = place(dirs, pairs + rad);
+      const pairs = Math.floor(s.f[i] / 2), rad = s.f[i] % 2, spots = showP ? place(dirs, pairs + rad) : [];
       spots.forEach((a, q) => {
         const c = Math.cos(a), v = Math.sin(a), rr = Math.abs(v) > .8 ? r - .5 : r, cx = x + c * rr, cy = y + v * rr; grow(cx, cy, 4);
         if (q >= pairs) top.push(`<circle class="lw-r" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="2"/>`);

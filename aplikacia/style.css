@@ -61,7 +61,7 @@ main>*{min-width:0;min-height:0}
 .items button{display:flex;width:100%;align-items:center;gap:.75rem;text-align:left;border:0;padding:.45rem .5rem;line-height:1.3;border-radius:12px}
 .items button span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
 .items small{display:block;color:var(--muted);font-size:.8125rem}
-.items .g{color:var(--muted);font-size:.875rem}
+.items .g{color:var(--muted);font-size:.875rem}.items small i{font-style:normal;margin-left:.75rem;color:var(--dim);white-space:nowrap}
 .items button:hover{background:var(--soft)}
 .items button[aria-current]{background:var(--up)}
 .items button[aria-current] .g{color:#fff}
@@ -84,7 +84,7 @@ canvas:active{cursor:grabbing}
 canvas:focus-visible{outline-offset:-3px}
 #wait{position:absolute;inset:auto 1.5rem 50%;text-align:center;color:var(--muted)}
 #nomol{position:absolute;inset:0;padding:0 1rem;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:clamp(1rem,5cqh,2.5rem);text-align:center;overflow:auto}#nomol[hidden]{display:none}
-#nomol .fbig{margin:0;font-size:clamp(1.1rem,calc(150cqw / var(--n)),5.5rem);font-weight:600;letter-spacing:-.03em;line-height:1.15;white-space:nowrap}
+#nomol .fbig{margin:0;font-size:clamp(1.1rem,calc(142cqw / var(--n)),5.5rem);font-weight:600;letter-spacing:-.03em;line-height:1.15;white-space:nowrap}
 #nomol ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:.75rem clamp(1rem,5cqw,2.75rem)}
 #nomol li{display:flex;flex-direction:column;align-items:center;gap:.2rem;max-width:min(16rem,42cqw)}#nomol li b{font-size:clamp(1.15rem,4.5cqw,1.75rem);font-weight:500;white-space:nowrap}#nomol li i{font-style:normal;color:var(--muted);margin-right:.35em}#nomol li small{font-size:.9rem;color:var(--muted);overflow-wrap:anywhere}
 .nomol .view{container-type:size}.nomol .tools,.nomol canvas,.nomol #wait{visibility:hidden}.nomol #formula{display:none}
@@ -92,8 +92,19 @@ canvas:focus-visible{outline-offset:-3px}
 #lw,#lwt{display:none}
 #lw{position:absolute;inset:.75rem 1.75rem;container-type:size;place-items:center}#lw svg{max-width:none}
 #lwt{justify-content:center;align-items:center;gap:.5rem;padding:.25rem 1rem 1.25rem;min-height:4rem}#lwt .step>span{min-width:3.5rem;text-align:center;font-size:1rem}
-main[data-view=lw] #lw{display:grid}main[data-view=lw] #lwt{display:flex}main[data-view=lw] :is(.tools,canvas,#wait,#say){display:none}
-#lwv{align-self:flex-start;flex:none}
+main[data-view=lw] #lw{display:grid}main[data-view=lw] #lwt{display:flex}main[data-view=lw] :is(.tools,canvas,#wait){display:none}
+#lwv{align-self:flex-start;flex:none;margin:.75rem 1.5rem 0;max-width:calc(100% - 3rem);overflow-x:auto;scrollbar-width:none}#lwv button{flex:none;padding:0 .9rem;font-size:.9375rem;white-space:nowrap}
+.seg.wide{display:flex}.seg.wide button{flex:1;padding:0 .5rem}
+#mm{margin-top:.15rem;color:var(--fg);font-variant-numeric:tabular-nums}#mm:empty{display:none}
+#nomol .sysn{color:var(--muted);margin-top:clamp(-1rem,-2cqh,0rem)}#nomol .fbig.wrap{white-space:normal;font-size:clamp(1.1rem,6cqw,2.75rem);line-height:1.35}
+main[data-view=lw] #say,main[data-view=none] #say{display:block;padding-bottom:1.25rem}main:is([data-view=lw],[data-view=none]) #say:empty{display:none}
+/* druhy vzorcov */
+.kinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.kinds button{display:flex;flex-direction:column;align-items:center;gap:.35rem;min-height:6.5rem;padding:.7rem .6rem .8rem;border-color:var(--line);overflow:hidden}
+.kinds button:hover{border-color:#8a8a8a}.kinds button[aria-pressed=true]{border-color:#8a8a8a}
+.kinds small{color:var(--muted)}.kinds b{margin:auto;font-size:1.25rem;font-weight:500;overflow-wrap:anywhere;line-height:1.35}.kinds .wide{grid-column:1/-1}.kinds .wide b{font-size:1.0625rem}
+.kinds svg{margin:auto;width:auto;max-width:100%;height:5.5rem;max-height:5.5rem}
+.iso .btn{max-width:100%;line-height:1.3;padding-block:.35rem}
 /* karty vnútri časti Symetria */
 .sub{display:flex;gap:1.5rem;border-bottom:1px solid var(--line);margin-top:-.5rem}
 .sub a{display:flex;align-items:center;min-height:46px;color:var(--muted);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
@@ -143,6 +154,8 @@ tfoot td{color:var(--muted)}tfoot td:first-child{white-space:normal;min-width:5.
 .lw .lw-l{stroke:var(--acc);stroke-width:2.2}
 .lw-r,.lw-p{fill:var(--acc)}.lw .lw-s{font-size:11px}.lw .lw-q{font-size:10px}
 .lw-c{fill:none;stroke:var(--muted);stroke-width:.8}
+.lw path{fill:none;stroke:#a6a6a6;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.lw .lw-w{fill:#c9c9c9;stroke:none}.lw .lw-h{stroke:#b4b4b4;stroke-linecap:butt;stroke-width:1.6}.lw .lw-pl{stroke:#7d7d7d;stroke-width:1.3;stroke-dasharray:5 4}.lw .lw-br{stroke:var(--fg);stroke-width:1.6;stroke-linecap:butt;stroke-linejoin:miter}.lw .lw-f{stroke:#dcdcdc;stroke-width:2.6}
+.lw .lw-e{font-size:14px}.lw .lw-e.sm{font-size:12px}.lw .lw-n{font-size:12.5px;fill:var(--muted)}
 .opt{display:grid;gap:.6rem}
 .opt>div{display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap}
 .side h2,.side dd,.side li{overflow-wrap:anywhere}
@@ -226,8 +239,8 @@ label{font-size:.9375rem;font-weight:500}
   main{display:block;flex:none;overflow:visible}
   .pick{display:flex;padding:.5rem .75rem 0}
   .stage{height:clamp(290px,47svh,430px);position:sticky;top:0;z-index:3;border-bottom:1px solid var(--line)}
-  main[data-tab=nazvy] .stage{position:relative;height:clamp(240px,36svh,340px)}
-  main[data-tab=lewis] .stage{position:relative;height:clamp(330px,56svh,480px)}
+  main[data-tab=nazvy] .stage{position:relative;height:clamp(230px,34svh,330px)}
+  main:is([data-tab=lewis],[data-tab=nazvy][data-view=lw]) .stage{position:relative;height:clamp(370px,60svh,520px)}
   .side{border:0;padding:1.1rem 1rem 1.75rem;overflow:visible}
   .items button{min-height:52px}
 }
@@ -239,12 +252,14 @@ label{font-size:.9375rem;font-weight:500}
   .list.open{display:flex;position:fixed;inset:0;z-index:6;background:var(--bg);border:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
   #lclose{display:block;flex:none}
   .cap{position:absolute;z-index:1;top:3.9rem;left:1rem;padding:0;pointer-events:none}
-  .cap>div{display:none}#group{font-size:1.5rem}#group:empty{display:none}#lwv{pointer-events:auto}#lwv button{min-height:40px;padding:0 .8rem;font-size:.875rem}
-  #lw{inset:3.4rem 1rem .25rem}#nomol{inset:3.4rem 0 .25rem}#nomol{gap:.45rem;padding:0 .75rem}#nomol .fbig{font-size:clamp(1.1rem,min(calc(150cqw / var(--n)),24cqh),5.5rem)}#nomol ul{gap:.3rem 1.1rem}#nomol li{gap:0;max-width:62cqw}#nomol li b{font-size:1.0625rem}#nomol li small{font-size:.75rem;line-height:1.25}#nomol .lg+ul small{display:none}#lwt{padding:0 .75rem .6rem;min-height:0}
+  .cap>div{display:none}#group{font-size:1.5rem}#group:empty{display:none}#lwv{margin:.5rem .75rem 0;max-width:calc(100% - 1.5rem)}#lwv button{min-height:40px;padding:0 .8rem;font-size:.875rem}
+  #lw{inset:.6rem 1rem .25rem}#nomol{inset:.25rem 0 .25rem}main:is([data-view=lw],[data-view=none]) #say{padding:0 1rem .7rem;min-height:0}#nomol{gap:.45rem;padding:0 .75rem}#nomol .fbig{font-size:clamp(1.1rem,min(calc(142cqw / var(--n)),24cqh),5.5rem)}#nomol ul{gap:.3rem 1.1rem}#nomol li{gap:0;max-width:62cqw}#nomol li b{font-size:1.0625rem}#nomol li small{font-size:.75rem;line-height:1.25}#nomol .lg+ul small{display:none}#lwt{padding:0 .75rem .6rem;min-height:0}
   .view{min-height:0}
   #say{font-size:.8125rem;line-height:1.35;min-height:2.3rem;padding:0 3.4rem .3rem}
   .tools{position:absolute;inset:auto .25rem .25rem;padding:0;gap:0;display:grid;grid-template:repeat(3,44px)/44px 1fr 44px;grid-auto-flow:column;pointer-events:none}
   .tools button{pointer-events:auto;height:44px;width:44px;padding:0;color:var(--fg)}
   #zin{grid-area:2/1;font-size:1.375rem}#zout{grid-area:3/1;font-size:1.375rem}#nums{grid-area:1/3}#axes{grid-area:2/3}#home{grid-area:3/3}
 }
+/* nízka obrazovka naležato: kresba dostane všetko miesto */
+@media (max-width:999px) and (max-height:499px) and (orientation:landscape){main:is([data-view=lw],[data-view=none]) #say{display:none}#lwt{padding-bottom:.4rem}#lwt button,#lwv button{min-height:36px}}
 @media print{.tools,.pick,nav,.list{display:none}}

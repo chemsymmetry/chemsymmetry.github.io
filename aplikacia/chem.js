@@ -38,26 +38,33 @@ const Chem = (() => {
   /* ---------- oxidačné čísla ---------- */
   const ALK = ['Li', 'Na', 'K', 'Rb', 'Cs', 'Fr'], AE = ['Be', 'Mg', 'Ca', 'Sr', 'Ba', 'Ra'], HAL = ['Cl', 'Br', 'I', 'At'];
   // skupiny so známym nábojom, aby sa dali rozlíšiť dva rôzne neznáme prvky alebo dva stavy toho istého prvku
-  const GR = { NH4: 1, N2H5: 1, NO3: -1, NO2: -1, SO4: -2, SO3: -2, HSO4: -1, HSO3: -1, S2O3: -2, S2O8: -2, S4O6: -2, PO4: -3, HPO4: -2, H2PO4: -1, P2O7: -4, HPO3: -2, H2PO3: -1, H2PO2: -1, PO3: -1, CO3: -2, HCO3: -1, C2O4: -2, CH3COO: -1, C2H3O2: -1, HCOO: -1, ClO: -1, OCl: -1, ClO2: -1, ClO3: -1, ClO4: -1, BrO: -1, BrO3: -1, BrO4: -1, IO3: -1, IO4: -1, CrO4: -2, Cr2O7: -2, AsO4: -3, AsO3: -3, SbO4: -3, SiO3: -2, SiO4: -4, BO3: -3, BO2: -1, B4O7: -2, BF4: -1, PF6: -1, MoO4: -2, WO4: -2, VO4: -3, VO3: -1, SeO3: -2, SeO4: -2, TeO3: -2, TeO4: -2, CN: -1, SCN: -1, NCS: -1, OCN: -1, N3: -1, NH3: 0, CO: 0, H2O: 0, NH2: -1 };
+  const GR = { NH4: 1, N2H5: 1, NO3: -1, NO2: -1, SO4: -2, SO3: -2, HSO4: -1, HSO3: -1, S2O3: -2, S2O8: -2, S4O6: -2, PO4: -3, HPO4: -2, H2PO4: -1, P2O7: -4, HPO3: -2, H2PO3: -1, H2PO2: -1, PO3: -1, CO3: -2, HCO3: -1, C2O4: -2, CH3COO: -1, C2H3O2: -1, HCOO: -1, ClO: -1, OCl: -1, ClO2: -1, ClO3: -1, ClO4: -1, BrO: -1, BrO3: -1, BrO4: -1, IO3: -1, IO4: -1, CrO4: -2, Cr2O7: -2, AsO4: -3, AsO3: -3, SbO4: -3, SiO3: -2, SiO4: -4, BO3: -3, BO2: -1, B4O7: -2, BF4: -1, PF6: -1, MoO4: -2, WO4: -2, VO4: -3, VO3: -1, SeO3: -2, SeO4: -2, TeO3: -2, TeO4: -2, CN: -1, SCN: -1, NCS: -1, OCN: -1, N3: -1, NH3: 0, CO: 0, H2O: 0, NH2: -1,
+    ONO: -1, ONO2: -1, N2: 0, NO: 0, O2: -2, PF3: 0, PH3: 0, C2H4: 0, C6H6: 0, C5H5: -1, C8H8: -2, C5H7O2: -1, C5H5N: 0, C2H8N2: 0, C10H8N2: 0, C12H8N2: 0, 'P(C6H5)3': 0, OCH3: -1, OC2H5: -1 }; // ligandy v zátvorkách; NO je v názvosloví neutrálny ligand, (O2) peroxido
+  const LIG = ['ONO', 'ONO2', 'N2', 'NO', 'O2', 'PF3', 'PH3', 'C2H4', 'C6H6', 'C5H5', 'C8H8', 'C5H7O2', 'C5H5N', 'C2H8N2', 'C10H8N2', 'C12H8N2', 'OCH3', 'OC2H5'], ORG = ['CH3', 'C2H5', 'C6H5', 'C4H9', 'C3H7']; // LIG platí iba v zátvorke
   const INNER = { CN: { C: 2, N: -3 }, SCN: { S: -2, C: 4, N: -3 }, NCS: { S: -2, C: 4, N: -3 }, OCN: { O: -2, C: 4, N: -3 } };
-  const FIX = { FeS2: { Fe: 2, S: -1 }, MnS2: { Mn: 2, S: -1 }, CoS2: { Co: 2, S: -1 }, NiS2: { Ni: 2, S: -1 }, CuFeS2: { Cu: 1, Fe: 3, S: -2 }, FeAsS: { Fe: 3, As: -1, S: -2 }, FeCr2O4: { Fe: 2, Cr: 3, O: -2 }, FeTiO3: { Fe: 2, Ti: 4, O: -2 }, NiAs: { Ni: 3, As: -3 }, NCl3: { N: 3, Cl: -1 } };
+  const FIX = { FeS2: { Fe: 2, S: -1 }, MnS2: { Mn: 2, S: -1 }, CoS2: { Co: 2, S: -1 }, NiS2: { Ni: 2, S: -1 }, CuFeS2: { Cu: 1, Fe: 3, S: -2 }, FeAsS: { Fe: 3, As: -1, S: -2 }, FeCr2O4: { Fe: 2, Cr: 3, O: -2 }, FeTiO3: { Fe: 2, Ti: 4, O: -2 }, NiAs: { Ni: 3, As: -3 }, NCl3: { N: 3, Cl: -1 }, CoAsS: { Co: 3, As: -1, S: -2 }, HSO3F: { H: 1, S: 6, O: -2, F: -1 }, Cu2C2: { Cu: 1, C: -1 }, CuN3: { Cu: 1, N: [-1, 3] }, TlN3: { Tl: 1, N: [-1, 3] }, TlI3: { Tl: 1, I: [-1, 3] } };
   const metal = e => !['non', 'hal', 'ng', 'semi'].includes(EL[e].c) || e === 'D' && false, key = o => o.map(x => x.g ? '(' + key(x.g) + ')' + (x.n > 1 ? x.n : '') : x.e + (x.n > 1 ? x.n : '')).join('');
+  const LOW = { H: -1, D: -1, F: -1, Cl: -1, Br: -1, I: -1, At: -1, O: -2, S: -2, Se: -2, Te: -2, N: -3, P: -3, As: -3, Sb: -3, Bi: -3, B: -3 };
   const maxOx = e => Math.max(...EL[e].om, ...EL[e].oo);
   // vráti [{e, n, o: zlomok}], pre jeden prvok môže byť viac záznamov (NH4NO3: N −III a +V)
   function ox(p) {
-    if (p.e) return []; const f = p.f.split('^')[0]; if (FIX[f] && !p.q) return Object.keys(FIX[f]).map(e => ({ e, n: p.at[e], o: F(FIX[f][e]) }));
+    if (p.e) return []; const f = p.f.split('^')[0]; if (FIX[f] && !p.q) return Object.keys(FIX[f]).map(e => ({ e, n: p.at[e], o: Array.isArray(FIX[f][e]) ? FIX[f][e] : F(FIX[f][e]) }));
+    if (f === 'Fe4[Fe(CN)6]3') return [{ e: 'Fe', n: 4, o: F(3) }, { e: 'Fe', n: 3, o: F(2) }, { e: 'C', n: 18, o: F(2) }, { e: 'N', n: 18, o: F(-3) }];
     const out = [], put = (e, n, o) => { const h = out.find(x => x.e === e && x.o[0] === o[0] && x.o[1] === o[1]); if (h) h.n += n; else out.push({ e, n, o }); };
     let q = p.q; const rest = {};
-    const walk = (o, k) => { // známe skupiny von, zvyšok do rest; vráti náboj, ktorý zostáva zvyšku
+    const walk = (o, k, br) => { // známe skupiny von, zvyšok do rest; vráti náboj, ktorý zostáva zvyšku
       for (let i = 0; i < o.length; i++) {
-        const x = o[i]; if (x.g) { const kk = key(x.g); if (GR[kk] !== undefined && o.length + (p.parts.length > 1) + (p.parts[0][1].length > 1) > 1 || x.g.length > 1 && GR[kk] !== undefined) { group(x.g, GR[kk], k * x.n); } else walk(x.g, k * x.n); continue; }
-        let hit = 0; for (let j = Math.min(o.length, i + 4); j > i + 1 && !hit; j--) { const sl = o.slice(i, j); if (sl.some(y => y.g)) continue; const kk = key(sl); if (GR[kk] !== undefined && (o.length > sl.length || p.parts.length > 1 || o !== p.parts[0][1])) { if (['CO', 'H2O', 'NH3', 'NO2', 'NO3', 'NH2', 'PO3', 'BO2', 'ClO', 'OCl', 'HSO4', 'HSO3'].includes(kk) && !['NO3'].includes(kk) || i === 0 && kk !== 'NH4' && kk !== 'N2H5') continue; group(sl, GR[kk], k); i = j - 1; hit = 1; } }
+        const x = o[i]; if (x.g) { const kk = key(x.g), pa = o.find(y => y.e); if (ORG.includes(kk) && pa && (metal(pa.e) || ['B', 'Si', 'Ge', 'P', 'As', 'Sb', 'Te'].includes(pa.e)) && !o.some(y => ['C', 'N', 'S'].includes(y.e))) { group(x.g, -1, k * x.n); continue; } if (GR[kk] !== undefined && o.length + (p.parts.length > 1) + (p.parts[0][1].length > 1) > 1 || x.g.length > 1 && GR[kk] !== undefined) { group(x.g, GR[kk], k * x.n); } else walk(x.g, k * x.n, x.b === '['); continue; }
+        let hit = 0; for (let j = Math.min(o.length, i + 4); j > i + 1 && !hit; j--) { const sl = o.slice(i, j); if (sl.some(y => y.g)) continue; const kk = key(sl); if (GR[kk] !== undefined && !LIG.includes(kk) && (o.length > sl.length || p.parts.length > 1 || o !== p.parts[0][1])) { if (['CO', 'H2O', 'NH3', 'NO2', 'NO3', 'NH2', 'PO3', 'BO2', 'ClO', 'OCl', 'HSO4', 'HSO3'].includes(kk) && !['NO3'].includes(kk) || i === 0 && kk !== 'NH4' && kk !== 'N2H5') continue; group(sl, GR[kk], k); i = j - 1; hit = 1; } }
+        if (!hit && (x.e === 'H' || x.e === 'D') && br && o[0].e && metal(o[0].e)) { q += x.n * k; put(x.e, x.n * k, F(-1)); hit = 1; } // hydrido ligand
         if (!hit) rest[x.e] = (rest[x.e] || 0) + x.n * k;
       }
     };
     const all = Object.keys(p.at).filter(e => e !== 'H' && e !== 'D'), hyd = all.length > 0 && all.every(e => metal(e) || ['B', 'Si', 'Ge'].includes(e)); // hydrid: vodík je elektronegatívnejší ako všetko ostatné
     const group = (g, c, k) => { q -= c * k; const at = {}, cnt = (o, m) => o.forEach(x => x.g ? cnt(x.g, m * x.n) : (at[x.e] = (at[x.e] || 0) + x.n * m)); cnt(g, 1); const I = INNER[key(g)]; if (I) for (const e in I) put(e, at[e] * k, F(I[e])); else solve(at, c, hyd).forEach(r => put(r.e, r.n * k, r.o)); };
-    p.parts.forEach(([n, o]) => walk(o, n)); if (Object.keys(rest).length) solve(rest, q, hyd).forEach(r => put(r.e, r.n, r.o)); return out;
+    p.parts.forEach(([n, o]) => walk(o, n)); if (Object.keys(rest).length) solve(rest, q, hyd).forEach(r => put(r.e, r.n, r.o));
+    // výsledok mimo možných oxidačných čísel znamená, že formálne pravidlá sa na látku nehodia (boridy, silicidy, vsunuté karbidy, suboxidy)
+    const soft = all.some(e => ['C', 'Si', 'B', 'N', 'P'].includes(e)) && all.length === 2; if (out.some(x => { const v = x.o[0] / x.o[1]; return v > Math.max(0, maxOx(x.e)) || v < (LOW[x.e] || -4) || soft && !p.q && metal(x.e) && x.o[1] > 1; })) throw new Err('ox', all.join('')); return out;
   }
   function solve(at, q, hyd) {
     const es = Object.keys(at), res = {}, done = (e, o) => { res[e] = Array.isArray(o) ? o : F(o); }, left = () => es.filter(e => !res[e]), sum = () => es.reduce((s, e) => res[e] ? add(s, mul(res[e], F(at[e]))) : s, F(0)), H = es.find(e => e === 'H' || e === 'D'), has = e => at[e] > 0;
@@ -65,13 +72,13 @@ const Chem = (() => {
     if (has('F')) done('F', -1); es.forEach(e => { if (ALK.includes(e)) done(e, 1); else if (AE.includes(e)) done(e, 2); });
     if (H) done(H, hyd ? -1 : 1);
     if (has('O') && !res.O) { const o = es.filter(e => e !== 'O' && !res[e]); if (o.length) done('O', -2); }
-    if (left().length > 1) for (const [e, o] of [['Al', 3], ['Sc', 3], ['Y', 3], ['La', 3], ['Ga', 3], ['In', 3], ['Zn', 2], ['Cd', 2], ['Ag', 1]]) if (has(e) && left().length > 1) done(e, o);
+    if (left().length > 1) for (const [e, o] of [['Al', 3], ['Sc', 3], ['Y', 3], ['La', 3], ['Ga', 3], ['In', HAL.concat('F').some(h => at[h] === at.In) && es.length === 2 ? 1 : 3], ['Zn', 2], ['Cd', 2], ['Ag', 1]]) if (has(e) && left().length > 1) done(e, o);
     if (left().length > 1) { const nx = es.filter(e => HAL.includes(e)).sort((a, b) => EL[b].en - EL[a].en), n = has('N') && nx.some(e => e !== 'Cl') && left().length === 2; if (n) done('N', -3); else for (const e of nx) if (left().length > 1) done(e, -1); }
-    for (const [e, o] of [['S', -2], ['Se', -2], ['Te', -2], ['N', -3], ['P', -3], ['As', -3], ['Sb', -3], ['C', -4], ['Si', -4], ['B', -3]]) if (has(e) && !res[e] && left().length > 1 && left().every(x => x === e || EL[x].en <= EL[e].en)) done(e, o);
+    for (const [e, o] of [['N', -3], ['S', -2], ['Se', -2], ['C', -4], ['P', -3], ['As', -3], ['Te', -2], ['Sb', -3], ['B', -3], ['Si', -4]]) if (has(e) && !res[e] && !(has('O') && ['C', 'P', 'As', 'Sb', 'B', 'Si'].includes(e)) && left().length > 1 && left().every(x => x === e || EL[x].en <= EL[e].en)) done(e, o);
     const u = left();
     if (u.length === 1) { const e = u[0], o = div(add(F(q), neg(sum())), F(at[e])); if (has('O') && res.O && res.O[0] === -2 && e !== 'O' && o[0] / o[1] > maxOx(e)) { const m = maxOx(e), k = Math.round((o[0] / o[1] - m) * at[e]); if (k <= at.O) { res[e] = F(m); const r = es.filter(x => x !== 'O').map(x => ({ e: x, n: at[x], o: res[x] })); r.push({ e: 'O', n: k, o: F(-1) }); if (at.O > k) r.push({ e: 'O', n: at.O - k, o: F(-2) }); return r; } } res[e] = o; } // peroxoskupina
     else if (u.length > 1) { // dva kovy: prvá dvojica bežných oxidačných čísel, ktorá dá správny náboj
-      const need = add(F(q), neg(sum())), T = l => { const c = u.map(e => l === 0 ? EL[e].om : EL[e].om.concat(EL[e].oo)); let r = null; const go = (i, s, a) => { if (r) return; if (i === u.length) { if (s * need[1] === need[0]) r = a; return; } c[i].forEach(o => go(i + 1, s + o * at[u[i]], a.concat(o))); }; go(0, 0, []); return r; }, r = T(0) || T(1); if (!r) throw new Err('ox', es.join('')); u.forEach((e, i) => done(e, r[i])); }
+      const need = add(F(q), neg(sum())), T = l => { const c = u.map(e => l === 0 ? EL[e].om : EL[e].om.concat(EL[e].oo)); let r = null; const go = (i, s, a) => { if (r) return; if (i === u.length) { if (s * need[1] === need[0]) r = a; return; } c[i].forEach(o => go(i + 1, s + o * at[u[i]], a.concat(o))); }; go(0, 0, []); return r; }, oxs = e => EL[e].om.concat(EL[e].oo), sp = at.O === 4 && !q && u.length === 2 && es.length === 3 && u.find(e => at[e] === 1), sq = sp && u.find(e => at[e] === 2), r = sq && oxs(sp).includes(2) && oxs(sq).includes(3) ? u.map(e => e === sp ? 2 : 3) : T(0) || T(1); if (!r) throw new Err('ox', es.join('')); u.forEach((e, i) => done(e, r[i])); }
     else { const s = sum(); if (s[0] !== q * s[1]) throw new Err('ox', es.join('')); }
     return es.map(e => ({ e, n: at[e], o: res[e] }));
   }

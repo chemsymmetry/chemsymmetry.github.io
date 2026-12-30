@@ -6,6 +6,7 @@
 <main id="main">
   <aside class="list" id="list">
     <div class="find">
+      <div class="seg wide" id="dom" role="group"><button data-o="a"></button><button data-o="o"></button></div>
       <div class="row nowrap"><input id="q" type="search" autocomplete="off" spellcheck="false"><button id="lclose" class="ghost"></button></div>
       <div class="row nowrap"><select id="fc"></select><select id="fg"></select></div>
       <div class="row between"><span id="cnt" class="muted" role="status"></span><button id="own" class="link"></button></div>
@@ -14,7 +15,8 @@
   </aside>
   <section class="stage" id="stage">
     <div class="pick"><button id="open"></button><button id="prev">‹</button><button id="next">›</button></div>
-    <div class="cap"><div><p id="formula"></p><p id="name"></p><p id="links"></p></div><p id="group"></p><span class="seg" id="lwv" role="group" hidden><button data-d3=""></button><button data-d3="1"></button></span></div>
+    <div class="cap"><div><p id="formula"></p><p id="name"></p><p id="mm"></p><p id="links"></p></div><p id="group"></p></div>
+    <div class="seg" id="lwv" role="group" hidden></div>
     <div class="view"><canvas id="c" tabindex="0" role="img"></canvas><p id="wait"></p><div id="nomol" hidden></div><div id="lw"></div></div>
     <div id="lwt"></div>
     <p id="say" aria-live="polite"></p>
@@ -39,5 +41,5 @@
   <div class="row"><button id="iok" class="go" value="ok"></button><button id="ino" type="button"></button></div>
 </form></dialog>
 <script src="three.min.js"></script>
-<script src="nav.js"></script><script src="i18n.js"></script><script src="tokens.js"></script><script src="engine.js"></script><script src="lewis.js"></script><script src="view.js"></script><script src="app.js"></script>
+<script src="nav.js"></script><script src="i18n.js"></script><script src="tokens.js"></script><script src="engine.js"></script><script src="lewis.js"></script><script src="vzorce.js"></script><script src="druhy.js"></script><script src="view.js"></script><script src="app.js"></script>
 </body></html>
