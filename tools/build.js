@@ -7,6 +7,7 @@ global.Druhy = Druhy; Ox.init(JSON.parse(fs.readFileSync(A + 'oxidacne.json', 'u
 const ver = f => '?v=' + require('crypto').createHash('md5').update(fs.readFileSync(f)).digest('hex').slice(0, 8); // aby prehliadač po zmene nepoužil starý súbor
 Druhy.init(JSON.parse(fs.readFileSync(A + 'vzorce.json', 'utf8')));
 const isSym = x => !x.salt && x.g !== 'C1', isLew = x => !x.salt && !!(x.l || (Druhy.V[x.id] || {}).cx);
+const NX = JSON.parse(fs.readFileSync(A + 'nazvy.json', 'utf8')), NXE = { i: 'NaCl', s: 'pcl3', o: 'benzamid', n: 'ccl4', d: 'kumen', f: 'aceton', l: 'cuen2', y: 'seocl2', x: 'h5io6', k: 'b5h9', p: '2nitrofenol', z: 'amoniak', a: 'h3po4', v: 'hcl', b: 'thf' }; // ďalšie názvy a látka, na ktorej sa druh názvu ukáže
 const ALL = [...M, ...SO.map(x => ({ ...x, c: 's-' + x.c, salt: 1 }))]; ALL.forEach(x => { x.o = Druhy.dom(x); });
 const SYM = M.filter(isSym).length, LEW = M.filter(isLew).length, NAM = N + NS; // počty látok v troch častiach
 const DOM = { ano: 'a', org: 'o' }, DOMS = { a: 'anorganicka', o: 'organicka' }, domL = o => ALL.filter(x => x.o === o);
@@ -123,7 +124,7 @@ ${part('nam', NAM, 'nam')}<div class="bento"><article class="c-nam"><div>${txt('
 ` : '');
 
   /* molekuly, soli a tuhé látky */
-  const norm = v => v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), key = x => norm([...x.sk.filter(v => typeof v === 'string'), ...x.cs.filter(v => typeof v === 'string'), x.f.replace('^', '').replace(/·/g, '.'), x.f.replace(/[^A-Za-z\d]/g, ''), x.g !== 'C1' && x.g].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(' '));
+  const norm = v => v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), key = x => norm([...x.sk.filter(v => typeof v === 'string'), ...x.cs.filter(v => typeof v === 'string'), ...(NX[x.id] || []).flat().map(v => v[1]), x.f.replace('^', '').replace(/·/g, '.'), x.f.replace(/[^A-Za-z\d]/g, ''), x.g !== 'C1' && x.g].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(' '));
   const dq = (o, dr) => `odbor=${DOMS[o]}${dr ? '&amp;druh=' + dr : ''}${l === 'cs' ? '&amp;jazyk=cs' : ''}`, secU = (up, k, o, dr) => `${up}aplikacia/${DIRS[k]}/?${dq(o, dr)}`;
   const catN = k => k.startsWith('s-') ? T[l].sol.cat[k.slice(2)] : T[l].cat[k];
   const groups = (up, o, K = GRP[o]) => `<ul class="tl gr">${K.map(k => { const L0 = ALL.filter(x => x.o === o && x.c === k); if (!L0.length) throw Error('prázdna skupina ' + o + k); const ex = GEX[o + '.' + k].split(' ').map(f => { const x = L0.find(y => y.f === f); if (!x) throw Error('ukážka ' + k + ' ' + f); return chem(x.f); }); return `<li><a href="${secU(up, 'nam', o, k)}"><b>${catN(k)} <i>${L0.length}</i></b><span>${ex.join('<s></s>')}</span></a></li>`; }).join('')}</ul>`;
@@ -197,6 +198,7 @@ ${cxSec(up, app)}</div>`;
     const n = c.nam, nw = y => String(y).replace(/-[a-zá-ž]+/g, '<span class="nw">$&</span>');
     return `${mast(up, n.h1, n.lead, 'cocl5', start(c, up, l, app, 'nam', NAM))}<div class="in page">
 <section id="oxidacne-cisla"><h2>${n.ox.h}</h2><p>${n.ox.p}</p><ul>${n.ox.r.map(y => `<li>${y}</li>`).join('')}</ul><h3>${n.ox.e}</h3><p>${n.ox.eT}</p><ul class="oxg">${OXE.map(f => { const x = M.concat(SO).find(y => y.f === f); if (!x || !Ox.has(x)) throw Error('oxidačné čísla ' + f); return `<li><a href="${app('#nazvy/' + encodeURIComponent(x.id) + '/ox')}"><b>${Ox.formula(x)}</b><span>${nm(x[l][0])}</span></a></li>`; }).join('')}</ul><p class="links"><a href="${app('', 'nam')}">${n.ox.l}</a><a href="${up + POMD}${l === 'cs' ? '?jazyk=cs' : ''}#hmotnost">${n.ox.c}</a></p></section>
+<section id="${l === 'sk' ? 'viac-nazvov' : 'vice-nazvu'}"><h2>${n.vn.h}</h2>${n.vn.p.map(y => `<p>${y(M.concat(SO).filter(x => (NX[x.id] || [[], []])[li].length).length)}</p>`).join('')}${table(n.vn.th, Object.keys(t.nkH).map(k => { const x = M.concat(SO).find(y => y.id === NXE[k]), a = x && NX[x.id] && NX[x.id][li].find(y => y[0] === k); if (!a) throw Error('príklad názvu ' + k); return [t.nk[k], t.nkH[k], `<a href="${app('#nazvy/' + encodeURIComponent(x.id))}">${chem(x.f)}</a> ${nm(x[l][0])}, <b>${nm(a[1])}</b>`]; }), 'txt vnt')}</section>
 <section><h2>${t.r1}</h2><p>${n.r1i}</p>${table(t.r1h, t.r1r.map(r => r.map(nw)), 'txt')}</section>
 <section><h2>${t.r2}</h2><p>${t.r2t}</p></section>
 <section><h2>${n.lig}</h2><p>${n.ligT}</p>${table(n.ligh, Object.entries(LIG).filter(([k]) => k !== 'en').map(([k, v]) => [chem({ C8H8: 'C8H8^2-', C2O4: 'C2O4^2-', O: 'O^2-', N: 'N^3-', O2: 'O2^2-', CO3: 'CO3^2-', S2O3: 'S2O3^2-', edta: 'edta^4-', bpy: 'C10H8N2', phen: 'C12H8N2', acac: 'C5H7O2^-', gly: 'H2NCH2COO^-', dmgH: 'C4H7N2O2^-', PPh3: 'P(C6H5)3', C6H6: 'C6H6', en: 'en' }[k] || (/^(Cl|I|H|CN|C5H5|F|Br|OH|N3|NO2|ONO|NO3|NCS|SCN|CH3COO|CH3)$/.test(k) ? k + '^-' : k)), v[li]]), 'txt')}</section>

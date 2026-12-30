@@ -17,7 +17,7 @@
   const secOf = tab => SK.find(k => SECS[k].tabs.includes(tab)), here = () => SK.find(k => location.pathname.includes('/' + SECS[k].dir + '/')), bestSec = x => SK.find(k => SECS[k].has(x));
   const TABS = SK.flatMap(k => SECS[k].tabs), ROM = ['0', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
 
-  let list = [], salts = [], STY = {}, salt = null, H = [], drawn = 0, pools = {}, L = (/[?&]jazyk=(sk|cs)\b/.exec(location.search) || [])[1], t, li, m, s; if (L) store('lang', L); else L = store('lang'); const cache = new Map();
+  let NX = {}, list = [], salts = [], STY = {}, salt = null, H = [], drawn = 0, pools = {}, L = (/[?&]jazyk=(sk|cs)\b/.exec(location.search) || [])[1], t, li, m, s; if (L) store('lang', L); else L = store('lang'); const cache = new Map();
   if (L !== 'sk' && L !== 'cs') L = /^cs/i.test(navigator.language || '') ? 'cs' : 'sk';
   const S = { mol: 'voda', tab: 'prvky', row: -1, el: 0, total: null, hist: [], step: 0, msg: '', wrong: 0, sol: null, solved: store('solved') || [], by: {}, ...(store('last') || {}) };
   if (!TABS.includes(S.tab)) S.tab = 'prvky'; // karta uložená staršou verziou
@@ -44,6 +44,7 @@
   const sub = f => { const [a, q] = f.split('^'); return a + (q ? ' ' + q : ''); };
   function index(x) {
     x.s = x.z ? [...new Set([...x.sk, ...x.cs].flatMap((n, i) => i % 3 === 2 ? n.replace(/minerál /g, '').split(', ') : n))].filter(Boolean).map(norm) : x.sk ? [...new Set([...x.sk.slice(0, 2), ...x.cs.slice(0, 2)])].filter(Boolean).map(norm) : [norm(x.name)];
+    if (NX[x.id]) x.s = [...new Set([...x.s, ...NX[x.id].flat().map(n => norm(n[1]))])]; // aj ďalšie názvy
     x.sf = norm(sub(x.f || '')).replace(/[[\]() ·]/g, '');
   }
   function hits(k = sec(), o = F.o) {
@@ -282,12 +283,15 @@
   const tbl = (h, r, f = x => x) => `<div class="scroll"><table class="txt"><thead><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${r.map(x => `<tr>${x.map(y => `<td>${f(y)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   const rulesH = () => `<h2>${t.rules}</h2>
     <details><summary><span>${t.r1}</span></summary><div>${tbl(t.r1h, t.r1r, y => String(y).replace(/-[a-zá-ž]+/g, '<span class="nw">$&</span>'))}</div></details><details><summary><span>${t.r2}</span></summary><div><p>${t.r2t}</p></div></details><details><summary><span>${t.r3}</span></summary><div><p>${t.r3t}</p></div></details>
-    <details><summary><span>${t.r4}</span></summary><div>${tbl(t.r4h, t.r4r, y => chem(y))}</div></details><details><summary><span>${t.r5}</span></summary><div><p>${t.r5t}</p></div></details>`;
+    <details><summary><span>${t.r4}</span></summary><div>${tbl(t.r4h, t.r4r, y => chem(y))}</div></details><details><summary><span>${t.r5}</span></summary><div><p>${t.r5t}</p></div></details>
+    <details><summary><span>${t.r6}</span></summary><div><p>${t.r6t}</p><dl class="nkh">${Object.keys(t.nkH).map(k => `<dt>${t.nk[k]}</dt><dd>${t.nkH[k]}</dd>`).join('')}</dl></div></details>`;
+  const brk = s => s.replace(/((?:ox|hydrox|sulf|fluor|chlor|brom|j[oó]d|kyan)ido)(?=[a-zá-ž])/g, '$1&shy;').replace(/\((?=[a-zá-ž]{6})/g, '(<wbr>'); // miesta, kde sa dlhý názov smie zalomiť
+  const alt = (x, l = L) => { const a = (NX[x.id] || [])[l === 'sk' ? 0 : 1] || []; return a.length ? `<ul class="alt${l === L ? '' : ' of'}">${a.map(([k, n]) => `<li>${brk(nm(n))} <small${l === L ? '' : ` lang="${L}"`}>${t.nk[k]}</small></li>`).join('')}</ul>` : ''; }, altRow = x => alt(x) && `<dt>${t.nmore}</dt><dd>${alt(x)}</dd>`; // ďalšie správne názvy s druhom názvu
   function names() {
     const x = m[L], o = m[L === 'sk' ? 'cs' : 'sk'], rules = rulesH();
     if (!x) return `<h2>${t.nm0}</h2><p>${t.nameOwn}</p>${rules}`;
     const sys = x[2] ? x[1] : x[0], tri = x[2] ? x[0] : x[1];
-    return `<h2>${nm(x[0])}</h2><dl><dt>${t.sys}</dt><dd>${nm(sys)}</dd>${tri ? `<dt>${x[2] ? t.trivM : t.triv}</dt><dd>${nm(tri)}</dd>` : ''}<dt>${t.other}</dt><dd lang="${L === 'sk' ? 'cs' : 'sk'}">${nm(o[0])}${o[1] ? `, ${nm(o[1])}` : ''}</dd><dt>${t.formula}</dt><dd>${chem(m.f)}</dd><dt>${t.cls}</dt><dd>${t.cat[m.c]}</dd><dt>${t.Mt}</dt><dd>${Druhy.massT(m)}\u00a0g/mol</dd></dl>${kinds()}${oxCard(m)}${derive()}${isomers()}${rules}`;
+    return `<h2>${nm(x[0])}</h2><dl><dt>${t.sys}</dt><dd>${nm(sys)}</dd>${tri ? `<dt>${x[2] ? t.trivM : t.triv}</dt><dd>${nm(tri)}</dd>` : ''}${altRow(m)}<dt>${t.other}</dt><dd lang="${L === 'sk' ? 'cs' : 'sk'}">${nm(o[0])}${o[1] ? `, ${nm(o[1])}` : ''}${alt(m, L === 'sk' ? 'cs' : 'sk')}</dd><dt>${t.formula}</dt><dd>${chem(m.f)}</dd><dt>${t.cls}</dt><dd>${t.cat[m.c]}</dd><dt>${t.Mt}</dt><dd>${Druhy.massT(m)}\u00a0g/mol</dd></dl>${kinds()}${oxCard(m)}${derive()}${isomers()}${rules}`;
   }
 
   /* ---------- soli a tuhé látky ---------- */
@@ -343,7 +347,7 @@
   }
   function saltCard() {
     const x = salt, o = L === 'sk' ? 'cs' : 'sk', v = x[L], T1 = t.sol, row = (a, b) => b ? `<dt>${a}</dt><dd>${b}</dd>` : '', st = STY[x.st];
-    return `<h2>${nm(v[0])}</h2><dl>${row(t.triv, nm(v[1]))}${row(T1.triv, nm(v[2]))}<dt>${t.other}</dt><dd lang="${o}">${nm(x[o][0])}${x[o][1] ? `, ${nm(x[o][1])}` : ''}${x[o][2] && x[o][2] !== v[2] ? ` (${nm(x[o][2])})` : ''}</dd>${row(t.formula, chem(x.f))}${row(t.cls, T1.cat[x.c.slice(2)])}${row(t.Mt, Druhy.massT(x) + '\u00a0g/mol')}</dl>
+    return `<h2>${nm(v[0])}</h2><dl>${row(t.triv, nm(v[1]))}${row(T1.triv, nm(v[2]))}${altRow(x)}<dt>${t.other}</dt><dd lang="${o}">${nm(x[o][0])}${x[o][1] ? `, ${nm(x[o][1])}` : ''}${x[o][2] && x[o][2] !== v[2] ? ` (${nm(x[o][2])})` : ''}${alt(x, o)}</dd>${row(t.formula, chem(x.f))}${row(t.cls, T1.cat[x.c.slice(2)])}${row(t.Mt, Druhy.massT(x) + '\u00a0g/mol')}</dl>
     ${kinds()}${oxCard(x)}${saltHow()}
     <p class="muted">${x.n ? T1.aq : x.mk ? T1.mk(chem(x.mk)) : T1.info}</p>
     ${x.i ? `<h3>${T1.parts}</h3><div class="row">${x.i.map(i => list.find(y => y.id === i)).map(y => `<a class="btn" href="${hash('nazvy', y.id)}"><span>${chem(y.f)} ${nm(name(y))}</span></a>`).join('')}</div>` : ''}
@@ -450,7 +454,7 @@
   const FI = ['iname', 'ixyz', 'itol'], hot = window.claude && window.claude.hot; let kept = null;
   const start = async d => {
     d = d || kept; texts(); $('wait').hidden = false;
-    let data, so; try { const get = async f => { const r = await fetch(DIR + f, { cache: 'no-cache' }); if (!r.ok) throw 0; return r.json(); }; let vd, od; [data, so, vd, od] = await Promise.all([get('molecules.json'), get('soli.json'), get('vzorce.json'), get('oxidacne.json')]); Druhy.init(vd); Ox.init(od); } catch (e) { kept = d; $('wait').innerHTML = `${t.loadE}<br><button id="retry">${t.retry}</button>`; $('retry').onclick = () => start(d); return; }
+    let data, so; try { const get = async f => { const r = await fetch(DIR + f, { cache: 'no-cache' }); if (!r.ok) throw 0; return r.json(); }; let vd, od; [data, so, vd, od, NX] = await Promise.all([get('molecules.json'), get('soli.json'), get('vzorce.json'), get('oxidacne.json'), get('nazvy.json')]); Druhy.init(vd); Ox.init(od); } catch (e) { kept = d; $('wait').innerHTML = `${t.loadE}<br><button id="retry">${t.retry}</button>`; $('retry').onclick = () => start(d); return; }
     so.s.forEach(x => { x.c = 's-' + x.c; }); data.forEach(index); so.s.forEach(index); list = data; salts = so.s; STY = so.st; pools = {}; if (!$('wait').dataset.k) $('wait').hidden = true;
     const own = store('own'); if (own && Array.isArray(own.atoms)) try { addOwn({ ...ownRec(own.name, own.atoms), tol: own.tol || .1 }); } catch (e) { /* uložená molekula sa nedá použiť */ }
     if (d) { if (d.lang) L = d.lang; if (d.mol) { S.mol = d.sol || d.mol; } if (TABS.includes(d.tab)) S.tab = d.tab; if (d.F) Object.assign(F, d.F); }

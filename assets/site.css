@@ -291,3 +291,7 @@ footer nav a{display:flex;align-items:center;min-height:44px;color:var(--mid);te
 .duo{grid-template-columns:repeat(4,minmax(0,1fr));gap:1.5rem;align-items:end}.duo figure{margin:0;display:grid;justify-items:center;gap:1rem}.duo figcaption{color:var(--mid);text-align:center;font-size:.9375rem;line-height:1.4}.duo figcaption b{color:var(--fg);font-weight:500;display:block}
 @media (max-width:699px){.duo{grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem .75rem}.sw{display:flex}.sw button{flex:1;min-height:44px}.page section>ul.oxg:not(.mols){grid-template-columns:minmax(0,1fr);gap:.6rem}.oxg a{display:flex;justify-content:space-between;align-items:end;padding:.8rem 1.1rem .95rem;border-radius:14px}.oxg a>span{text-align:right}.oxg b{font-size:1.375rem;white-space:nowrap}.oxg .on>i{font-size:.56em}}
 @media print{.sw{display:none}}
+
+/* druhy názvov: na telefóne pod sebou */
+@media (max-width:699px){.vnt thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.vnt,.vnt tbody,.vnt tr,.vnt td{display:block;min-width:0}.vnt tr{padding:.8rem 0;border-bottom:1px solid var(--line)}.vnt td{padding:0;border:0;overflow-wrap:anywhere}.vnt td+td{margin-top:.3rem}}
+@media (max-width:379px){.oxg a{flex-direction:column;align-items:start;gap:.5rem}.oxg a>span{text-align:left;overflow-wrap:anywhere}}

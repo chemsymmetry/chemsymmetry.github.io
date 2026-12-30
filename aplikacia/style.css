@@ -166,6 +166,7 @@ tfoot td{color:var(--muted)}tfoot td:first-child{white-space:normal;min-width:5.
 .side h2,.side dd,.side li{overflow-wrap:anywhere}
 dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:.5rem 1.25rem}
 dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
+.alt{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}.alt.of{margin-top:.4rem}.alt li{padding:0}.alt small{color:var(--muted);white-space:nowrap}.nkh{font-size:.9375rem;margin-top:.75rem}
 .steps{padding-left:1.25rem}.steps li{padding:.2rem 0}
 .parts{list-style:none;border-top:1px solid var(--line)}
 .parts li{display:grid;grid-template-columns:minmax(6.5rem,auto) 1fr;gap:1rem;padding:.45rem 0;border-bottom:1px solid var(--line)}
@@ -275,3 +276,4 @@ label{font-size:.9375rem;font-weight:500}
 /* nízka obrazovka naležato: kresba dostane všetko miesto */
 @media (max-width:999px) and (max-height:499px) and (orientation:landscape){main:is([data-view=lw],[data-view=none]) #say{display:none}#lwt{padding-bottom:.4rem}#lwt button,#lwv button{min-height:36px}}
 @media print{.tools,.pick,nav,.list{display:none}}
+@media (max-width:379px){#nomol .sysn{font-size:.75rem;line-height:1.2}#nomol:has(.sysn) ul{gap:.1rem .8rem}}
