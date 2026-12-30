@@ -48,6 +48,7 @@ const ELC = { 'CIAAW, IUPAC: štandardné atómové hmotnosti': 'CIAAW, IUPAC: s
 const PSRC = [['LibreTexts: Acid Dissociation Constants at 25 °C (CRC Handbook)', 'https://chem.libretexts.org/Ancillary_Materials/Reference/Reference_Tables/Equilibrium_Constants/E1:_Acid_Dissociation_Constants_at_25C'], ['NIST Standard Reference Database 46: konštanty stálosti a hydrolýza katiónov', 'https://www.nist.gov/srd/nist46', 'NIST Standard Reference Database 46: konstanty stability a hydrolýza kationtů'], ['PHREEQC (USGS), databázy MINTEQ v4 a Thermoddem s konštantami hydrolýzy', 'https://www.usgs.gov/software/PHREEQC-version-3', 'PHREEQC (USGS), databáze MINTEQ v4 a Thermoddem s konstantami hydrolýzy'], ['S. Bratsch: Standard Electrode Potentials in Water at 298.15 K (NIST, 1989), kontrola potenciálov', 'https://srd.nist.gov/jpcrdreprint/1.555839.pdf', 'S. Bratsch: Standard Electrode Potentials in Water at 298.15 K (NIST, 1989), kontrola potenciálů'], ['P. Vanýsek, CRC Handbook of Chemistry and Physics: Electrochemical Series', 'https://diverdi.colostate.edu/all_courses/CRC%20reference%20data/electrochemical%20series.pdf'], ['D. Harvey, Analytical Chemistry 2.1: Standard Reduction Potentials', 'https://chem.libretexts.org/Bookshelves/Analytical_Chemistry/Analytical_Chemistry_2.1_by_David_Harvey/Analytical_Chemistry_2.1_(Harvey)/16%3A_Appendix/16.13%3A_Standard_Reduction_Potentials'], ['OpenStax: Standard Electrode (Half-Cell) Potentials', 'https://chem.libretexts.org/Courses/Smith_College/advanced_general_chemistry/11%3A_Appendices/11.11%3A_Standard_Electrode_(Half-Cell)_Potentials'], ['NIST CCCBDB: namerané dĺžky väzieb dvojatómových molekúl', 'https://cccbdb.nist.gov/diatomicexpbondx.asp', 'NIST CCCBDB: naměřené délky vazeb dvouatomových molekul'], ['LibreTexts: Introduction to Crystal Field Theory', 'https://chem.libretexts.org/Bookshelves/Inorganic_Chemistry/Supplemental_Modules_and_Websites_(Inorganic_Chemistry)/Crystal_Field_Theory/Introduction_to_Crystal_Field_Theory']];
 const OXE = ['H2SO4', 'KMnO4', 'K2Cr2O7', 'NH4NO3', 'H2O2', 'NaH', 'Fe3O4', 'CH3COOH', '[Co(NH3)6]Cl3', 'K4[Fe(CN)6]', 'NH4^+', 'ClO4^-']; // príklady na stránke Názvoslovie
 const TEM = require('./temy-page.js'); TEM.paths(C);
+const TEMA = require('./tema.js');
 const pages = [], KEYS = ['tem', 'ano', 'org', 'grp', 'lew', 'nam', 'tab', 'pom', 'mol', 'abo'], TOP = KEYS.slice(0, 8), PTX = require(A + 'prvky-i18n.js'), EL = JSON.parse(fs.readFileSync(A + 'prvky.json', 'utf8'));
 // pomôcky: názvy a údaje priamo z ich súborov
 const PO = (() => { const files = [...fs.readFileSync(path.join(__dirname, 'pom-body.html'), 'utf8').matchAll(/src="(pom-[\w-]+\.js)"/g)].map(x => x[1]), vm = require('vm'), x = { window: {}, document: {}, Math, console }; vm.createContext(x); vm.runInContext(['chem.js', 'pomocky.js', ...files].map(f => fs.readFileSync(A + f, 'utf8')).join('\n') + '\nthis.POM = POM; this.Chem = Chem;', x); x.Chem.init(EL); return x; })();
@@ -57,7 +58,7 @@ function page(l, key, title, desc, body, extra = '') {
   const crumb = key === 'home' ? '' : `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'ChemSymmetry', item: BASE + c.paths.home }, { '@type': 'ListItem', position: 2, name: DOM[key] ? c.dom[DOM[key]].nav : c.nav[key], item: BASE + url }] })}</script>\n`;
   const links = K => K.map(k => `<a href="${to(k)}"${k === key ? ' aria-current="page"' : ''}>${c.nav[k]}</a>`).join(''), nav = links(KEYS);
   const html = `<!DOCTYPE html>
-<html lang="${l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="${l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${TEMA.HEAD}
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${BASE + url}">
@@ -65,12 +66,12 @@ function page(l, key, title, desc, body, extra = '') {
 <link rel="icon" type="image/png" sizes="192x192" href="${up}assets/icon-192.png${ICO}"><link rel="apple-touch-icon" href="${up}assets/icon-192.png${ICO}">
 <meta property="og:site_name" content="ChemSymmetry"><meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${BASE + url}"><meta property="og:image" content="${BASE}assets/og.png"><meta property="og:locale" content="${l === 'sk' ? 'sk_SK' : 'cs_CZ'}"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="${up}assets/site.css${ver(path.join(root, 'assets/site.css'))}">
-${crumb}${extra}<meta name="color-scheme" content="dark"><meta name="theme-color" content="#161616"></head><body${key === 'home' ? ' class="home"' : ''}>
+${crumb}${extra}</head><body${key === 'home' ? ' class="home"' : ''}>
 <a class="skip" href="#obsah">${c.skip}</a>
 <header><div class="in">
   <a class="logo" href="${to('home')}" aria-label="${c.homeL}">${LOGO}<span>ChemSymmetry</span></a>
   <nav aria-label="${c.main}">${links(TOP)}</nav>
-  <div class="lang" role="group" aria-label="${c.langL}"><a href="${to(key, 'sk')}" lang="sk" hreflang="sk"${l === 'sk' ? ' aria-current="true"' : ''}>SK</a><a href="${to(key, 'cs')}" lang="cs" hreflang="cs"${l === 'cs' ? ' aria-current="true"' : ''}>CZ</a></div>
+  <div class="lang" role="group" aria-label="${c.langL}"><a href="${to(key, 'sk')}" lang="sk" hreflang="sk"${l === 'sk' ? ' aria-current="true"' : ''}>SK</a><a href="${to(key, 'cs')}" lang="cs" hreflang="cs"${l === 'cs' ? ' aria-current="true"' : ''}>CZ</a></div>${TEMA.button(l)}
   <a class="go" href="${app()}">${c.openS}</a>
   <details class="menu"><summary>${c.menu}</summary><div>${nav}<a href="${app()}">${c.open}</a></div></details>
 </div></header>
@@ -261,8 +262,9 @@ const APP = {
   lew: ['Lewisove vzorce molekúl a iónov', `${LEW} Lewisových vzorcov s voľnými pármi, formálnymi nábojmi, rezonančnými štruktúrami a tvarom podľa VSEPR. V slovenčine a češtine.`],
   nam: ['Chemické názvoslovie: názvy a vzorce látok', `Slovenské a české názvy ${NAM} molekúl, iónov, solí a tuhých látok, pri väčšine aj s vysvetlením, ako názov vzniká.`]
 };
+const TEMA_B = TEMA.button('sk');
 const headA = (T1, D1, u, up) => `<!DOCTYPE html>
-<html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">${TEMA.HEAD}
 <title>${T1} | ChemSymmetry</title>
 <meta name="description" content="${D1}">
 <link rel="canonical" href="${BASE + u}">
@@ -276,7 +278,7 @@ for (const k in APP) {
 <link rel="stylesheet" href="../style.css${ver(A + 'style.css')}">
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebApplication', name: 'ChemSymmetry: ' + C.sk.nav[{ sym: 'grp' }[k] || k], url: BASE + u, image: BASE + 'assets/icon-1024.png', inLanguage: ['sk', 'cs'], applicationCategory: 'EducationalApplication', operatingSystem: 'Web', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' }, description: d })}</script>
 </head><body>
-${bodyA.replace('{{h}}', h).replace('{{p}}', d)}`);
+${bodyA.replace('{{h}}', h).replace('{{p}}', d).replace('{{tema}}', TEMA_B)}`);
 }
 /* periodická tabuľka: údaje prvky.json, k nim látky z aplikácie s daným prvkom */
 {
@@ -290,7 +292,7 @@ ${bodyA.replace('{{h}}', h).replace('{{p}}', d)}`);
   E.forEach(e => { const L0 = (bySy[e.s] || []).filter(x => x.sk && x.cs); if (!L0.length) return; const org = e.s === 'C' || e.s === 'H', pf = (PREF[e.s] || '').split(' '), pick = L0.map((x, i) => [pf.includes(x.f) ? pf.indexOf(x.f) - 99 : size(x.f) + (x.f.includes('^') ? 5 : 0) + (org ? 0 : /C\d*H/.test(x.f) ? 8 : 0) + i / 1e5, x]).sort((a, b) => a[0] - b[0]).map(x => x[1]).slice(0, 8); links[e.s] = [L0.length, pick.map(x => [x.id, x.f, x.sk[0], x.cs[0], x.z ? 'nazvoslovie' : x.g && x.g !== 'C1' ? 'symetria' : 'nazvoslovie', oxE(x, e.s)])]; });
   fs.writeFileSync(A + 'prvky-latky.json', JSON.stringify(links));
   const PT = ['Periodická tabuľka prvkov v 3D', 'Interaktívna periodická tabuľka: 118 prvkov s konfiguráciou, oxidačnými číslami, polomermi, energiami a izotopmi a 14 periodických trendov s vysvetlením. V slovenčine a češtine.'], u = 'aplikacia/periodicka-tabulka/', v = ver(A + 'prvky.json');
-  const b = fs.readFileSync(path.join(__dirname, 'pt-body.html'), 'utf8').replace(/src="([\w.-]+\.js)"/g, (x, f) => `src="../${f}${ver(A + f)}"`).replace('{{h}}', PT[0]).replace('{{p}}', PT[1]).replace('{{v}}', v);
+  const b = fs.readFileSync(path.join(__dirname, 'pt-body.html'), 'utf8').replace(/src="([\w.-]+\.js)"/g, (x, f) => `src="../${f}${ver(A + f)}"`).replace('{{h}}', PT[0]).replace('{{tema}}', TEMA_B).replace('{{p}}', PT[1]).replace('{{v}}', v);
   fs.mkdirSync(path.join(root, u), { recursive: true });
   fs.writeFileSync(path.join(root, u, 'index.html'), `${headA(PT[0], PT[1], u, '../../')}<meta property="og:site_name" content="ChemSymmetry"><meta property="og:type" content="website"><meta property="og:title" content="${PT[0]}"><meta property="og:description" content="${PT[1]}"><meta property="og:url" content="${BASE + u}"><meta property="og:image" content="${BASE}assets/og.png">
 <link rel="stylesheet" href="../style.css${ver(A + 'style.css')}"><link rel="stylesheet" href="../prvky.css${ver(A + 'prvky.css')}">
@@ -302,7 +304,7 @@ ${b}`);
   const cnt = {}; M.concat(SO).forEach(x => { cnt[x.f] = (cnt[x.f] || 0) + 1; });
   fs.writeFileSync(A + 'latky.json', JSON.stringify(M.concat(SO).filter(x => x.sk && x.cs).map(x => [x.f, x.sk[0], x.cs[0], cnt[x.f] > 1 && !x.z ? 1 : 0, (x.z ? 's:' : 'm:') + x.c, x.id, x.z || !x.g || x.g === 'C1' ? 'nazvoslovie' : 'symetria', typeof x.sk[1] === 'string' ? x.sk[1] : '', typeof x.cs[1] === 'string' ? x.cs[1] : '', (Ox.rec(x) || [''])[0]])));
   const PT = ['Chemické pomôcky: skúšobný test, izoméria, rovnice a pH', 'Skúšobný test zo všetkých tém, izoméry komplexov, vyčíslovanie rovníc s postupom, výpočty so vzorcom, pH a titrácie, orbitály v 3D, kryštálové pole a redoxné potenciály. V slovenčine a češtine.'], u = POMD, v = ver(A + 'latky.json');
-  const b = fs.readFileSync(path.join(__dirname, 'pom-body.html'), 'utf8').replace(/src="([\w.-]+\.js)"/g, (x, f) => `src="../${f}${ver(A + f)}"`).replace('{{h}}', PT[0]).replace('{{p}}', PT[1]).replace('{{v}}', v);
+  const b = fs.readFileSync(path.join(__dirname, 'pom-body.html'), 'utf8').replace(/src="([\w.-]+\.js)"/g, (x, f) => `src="../${f}${ver(A + f)}"`).replace('{{h}}', PT[0]).replace('{{tema}}', TEMA_B).replace('{{p}}', PT[1]).replace('{{v}}', v);
   fs.mkdirSync(path.join(root, u), { recursive: true });
   fs.writeFileSync(path.join(root, u, 'index.html'), `${headA(PT[0], PT[1], u, '../../')}<meta property="og:site_name" content="ChemSymmetry"><meta property="og:type" content="website"><meta property="og:title" content="${PT[0]}"><meta property="og:description" content="${PT[1]}"><meta property="og:url" content="${BASE + u}"><meta property="og:image" content="${BASE}assets/og.png">
 <link rel="stylesheet" href="../style.css${ver(A + 'style.css')}"><link rel="stylesheet" href="../pomocky.css${ver(A + 'pomocky.css')}">
@@ -311,12 +313,12 @@ ${b}`);
 }
 // stará adresa aplikacia/ a odkazy aplikacia/#karta/látka
 fs.writeFileSync(A + 'index.html', `${headA('Aplikácia ChemSymmetry', APP.sym[1], `aplikacia/${DIRS.sym}/`, '../')}<link rel="stylesheet" href="../assets/site.css${ver(path.join(root, 'assets/site.css'))}">
-<script>(()=>{const h=location.hash,k=/^#lewis\\b/.test(h)?'${DIRS.lew}':/^#nazvy\\b/.test(h)?'${DIRS.nam}':'${DIRS.sym}';location.replace(k+'/'+location.search+h.replace(/^#(lewis|nazvy)\\/?/,'#'))})()</script>
+<script>(()=>{const h=location.hash,k=/^#lewis\\b/.test(h)?'${DIRS.lew}':/^#nazvy\\b/.test(h)?'${DIRS.nam}':h.length>1?'${DIRS.sym}':'${DIRS.kar}';location.replace(k+'/'+location.search+h.replace(/^#(lewis|nazvy)\\/?/,'#'))})()</script>
 </head><body><main><div class="mast"><div class="in"><h1>ChemSymmetry</h1><p class="links">${Object.keys(DIRS).map(k => `<a href="${DIRS[k]}/">${C.sk.nav[{ sym: 'grp' }[k] || k]}</a>`).join('')}<a href="${TAB.slice(10)}">${C.sk.nav.tab}</a><a href="${POMD.slice(10)}">${C.sk.nav.pom}</a></p></div></div></main></body></html>
 `);
 const nf = C.sk.nf, nfc = C.cs.nf;
 fs.writeFileSync(path.join(root, '404.html'), `<!DOCTYPE html>
-<html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${nf[0]} | ChemSymmetry</title><link rel="stylesheet" href="${BASE}assets/site.css"></head><body>
+<html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${TEMA.HEAD}<meta name="robots" content="noindex"><title>${nf[0]} | ChemSymmetry</title><link rel="stylesheet" href="${BASE}assets/site.css"></head><body>
 <main><div class="mast"><div class="in"><h1>${nf[0]}</h1><p class="lead">${nf[1]}</p><p style="margin:2rem 0"><a class="go" href="${BASE}">${nf[2]}</a></p><p lang="cs" class="muted">${nfc[0]}. <a href="${BASE}cs/">${nfc[2]}</a></p></div></div></main></body></html>
 `);
 fs.writeFileSync(path.join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
