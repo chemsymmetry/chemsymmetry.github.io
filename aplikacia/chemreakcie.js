@@ -93,6 +93,7 @@
     const fs = r.en ? [r.e, r.ef, r.en] : [r.e]; if (!fs[V.f]) V.f = V.f && r.en ? 2 : 0; const e = fs[V.f], sts = [...new Set(parts(e).flat().map(x => x.s))].filter(Boolean), c = r.c && D.c[r.c][li];
     const nt = V.o ? r.fl & 2 ? T.formal : !r.k.includes('red') ? T.same : '' : '';
     $('req').innerHTML = `<div class="eqn${V.o ? ' eox' : ''}">${eq(e, opt(), r.fl & 1, c)}</div>`;
+    { const q = $('req').firstChild, X = [...q.children], wrap = () => X.some(x => x.classList.contains('sp') && x.getBoundingClientRect().top > X[0].getBoundingClientRect().bottom); if (wrap()) { q.classList.add('esm'); if (wrap()) q.classList.remove('esm'); } } // dlhšia rovnica sa zmenší, ak sa tak zmestí do jedného riadka
     $('rnt').innerHTML = (V.s ? `<p class="rlg">${['s', 'l', 'g', 'a', 'r'].filter(x => sts.includes(x)).map(x => `<span><b>(${STN[x] || x})</b> ${T.states[x]}</span>`).join('')}</p>` : '') + (nt ? `<p>${nt}</p>` : '');
     $('rop').innerHTML = (r.en ? `<div class="seg fsg" role="group" aria-label="${T.formL}">${T.form.map((n, i) => fs[i] ? `<button type="button" data-f="${i}" aria-pressed="${i === V.f}">${i === 2 && !r.ef ? T.ion : n}</button>` : '').join('')}</div>` : '') + `<div class="rog">${seg('b', T.bal1, V.b ? 0 : 1, T.balL)}${tog('s', T.st)}${tog('o', T.ox)}</div>`;
   }

@@ -28,7 +28,7 @@
 /* jedna reakcia */
 #rdet h2{font-size:clamp(1.75rem,1.4rem + 1.4vw,2.6rem);letter-spacing:-.03em;text-wrap:balance}#rdet h2:focus{outline:none}
 .rtg{list-style:none;display:flex;flex-wrap:wrap;gap:0 1.25rem;margin:.35rem 0 1rem}.rtg a{display:inline-flex;align-items:center;min-height:40px;color:var(--muted)}.rtg a:hover{color:var(--gff)}
-.rkp{padding-block:2.25rem 1.5rem}.reqv{min-height:4.5rem;display:grid;place-items:center}.rkp .eqn{align-items:center;gap:1.1rem .6rem;line-height:1.35}.rkp .eox{padding-top:.75rem;row-gap:1.6rem}.rkp .eqn .rar{align-self:center}.rkp .eqn .rar:has(small){margin-top:-1.55rem}
+.rkp{padding-block:2.25rem 1.5rem}.reqv{min-height:4.5rem;display:grid;place-items:center}.rkp .eqn{align-items:center;gap:1.1rem .6rem;line-height:1.35}.rkp .esm{font-size:clamp(1.25rem,1.05rem + .7vw,1.6rem);column-gap:.45rem}.rkp .eox{padding-top:.75rem;row-gap:1.6rem}.rkp .eqn .rar{align-self:center}.rkp .eqn .rar:has(small){margin-top:-1.55rem}
 .sst{display:inline;font-size:.62em;color:var(--muted);margin-left:.12em;font-weight:400;letter-spacing:0}.rqs .sst{font-size:.8em}
 #rnt{margin-top:.75rem;display:grid;gap:.4rem;font-size:.9375rem}.rlg{display:flex;flex-wrap:wrap;justify-content:center;gap:.25rem 1.25rem}.rlg b{font-weight:500;color:var(--fg)}
 #rop{display:flex;flex-wrap:wrap;gap:.75rem 1.5rem;justify-content:center;margin-top:1.5rem;padding-top:1.35rem;border-top:1px solid var(--line)}.rog{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center}#rop .seg button{padding:0 1.05rem}
