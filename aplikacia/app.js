@@ -145,7 +145,7 @@
     $('group').innerHTML = k !== 'sym' ? '' : S.tab === 'urcenie' && !S.finished ? '?' : grp(s.group);
   }
   function load(id) {
-    if (bro) { bro = false; document.body.classList.remove('browse'); domT(); document.title = `${t.secT[sec()]} | ChemSymmetry`; }
+    if (bro) { bro = false; document.body.classList.remove('browse'); document.title = `${t.secT[sec()]} | ChemSymmetry`; }
     salt = isSalt(id) || null; const x = salt || list.find(y => y.id === id); if (salt) id = 'voda';
     if (domOf(x) !== F.o) { F.o = domOf(x); F.c = ''; F.f = {}; if (!hits().includes(x)) F.q = F.d = $('q').value = ''; filters(); drawList(); } // odbor sa riadi podľa otvorenej látky
     S.mol = id; m = list.find(x => x.id === id); s = sym(m); S.row = -1; S.el = 0; S.one = false; S.vis = new Set(sec() !== 'kar' && few() ? allRows() : []); home(); W.k = 0; W.oct = false; W.kind = W.kind === 'ox' && Ox.has(salt || m) || W.kind === 'izo' && izos().length || W.kind === 'kr' && Krystal.has(salt) ? W.kind : ''; restart();
@@ -388,7 +388,7 @@
     S.finished = S.tab === 'urcenie' && S.step >= steps().length; head(); $('main').dataset.tab = S.tab;
     $('side').innerHTML = k === 'kar' ? card() : salt ? saltCard() : (k === 'sym' ? `<div class="seg sub" role="navigation" aria-label="${t.subL}">${SECS.sym.tabs.map(x => `<a href="${url(x, cur())}"${x === S.tab ? ' aria-current="page"' : ''}>${t.sub[x]}</a>`).join('')}</div>` : '') + (s.ok || k !== 'sym' ? '' : `<p class="bad">${t.bad}</p>`) + { prvky: elements, lewis, nazvy: names, urcenie: flow }[S.tab](); if (salt) cellRows(); paint();
   }
-  const domT = () => $('dom').querySelectorAll('button').forEach((b, i) => { b.textContent = (bro ? t.dom : t.domK)[i]; }); // na karte látky krátko, v zozname celé
+  const domT = () => $('dom').querySelectorAll('button').forEach((b, i) => { b.textContent = t.dom[i]; });
   function texts() {
     t = T[L]; li = L === 'sk' ? 0 : 1; document.documentElement.lang = L; $('homel').href = DIR + (L === 'sk' ? '../' : '../cs/'); document.title = `${bro ? t.secT.kar : t.secT[sec()]} | ChemSymmetry`; $('homel').title = L === 'sk' ? 'Úvodná stránka' : 'Úvodní stránka';
     const tx = { about: t.about, own: t.own, lclose: t.close, zclose: t.close, abclose: t.close, zt: t.lw, abh: t.ab, dt: t.ownT, dp: t.ownP, ln: t.name, lx: t.coords, lt: t.tol, iok: t.calc, ino: t.close }; for (const k in tx) $(k).textContent = tx[k];
