@@ -1,5 +1,5 @@
 /* periodická tabuľka; spoločný vzhľad je v style.css */
-main{grid-template-columns:minmax(0,1fr) 25.5rem}
+main{grid-template-columns:minmax(0,1fr) 25.5rem;grid-template-rows:minmax(0,1fr)}
 :root{--mx:46%}:root[data-theme=light]{--mx:30%}
 .stage{overflow:hidden;background:var(--g16);container-type:size}
 .ctrl{display:flex;gap:.75rem;padding:1rem 1.25rem .25rem;flex:none;align-items:center}.ctrl button{white-space:nowrap}.ctrl select{width:auto;flex:0 0 15.5rem;min-width:0;min-height:44px;padding:0 2.6rem 0 1.1rem;appearance:none;text-overflow:ellipsis;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(-45deg,transparent 50%,var(--muted) 50%);background-position:right calc(1.1rem + 5px) center,right 1.1rem center;background-size:6px 6px;background-repeat:no-repeat}.ctrl select.on{border-color:var(--g8a);color:var(--gff)}.ctrl .seg{flex:none}.ctrl .ask{margin-left:auto;flex:0 1 20rem;min-width:7rem}.ctrl input{width:100%}#modes .s{display:none}
