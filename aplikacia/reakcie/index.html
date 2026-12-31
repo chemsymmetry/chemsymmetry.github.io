@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark light"><meta name="theme-color" content="#161616"><script>(() => {const h = document.documentElement, K = 'chemsymmetry.tema', N = {"sk":["Zapnúť svetlý režim","Zapnúť tmavý režim"],"cs":["Zapnout světlý režim","Zapnout tmavý režim"]}, light = () => h.dataset.theme === 'light', q = s => document.querySelectorAll(s);window.INK = (d, l) => light() ? l : d;const say = () => { const m = q('meta[name=theme-color]')[0]; if (m) m.content = INK('#161616', '#ffffff'); q('.thm').forEach(b => { const t = (N[(h.lang || 'sk').slice(0, 2)] || N.sk)[light() ? 1 : 0]; b.setAttribute('aria-label', t); b.title = t; }); };const set = (v, send) => { if ((v === 'light') === light()) return; if (v === 'light') h.dataset.theme = 'light'; else delete h.dataset.theme; say(); if (send) document.dispatchEvent(new Event('tema')); };const read = send => { let v; try { v = localStorage.getItem(K); } catch (e) { return; } set(v, send); };read(); addEventListener('DOMContentLoaded', say); addEventListener('pageshow', e => { if (e.persisted) read(true); }); addEventListener('storage', e => { if (e.key === K) read(true); });document.addEventListener('click', e => { if (!e.target.closest || !e.target.closest('.thm')) return; const v = light() ? 'dark' : 'light'; try { localStorage.setItem(K, v); } catch (x) {} set(v, true); });new MutationObserver(say).observe(h, { attributes: true, attributeFilter: ['lang'] });})()</script>
+<title>Chemické reakcie: vyčíslené rovnice s vysvetlením | ChemSymmetry</title>
+<meta name="description" content="1261 overených chemických reakcií s názvom: vyčíslená aj nevyčíslená rovnica, iónový zápis, oxidačné čísla, skupenstvá látok a vysvetlenie, prečo reakcia prebieha. V slovenčine a češtine.">
+<link rel="canonical" href="https://chemsymmetry.github.io/aplikacia/reakcie/">
+<link rel="icon" type="image/png" sizes="192x192" href="../../assets/icon-192.png?v=46389bbb"><link rel="apple-touch-icon" href="../../assets/icon-192.png?v=46389bbb">
+<meta name="apple-mobile-web-app-title" content="ChemSymmetry">
+<meta property="og:site_name" content="ChemSymmetry"><meta property="og:type" content="website"><meta property="og:title" content="Chemické reakcie: vyčíslené rovnice s vysvetlením"><meta property="og:description" content="1261 overených chemických reakcií s názvom: vyčíslená aj nevyčíslená rovnica, iónový zápis, oxidačné čísla, skupenstvá látok a vysvetlenie, prečo reakcia prebieha. V slovenčine a češtine."><meta property="og:url" content="https://chemsymmetry.github.io/aplikacia/reakcie/"><meta property="og:image" content="https://chemsymmetry.github.io/assets/og.png">
+<link rel="stylesheet" href="../style.css?v=a2aa2b64"><link rel="stylesheet" href="../pomocky.css?v=081153fb"><link rel="stylesheet" href="../reakcie.css?v=beeb8b4a">
+</head><body>
+<header>
+  <h1><a id="homel" href="../../"><svg viewBox="0 0 64 64" aria-hidden="true"><path class="l1" d="M28.5 10 11 20v24l17.5 10z"/><path class="l2" d="M35.5 10 53 20v24L35.5 54"/><path class="l3" d="M32 3v58"/></svg><span>ChemSymmetry</span></a></h1>
+  <nav id="tabs"></nav>
+  <div class="end"><div class="seg" id="lang" role="group"><button data-l="sk" lang="sk">SK</button><button data-l="cs" lang="cs">CZ</button></div><button type="button" class="thm" aria-label="Zapnúť svetlý režim" title="Zapnúť svetlý režim"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.3 8.3 0 0 1 9.8 4 8.3 8.3 0 1 0 20 14.2z"/></svg></button></div>
+</header>
+<main id="main">
+  <div class="wrap rk" id="rlist">
+    <form id="rkf" role="search"><input id="rkq" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search"></form>
+    <div class="rkb"><div class="seg" id="rkd" role="group"></div><select id="rks"></select><div id="rkv"></div></div>
+    <div class="rkg">
+      <div id="rkt" role="group"></div>
+      <div><div id="rkh"></div><div id="rkl"><noscript><h2>Chemické reakcie: vyčíslené rovnice s vysvetlením</h2><p>1261 overených chemických reakcií s názvom: vyčíslená aj nevyčíslená rovnica, iónový zápis, oxidačné čísla, skupenstvá látok a vysvetlenie, prečo reakcia prebieha. V slovenčine a češtine. Stránka potrebuje zapnutý JavaScript.</p></noscript></div><div id="rkm" aria-hidden="true"></div></div>
+    </div>
+  </div>
+  <div class="wrap rk" id="rdet" hidden></div>
+</main>
+<script src="../nav.js?v=ba410973"></script><script src="../chemreakcie.js?v=be4da0b2" data-v="?v=7a39f804"></script>
+</body></html>

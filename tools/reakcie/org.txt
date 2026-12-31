@@ -1,0 +1,295 @@
+# vzorec|SMILES (atómy v poradí značiek vo vzorci)|slovensky|česky (prázdne = názov z webu podľa štruktúry)
+CH4|C
+C2H6|CC
+CH3CH3|CC
+C3H8|CCC
+CH3CH2CH3|CCC
+C4H10|CCCC|||butan
+CH3CH2CH2CH3|CCCC|||butan
+(CH3)3CH|C1.C2.C3.C123
+C5H12|CCCCC
+C6H14|CCCCCC
+C7H16|CCCCCCC
+C8H18|CCCCCCCC
+C15H32|CCCCCCCCCCCCCCC|pentadekán|pentadekan
+C6H12|C1CCCCC1|||cyklohexan
+C2H4|C=C
+CH2=CH2|C=C
+CH3CH=CH2|CC=C
+(CH3)2C=CH2|C1.C2.C12=C
+CH3CH=CHCH3|C/C=C/C|||but2ene
+C6H10|C1=CCCCC1
+CH2=CHCH=CH2|C=CC=C
+CH2=C(CH3)CH=CH2|C=C(C)C=C
+CH2=CClCH=CH2|C=C(Cl)C=C|2-chlórbuta-1,3-dién (chloroprén)|2-chlorbuta-1,3-dien (chloropren)
+C2H2|C#C
+CH2=CHC≡CH|C=CC#C
+CH3CH2C≡CH|CCC#C
+NaC≡CH|[Na+].[C-]#C|acetylid sodný|acetylid sodný
+C6H6|c1ccccc1
+C6H5CH3|c1ccccc1C
+C6H5CH2CH3|c1ccccc1CC
+C6H5CH(CH3)2|c1ccccc1C(C)C
+C6H4(CH3)2|c1cc(ccc1C)C
+C6H5CH=CH2|c1ccccc1C=C
+C10H8|c1ccc2ccccc2c1
+CH3Cl|CCl
+CH2Cl2|C(Cl)Cl|||ch2cl2
+CHCl3|C(Cl)(Cl)Cl
+CCl4|C(Cl)(Cl)(Cl)Cl
+CH3Br|CBr
+CF4|C(F)(F)(F)F
+CH3I|CI
+CHI3|C(I)(I)I
+CCl2F2|C(Cl)(Cl)(F)F
+CHClF2|C(Cl)(F)F
+CF2=CF2|C(F)(F)=C(F)F
+CH3CH2Cl|CCCl
+CH3CH2Br|CCBr
+CH3CH2I|CCI
+CH3CHBrCH3|CC(Br)C
+CH3CH2CH2Br|CCCBr|1-brómpropán|1-brompropan
+CH3CHClCH3|CC(Cl)C
+(CH3)3CBr|C1.C2.C3.C123Br|2-bróm-2-metylpropán (terc-butylbromid)|2-brom-2-methylpropan (terc-butylbromid)
+(CH3)3CCl|C1.C2.C3.C123Cl
+CH3CHBrCH2CH3|CC(Br)CC|2-brómbután|2-brombutan
+C6H11Cl|C1CCCCC1Cl|chlórcyklohexán|chlorcyklohexan
+CH2BrCH2Br|C(Br)CBr
+CH2ClCH2Cl|C(Cl)CCl
+CH3CHBrCH2Br|CC(Br)CBr|1,2-dibrómpropán|1,2-dibrompropan|12dbp
+C6H10Br2|[C@H]1(Br)CCCC[C@@H]1Br|trans-1,2-dibrómcyklohexán|trans-1,2-dibromcyklohexan
+CHBr2CHBr2|C(Br)(Br)C(Br)Br|1,1,2,2-tetrabrómetán|1,1,2,2-tetrabromethan
+CH2BrCH=CHCH2Br|C(Br)/C=C/CBr|(E)-1,4-dibrómbut-2-én|(E)-1,4-dibrombut-2-en
+CH2=CHCl|C=CCl
+CH2=CHCH2Cl|C=CCCl|3-chlórpropén (alylchlorid)|3-chlorpropen (allylchlorid)
+C6H5Br|c1ccccc1Br
+C6H5Cl|c1ccccc1Cl
+C6H5I|c1ccccc1I
+C6H4(CH3)Br|c1cc(ccc1C)Br|4-brómtoluén (aj 2-brómtoluén)|4-bromtoluen (i 2-bromtoluen)
+C6H5CH2Cl|c1ccccc1CCl
+C6H6Cl6|C1(Cl)C(Cl)C(Cl)C(Cl)C(Cl)C1Cl|1,2,3,4,5,6-hexachlórcyklohexán|1,2,3,4,5,6-hexachlorcyklohexan|
+C10H7Br|c1cccc2cccc(c12)Br
+C6H5NO2|c1ccccc1N(=O)=O
+C6H4(CH3)NO2|c1cc(ccc1C)N(=O)=O|4-nitrotoluén (aj 2-nitrotoluén)|4-nitrotoluen (i 2-nitrotoluen)
+C6H2(CH3)(NO2)3|c1c(cc(c(c1N(=O)=O)C)N(=O)=O)N(=O)=O|2,4,6-trinitrotoluén (TNT)|2,4,6-trinitrotoluen (TNT)
+C7H5N3O6|c1c(N(=O)=O)cc(N(=O)=O)c(C)c1N(=O)=O|2,4,6-trinitrotoluén (TNT)|2,4,6-trinitrotoluen (TNT)
+C6H4(NO2)2|c1cc(cc(c1)N(=O)=O)N(=O)=O
+C10H7NO2|c1cccc2cccc(c12)N(=O)=O|1-nitronaftalén|1-nitronaftalen
+C6H5SO3H|c1ccccc1S(=O)(=O)O
+CH3OH|CO
+CH3CH2OH|CCO
+C2H5OH|CCO
+CH3CH(OH)CH3|CC(O)C
+(CH3)3COH|C1.C2.C3.C123O
+C6H11OH|C1CCCCC1O
+CH2(OH)CH2OH|C(O)CO|etán-1,2-diol (etylénglykol)|ethan-1,2-diol (ethylenglykol)
+CH2(OH)CH(OH)CH2OH|C(O)C(O)CO
+CH2=CHCH2OH|C=CCO
+C6H5CH2OH|c1ccccc1CO
+CH3(CH2)4OH|CCCCCO
+C6H5C(CH3)2OH|c1ccccc1C(C)(C)O|2-fenylpropán-2-ol|2-fenylpropan-2-ol
+CH2(OH)2|C(O)O|metándiol|methandiol
+C2H4O|C1CO1
+CH3CH2OCH2CH3|CCOCC
+C6H5OCH3|c1ccccc1OC
+CH3CH(OOH)OCH2CH3|CC(OO)OCC|1-etoxyetylhydroperoxid|1-ethoxyethylhydroperoxid
+C6H5OH|c1ccccc1O
+C6H2Br3OH|c1c(cc(c(c1Br)O)Br)Br|2,4,6-tribrómfenol|2,4,6-tribromfenol
+C6H4(OH)NO2|c1cc(ccc1O)N(=O)=O|4-nitrofenol (aj 2-nitrofenol)|4-nitrofenol (i 2-nitrofenol)
+C6H2(OH)(NO2)3|c1c(cc(c(c1N(=O)=O)O)N(=O)=O)N(=O)=O
+C6H4(OH)2|c1cc(ccc1O)O
+C6H4O2|C1=CC(=O)C=CC1=O
+C6H5C(CH3)2OOH|c1ccccc1C(C)(C)OO|kuménhydroperoxid|kumenhydroperoxid
+CH3SH|CS
+CH3SSCH3|CSSC
+HCHO|C=O
+CH3CHO|CC=O
+CCl3CHO|C(Cl)(Cl)(Cl)C=O
+CCl3CH(OH)2|C(Cl)(Cl)(Cl)C(O)O|chloralhydrát|chloralhydrát
+CH2=CHCHO|C=CC=O
+CH3CH=CHCHO|C/C=C/C=O
+C6H5CHO|c1ccccc1C=O
+CH3COCH3|CC(=O)C
+C6H5COCH3|c1ccccc1C(=O)C
+C6H10O|C1CCCCC1=O
+C6H5CH=CHCOCH3|c1ccccc1/C=C/C(=O)C|(E)-4-fenylbut-3-én-2-ón (benzalacetón)|(E)-4-fenylbut-3-en-2-on (benzalaceton)
+CH3COCH2I|CC(=O)CI|jódacetón|jodaceton
+CH3CH(OH)CH2CHO|CC(O)CC=O|3-hydroxybutanál (aldol)|3-hydroxybutanal (aldol)
+(CH3)2C(OH)CN|C1.C2.C12(O)C#N|acetónkyánhydrín|acetonkyanhydrin
+CH3CH(OH)CN|CC(O)C#N|laktonitril|laktonitril
+CH3CH(OH)SO3Na|CC(O)S(=O)(=O)[O-].[Na+]|1-hydroxyetánsulfonát sodný|1-hydroxyethansulfonát sodný
+CH3CH(OH)OCH2CH3|CC(O)OCC|1-etoxyetanol (poloacetál)|1-ethoxyethanol (poloacetal)
+CH3CH(OCH2CH3)2|CC(OCC)OCC|1,1-dietoxyetán (acetál)|1,1-diethoxyethan (acetal)
+(CH3)2C=NOH|C1.C2.C12=NO|acetónoxím|acetonoxim
+C6H6N4O4|NNc1ccc(N(=O)=O)cc1N(=O)=O
+(CH3)2C=NNHC6H3(NO2)2|C1.C2.C12=NNc3ccc(cc3N(=O)=O)N(=O)=O|(2,4-dinitrofenyl)hydrazón acetónu|(2,4-dinitrofenyl)hydrazon acetonu
+C6H5CH=NC6H5|c1ccccc1/C=N/c1ccccc1|N-benzylidénanilín|N-benzylidenanilin
+C6H12N4|C1N2CN3CN1CN(C2)C3
+HCOOH|C(=O)O
+CH3COOH|CC(=O)O
+CH2ClCOOH|C(Cl)C(=O)O
+CH3CH2CH2COOH|CCCC(=O)O
+CH3CH(OH)COOH|C[C@H](O)C(=O)O
+CH3COCOOH|CC(=O)C(=O)O
+C17H35COOH|CCCCCCCCCCCCCCCCCC(=O)O
+C15H31COOH|CCCCCCCCCCCCCCCC(=O)O
+(COOH)2|C(=O)(O)C(=O)O
+CH2(COOH)2|C(C(=O)O)C(=O)O
+HOOC(CH2)4COOH|OC(=O)CCCCC(=O)O
+C6H5COOH|c1ccccc1C(=O)O
+C6H4(COOH)2|c1cc(ccc1C(=O)O)C(=O)O
+C6H4(OH)COOH|c1cccc(c1O)C(=O)O
+CH3COOC6H4COOH|CC(=O)Oc1ccccc1C(=O)O
+H3C6H5O7|C(C(=O)O)C(CC(=O)O)(C(=O)O)O
+CH3COONH4|CC(=O)[O-].[NH4+]|octan amónny|octan amonný
+CH3COONa|CC(=O)[O-].[Na+]|octan sodný|octan sodný
+HCOONa|C(=O)[O-].[Na+]|mravčan sodný|mravenčan sodný
+(NH4)2CO3|[NH4+].[NH4+].C(=O)([O-])[O-]|uhličitan amónny|uhličitan amonný
+C6H5COOK|c1ccccc1C(=O)[O-].[K+]|benzoan draselný|benzoan draselný
+C6H5COONa|c1ccccc1C(=O)[O-].[Na+]|benzoan sodný|benzoan sodný
+C6H4(OH)COONa|c1cccc(c1O)C(=O)[O-].[Na+]|salicylan sodný|salicylan sodný
+CH3CH(OH)COONa|C[C@H](O)C(=O)[O-].[Na+]|mliečnan sodný|mléčnan sodný
+C17H35COONa|CCCCCCCCCCCCCCCCCC(=O)[O-].[Na+]|stearan sodný (mydlo)|stearan sodný (mýdlo)
+Ca(C17H35COO)2|[Ca+2].CCCCCCCCCCCCCCCCCC(=O)[O-].CCCCCCCCCCCCCCCCCC(=O)[O-]|stearan vápenatý|stearan vápenatý
+Na3C6H5O7|[Na+].[Na+].[Na+].C(C(=O)[O-])C(CC(=O)[O-])(C(=O)[O-])O|citran sodný|citran sodný
+CH3COCl|CC(=O)Cl
+(CH3CO)2O|CC1=O.CC(=O)O1
+CH3CONH2|CC(=O)N
+CH3CN|CC#N
+CH3CH2CN|CCC#N
+CH2=CHCN|C=CC#N
+CO(NH2)2|C(=O)(N)N
+NH2CONHCONH2|NC(=O)NC(=O)N|biuret|biuret
+COCl2|C(=O)(Cl)Cl
+CH3COOCH2CH3|CC(=O)OCC
+CH3COOCH=CH2|CC(=O)OC=C
+CH3COO(CH2)4CH3|CC(=O)OCCCCC|pentylacetát|pentylacetát
+HCOOCH2CH3|C(=O)OCC|etylformiát|ethylformiát
+CH3CH2CH2COOCH2CH3|CCCC(=O)OCC|etylbutanoát|ethylbutanoát
+C6H4(OH)COOCH3|c1cccc(c1O)C(=O)OC
+C6H5COOCH3|c1ccccc1C(=O)OC
+CH3OSO3H|COS(=O)(=O)O|metylhydrogensulfát|methylhydrogensulfát
+CH2(ONO2)CH(ONO2)CH2ONO2|C(ON(=O)=O)C(ON(=O)=O)CON(=O)=O|glyceroltrinitrát (nitroglycerín)|glyceroltrinitrát (nitroglycerin)
+C3H5N3O9|C(ON(=O)=O)C(ON(=O)=O)CON(=O)=O|glyceroltrinitrát (nitroglycerín)|glyceroltrinitrát (nitroglycerin)
+C8H4O3|c1ccc2c(c1)C(=O)OC2=O
+C4H2O3|C1=CC(=O)OC1=O
+CH3NH2|CN
+CH3CH2NH2|CCN
+(CH3)2NH|CNC
+(CH3)2NNO|C1.C2.N12N=O|N-nitrózodimetylamín|N-nitrosodimethylamin
+C6H5NH2|c1ccccc1N
+C6H2Br3NH2|c1c(cc(c(c1Br)N)Br)Br|2,4,6-tribrómanilín|2,4,6-tribromanilin
+C6H5NHCOCH3|c1ccccc1NC(=O)C
+C6H4(OH)NH2|c1cc(ccc1O)N
+CH3CONHC6H4OH|CC(=O)Nc1ccc(cc1)O
+C6H5N(CH3)2|c1ccccc1N(C)C
+C6H5N=NC6H4OH|c1ccccc1/N=N/c1ccc(cc1)O|4-hydroxyazobenzén|4-hydroxyazobenzen
+C6H5N=NC6H4N(CH3)2|c1ccccc1/N=N/c1ccc(cc1)N(C)C|4-(dimetylamino)azobenzén|4-(dimethylamino)azobenzen
+[C6H5N2]Cl|c1ccccc1[N+]#N.[Cl-]|benzéndiazóniumchlorid|benzendiazoniumchlorid
+[C6H5NH3]Cl|c1ccccc1[NH3+].[Cl-]|anilíniumchlorid|aniliniumchlorid
+[CH3NH3]Cl|C[NH3+].[Cl-]|metylamóniumchlorid|methylamoniumchlorid
+[CH3NH3]I|C[NH3+].[I-]|metylamóniumjodid|methylamoniumjodid
+[C5H5NCH3]I|c1cccc[n+]1C.[I-]|N-metylpyridíniumjodid|N-methylpyridiniumjodid
+C5H5N|c1ccccn1
+[C5H5NH]Cl|c1cccc[nH+]1.[Cl-]|pyridíniumchlorid|pyridiniumchlorid
+CH3CH2MgBr|CC[Mg]Br|etylmagnéziumbromid|ethylmagnesiumbromid
+C6H5MgBr|c1ccccc1[Mg]Br|fenylmagnéziumbromid|fenylmagnesiumbromid
+Mg(OH)Br|[Mg+2].[OH-].[Br-]|bromid-hydroxid horečnatý|bromid-hydroxid hořečnatý
+CH3CH2ONa|CC[O-].[Na+]|etoxid sodný|ethoxid sodný
+NaOCH2CH3|[Na+].[O-]CC|etoxid sodný|ethoxid sodný
+CH3ONa|C[O-].[Na+]|metoxid sodný|methoxid sodný
+C6H5ONa|c1ccccc1[O-].[Na+]|fenolát sodný|fenolát sodný
+CS2|C(=S)=S
+HCN|C#N
+C6H12O6|C([C@@H]1[C@H]([C@@H]([C@H](C(O1)O)O)O)O)O|glukóza|glukosa|bglukoza
+C6H12O6{fru}|C([C@@H]1[C@H]([C@@H](C(O1)(CO)O)O)O)O|fruktóza|fruktosa|fruktoza
+C6H12O6{gal}|C([C@@H]1[C@@H]([C@@H]([C@H](C(O1)O)O)O)O)O|galaktóza|galaktosa|galaktoza
+C12H22O11|C([C@@H]1[C@H]([C@@H]([C@H]([C@H](O1)O[C@]2([C@H]([C@@H]([C@H](O2)CO)O)O)CO)O)O)O)O|sacharóza|sacharosa|sacharoza
+C12H22O11{malt}|C([C@@H]1[C@H]([C@@H]([C@H]([C@H](O1)O[C@@H]2[C@H](O[C@@H]([C@@H]([C@H]2O)O)O)CO)O)O)O)O|maltóza|maltosa|maltoza
+C12H22O11{lakt}|C([C@@H]1[C@@H]([C@@H]([C@H]([C@@H](O1)O[C@@H]2[C@H](O[C@@H]([C@@H]([C@H]2O)O)O)CO)O)O)O)O|laktóza|laktosa|laktoza
+C6H12O7|C(O)C(O)C(O)C(O)C(O)C(=O)O|kyselina D-glukónová|kyselina D-glukonová
+NaC6H11O7|[Na+].C(O)C(O)C(O)C(O)C(O)C(=O)[O-]|glukónan sodný|glukonan sodný
+NH4C6H11O7|[NH4+].C(O)C(O)C(O)C(O)C(O)C(=O)[O-]|glukónan amónny|glukonan amonný
+C6H14O6|C(O)C(O)C(O)C(O)C(O)CO|sorbitol (D-glucitol)|sorbitol (D-glucitol)|sorbitol
+C6H11O5(OCH3)|C(O)C1C(O)C(O)C(O)C(O1)OC|metyl-D-glukozid|methyl-D-glukosid
+C6H7O(OCOCH3)5|C%11C%17C%12C%13C%14C%16%15.O%17%16.O%11C(=O)C.O%12C(=O)C.O%13C(=O)C.O%14C(=O)C.O%15C(=O)C|pentaacetát D-glukózy|pentaacetát D-glukosy
+C6H8O6|OCC(O)C1OC(=O)C(O)=C1O|kyselina L-askorbová (vitamín C)|kyselina L-askorbová (vitamin C)|kysaskorbova
+C6H6O6|OCC(O)C1OC(=O)C(=O)C1=O|kyselina dehydroaskorbová|kyselina dehydroaskorbová
+C3H5(OCOC17H35)3|C1C2C3.O1C(=O)CCCCCCCCCCCCCCCCC.O2C(=O)CCCCCCCCCCCCCCCCC.O3C(=O)CCCCCCCCCCCCCCCCC|tristearoylglycerol (stearín)|tristearoylglycerol (stearin)
+C3H5(OCOC17H33)3|C1C2C3.O1C(=O)CCCCCCC/C=C\CCCCCCCC.O2C(=O)CCCCCCC/C=C\CCCCCCCC.O3C(=O)CCCCCCC/C=C\CCCCCCCC|trioleoylglycerol (triolein)|trioleoylglycerol (triolein)
+C17H33COOCH3|CCCCCCCC/C=C\CCCCCCCC(=O)OC|metyl-oleát (bionafta)|methyl-oleát (bionafta)
+CH2(NH2)COOH|C(N)C(=O)O
+CH2(NH3)COO|C([NH3+])C(=O)[O-]|glycín (amfión)|glycin (amfiont)
+[CH2(NH3)COOH]Cl|C([NH3+])C(=O)O.[Cl-]|chlorid glycínia|chlorid glycinia
+CH2(NH2)COONa|C(N)C(=O)[O-].[Na+]|glycinát sodný|glycinát sodný
+H2NCH2CONHCH2COOH|NCC(=O)NCC(=O)O|glycylglycín|glycylglycin
+HSCH2CH(NH2)COOH|SC[C@@H](N)C(=O)O
+(SCH2CH(NH2)COOH)2|S1CC(N)C(=O)O.S1CC(N)C(=O)O|L-cystín|L-cystin|cystin
+C6H9N3O2|N[C@@H](Cc1cnc[nH]1)C(=O)O
+C5H9N3|NCCc1cnc[nH]1
+CH3CH(NH2)COOH|C[C@H](N)C(=O)O
+HOOCCH2CH2COCOOH|OC(=O)CCC(=O)C(=O)O|kyselina 2-oxoglutárová|kyselina 2-oxoglutarová
+HOOCCH2CH2CH(NH2)COOH|OC(=O)CC[C@H](N)C(=O)O
+C6H14N4O2|N[C@@H](CCCNC(=N)N)C(=O)O
+C5H12N2O2|N[C@@H](CCCN)C(=O)O|L-ornitín|L-ornithin
+C8H7N3O2|Nc1cccc2C(=O)NNC(=O)c12|luminol|luminol
+C8H7NO4|Nc1cccc(C(=O)O)c1C(=O)O|kyselina 3-aminoftalová|kyselina 3-aminoftalová
+C6H11NO|O=C1CCCCCN1|kaprolaktám|kaprolaktam
+H2N(CH2)6NH2|NCCCCCCN|hexán-1,6-diamín|hexan-1,6-diamin
+C15H16O2|CC(C)(c1ccc(O)cc1)c1ccc(O)cc1
+OCN(CH2)6NCO|O=C=NCCCCCCN=C=O|hexán-1,6-diyldiizokyanát|hexan-1,6-diyldiisokyanát
+HO(CH2)4OH|OCCCCO|bután-1,4-diol|butan-1,4-diol
+CH2=C(CH3)COOCH3|C=C(C)C(=O)OC|metylmetakrylát|methylmethakrylát
+(CH3)2SiCl2|C1.C2.[Si]12(Cl)Cl|dichlórdimetylsilán|dichlordimethylsilan
+[CH2CH2]n|*CC*|polyetylén|polyethylen
+[CH2CH(CH3)]n|*CC(*)C|polypropylén|polypropylen
+[CH2CHCl]n|*CC(*)Cl|polyvinylchlorid (PVC)|polyvinylchlorid (PVC)
+[CH2CH(C6H5)]n|*CC(*)c1ccccc1|polystyrén|polystyren
+[CF2CF2]n|*C(F)(F)C(F)(F)*|polytetrafluóretylén (teflón)|polytetrafluorethylen (teflon)
+[CH2CH(CN)]n|*CC(*)C#N|polyakrylonitril|polyakrylonitril
+[CH2C(CH3)(COOCH3)]n|*CC(*)(C)C(=O)OC|polymetylmetakrylát (plexisklo)|polymethylmethakrylát (plexisklo)
+[CH2CH(OCOCH3)]n|*CC(*)OC(=O)C|polyvinylacetát|polyvinylacetát
+[CH2CH=CHCH2]n|*CC=CC*|polybutadién|polybutadien
+[CH2C(CH3)=CHCH2]n|*CC(C)=CC*|polyizoprén (kaučuk)|polyisopren (kaučuk)
+[CH2CCl=CHCH2]n|*CC(Cl)=CC*|polychloroprén (neoprén)|polychloropren (neopren)
+[CH2O]n|*CO*|polyoxymetylén (paraformaldehyd)|polyoxymethylen (paraformaldehyd)
+[CH2CH2O]n|*CCO*|polyetylénglykol|polyethylenglykol
+[OCC6H4COOCH2CH2O]n|O=C(*)c1ccc(cc1)C(=O)OCCO*|polyetyléntereftalát (PET)|polyethylentereftalát (PET)
+[CO(CH2)4CONH(CH2)6NH]n|*C(=O)CCCCC(=O)NCCCCCCN*|polyamid 6,6 (nylon)|polyamid 6,6 (nylon)
+[NH(CH2)5CO]n|*NCCCCCC(*)=O|polyamid 6 (silon)|polyamid 6 (silon)
+[C6H3(OH)CH2]n|*c1cccc(c1O)C*|fenolformaldehydová živica|fenolformaldehydová pryskyřice
+[OC6H4C(CH3)2C6H4OCO]n|*Oc1ccc(cc1)C(C)(C)c1ccc(cc1)OC(*)=O|polykarbonát|polykarbonát
+[CONH(CH2)6NHCOO(CH2)4O]n|*C(=O)NCCCCCCNC(=O)OCCCCO*|polyuretán|polyurethan
+[OCH(CH3)CO]n|*OC(C)C(*)=O|kyselina polymliečna (PLA)|kyselina polymléčná (PLA)
+[Si(CH3)2O]n|*[Si](C)(C)O*|polydimetylsiloxán (silikón)|polydimethylsiloxan (silikon)
+[C6H10O5]n|*OC1C(CO)OC(*)C(O)C1O|škrob|škrob
+[C6H7O2(OH)3]n|*OC1C(CO)OC(*)C(O)C1O|celulóza|celulosa
+[C6H7O2(ONO2)3]n|*OC1C(CO[N+](=O)[O-])OC(*)C(O[N+](=O)[O-])C1O[N+](=O)[O-]|nitrát celulózy (nitrocelulóza)|nitrát celulosy (nitrocelulosa)
+ATP^4-|-|adenozíntrifosfát (ATP)|adenosintrifosfát (ATP)|atp
+ADP^3-|-|adenozíndifosfát (ADP)|adenosindifosfát (ADP)
+AMP^2-|-|adenozínmonofosfát (AMP)|adenosinmonofosfát (AMP)|amp
+GTP^4-|-|guanozíntrifosfát (GTP)|guanosintrifosfát (GTP)
+GDP^3-|-|guanozíndifosfát (GDP)|guanosindifosfát (GDP)
+NAD^+|-|nikotínamidadeníndinukleotid, oxidovaná forma|nikotinamidadenindinukleotid, oxidovaná forma
+NADH|-|nikotínamidadeníndinukleotid, redukovaná forma|nikotinamidadenindinukleotid, redukovaná forma
+FAD^2-|-|flavínadeníndinukleotid, oxidovaná forma|flavinadenindinukleotid, oxidovaná forma
+FADH2^2-|-|flavínadeníndinukleotid, redukovaná forma|flavinadenindinukleotid, redukovaná forma
+CoASH^4-|-|koenzým A|koenzym A
+CH3COSCoA^4-|-|acetylkoenzým A|acetylkoenzym A
+CH3COCOO^-|CC(=O)C(=O)[O-]|pyruvátový anión|pyruvátový anion|pyruvat
+CH3CH(OH)COO^-|C[C@H](O)C(=O)[O-]|laktátový anión|laktátový anion|laktat
+C6H11O9P^2-|OC1OC(COP(=O)([O-])[O-])C(O)C(O)C1O|glukóza-6-fosfát|glukosa-6-fosfát
+C4H8N3O5P^2-|CN(CC(=O)[O-])C(=[NH2+])NP(=O)([O-])[O-]|kreatínfosfát|kreatinfosfát
+C4H9N3O2|CN(CC(=O)O)C(=N)N|kreatín|kreatin
+C7H16NO2^+|CC(=O)OCC[N+](C)(C)C|acetylcholín|acetylcholin
+C5H14NO^+|OCC[N+](C)(C)C|cholín|cholin
+CH3COO^-|CC(=O)[O-]|octanový anión|octanový anion|acom
+[Cu(NH3)2]Cl|-|chlorid diamminmeďný|chlorid diamminměďný
+[Ag(NH3)2]NO3|-|dusičnan diamminstrieborný|dusičnan diamminstříbrný
+[Ag(NH3)2]OH|-|hydroxid diamminstrieborný|hydroxid diamminstříbrný
+# ióny v iónových zápisoch
+C6H5O7^3-|C(C(=O)[O-])C(O)(CC(=O)[O-])C(=O)[O-]|citranový anión|citranový anion
+C17H35COO^-|CCCCCCCCCCCCCCCCCC(=O)[O-]|stearanový anión|stearanový anion
+C6H11O7^-|C(C(C(C(C(=O)[O-])O)O)O)(O)CO|glukónanový anión|glukonanový anion
+CH2(NH3)COOH^+|C([NH3+])C(=O)O|glyciniový katión|glyciniový kation
+CH2(NH2)COO^-|C(N)C(=O)[O-]|glycinátový anión|glycinátový anion

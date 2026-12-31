@@ -17,7 +17,7 @@
   const secOf = tab => SK.find(k => SECS[k].tabs.includes(tab)), here = () => SK.find(k => location.pathname.includes('/' + SECS[k].dir + '/')), bestSec = x => SK.find(k => SECS[k].has(x));
   const TABS = SK.flatMap(k => SECS[k].tabs), ROM = ['0', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
 
-  let NX = {}, list = [], salts = [], STY = {}, salt = null, H = [], drawn = 0, pools = {}, L = (/[?&]jazyk=(sk|cs)\b/.exec(location.search) || [])[1], t, li, m, s; if (L) store('lang', L); else L = store('lang'); const cache = new Map();
+  let NX = {}, RE = {}, list = [], salts = [], STY = {}, salt = null, H = [], drawn = 0, pools = {}, L = (/[?&]jazyk=(sk|cs)\b/.exec(location.search) || [])[1], t, li, m, s; if (L) store('lang', L); else L = store('lang'); const cache = new Map();
   if (L !== 'sk' && L !== 'cs') L = /^cs/i.test(navigator.language || '') ? 'cs' : 'sk';
   const S = { mol: 'voda', tab: 'karta', row: -1, el: 0, total: null, hist: [], step: 0, msg: '', wrong: 0, sol: null, solved: store('solved') || [], ...(store('last') || {}) };
   if (!TABS.includes(S.tab)) S.tab = 'karta'; let want = S.tab; // want: záložka, ktorú si človek zvolil; látka bez nej ukáže prehľad a pri ďalšej sa záložka vráti
@@ -123,6 +123,7 @@
     $('lwt').innerHTML = `${res() ? `<span class="row step" role="group" aria-label="${t.res}"><button data-res="-1" aria-label="${t.prevE}">‹</button><span>${W.k + 1} ${t.of} ${m.l.r.length + 1}</span><button data-res="1" aria-label="${t.nextE}">›</button></span>` : ''}${pl ? `<span class="seg" role="group" aria-label="${t.csL}">${['k', 'r'].map((c, i) => `<button data-cs="${c}" aria-pressed="${W.cs === c}">${t.cs[i]}</button>`).join('')}</span>` : ''}<button id="big">${t.big}</button>`;
   }
   const TXT = new Set(['em', 'mo', 'ra', 'fu']), big = (f, cls = '') => { const n = f.replace('^', ' ').length; return `<p class="fbig${n > 20 ? ' lg' : ''}${n > 30 ? ' wrap' : ''}${cls}" style="--n:${Math.min(n, 30)}"><span>${chem(f).replace(/([–=≡])/g, '$1<wbr>')}</span></p>`; };
+  const rn = n => `${n} ${n === 1 ? (li ? 'reakce' : 'reakcia') : n < 5 ? (li ? 'reakce' : 'reakcie') : li ? 'reakcí' : 'reakcií'}`; // v koľkých reakciách látka je
   const molar = x => { const M = Druhy.massT(x); return M ? `<span title="${t.Mt}"><i>M</i> = ${M}\u00a0g/mol</span>` : ''; };
   const tabsAt = () => { const b = $('lwv'), a = b.querySelector('[aria-pressed=true]'); if (a) { const l = a.offsetLeft - b.offsetLeft; if (l < b.scrollLeft || l + a.offsetWidth > b.scrollLeft + b.clientWidth) b.scrollLeft = l - b.clientWidth / 3; } more2(); }, more2 = () => $('lwv').classList.toggle('more', $('lwv').scrollLeft + $('lwv').clientWidth < $('lwv').scrollWidth - 4); // zvolená karta je vždy vidieť, okraj naznačí, že vpravo sú ďalšie
   let at = '', kv = null; // kv: otvorená plocha s kryštálom
@@ -141,7 +142,7 @@
     if (k === 'lew') $('lwv').innerHTML = views().map(y => `<button data-v="${y}" aria-pressed="${y === v}">${y === 'ge' && isCx() ? t.kdS.gc : t.kdS[y]}</button>`).join(''); $('lwv').classList.toggle('many', $('lwv').children.length > 5); tabsAt();
     board();
     $('open').innerHTML = k === 'kar' ? `<span>${t.kar.pick}<small>${t.kar.n(whole('kar').length)}</small></span>` : `<span><b>${x.f ? chem(x.f) : esc(x.name)}</b> ${x.f ? nm(name(x)) : ''}<small>${Druhy.massT(x) ? `${Druhy.massT(x)}\u00a0g/mol · ` : ''}${t.pickN(whole('kar').length)}</small></span>`;
-    $('formula').innerHTML = x.f ? chem(x.f) : esc(x.name); $('name').innerHTML = x.f ? k === 'kar' ? brk(nm(name(x))) : nm(name(x)) : ''; $('mm').innerHTML = k === 'kar' ? `${molar(x)}<span class="kcat">${Druhy.kindN(kd(x), t)}</span>` : molar(x);
+    $('formula').innerHTML = x.f ? chem(x.f) : esc(x.name); $('name').innerHTML = x.f ? k === 'kar' ? brk(nm(name(x))) : nm(name(x)) : ''; $('mm').innerHTML = k === 'kar' ? `${molar(x)}<span class="kcat">${Druhy.kindN(kd(x), t)}</span>${RE[x.id] ? `<a class="kre" href="${DIR}reakcie/?latka=${encodeURIComponent(RE[x.id][0])}">${rn(RE[x.id][1])}</a>` : ''}` : molar(x);
     $('group').innerHTML = k !== 'sym' ? '' : S.tab === 'urcenie' && !S.finished ? '?' : grp(s.group);
   }
   function load(id) {
@@ -499,7 +500,7 @@
   const FI = ['iname', 'ixyz', 'itol'], hot = window.claude && window.claude.hot; let kept = null;
   const start = async d => {
     d = d || kept; texts(); $('wait').hidden = false;
-    let data, so; try { const get = async f => { const r = await fetch(DIR + f, { cache: 'no-cache' }); if (!r.ok) throw 0; return r.json(); }; let vd, od, iz, fl; [data, so, vd, od, NX, iz, fl] = await Promise.all([get('molecules.json'), get('soli.json'), get('vzorce.json'), get('oxidacne.json'), get('nazvy.json'), get('izomery.json'), get('filtre.json')]); Druhy.init(vd); Filtre.init(fl); Ox.init(od); Izo.init(iz, { list: () => list.filter(x => !x.tol), salts: () => salts, V: Druhy.V, nm: x => brk(nm(x)), chem }); } catch (e) { kept = d; $('wait').innerHTML = `${t.loadE}<br><button id="retry">${t.retry}</button>`; $('retry').onclick = () => start(d); return; }
+    let data, so; try { const get = async f => { const r = await fetch(DIR + f, { cache: 'no-cache' }); if (!r.ok) throw 0; return r.json(); }; let vd, od, iz, fl; [data, so, vd, od, NX, iz, fl] = await Promise.all([get('molecules.json'), get('soli.json'), get('vzorce.json'), get('oxidacne.json'), get('nazvy.json'), get('izomery.json'), get('filtre.json')]); Druhy.init(vd); Filtre.init(fl); RE = fl.re || {}; Ox.init(od); Izo.init(iz, { list: () => list.filter(x => !x.tol), salts: () => salts, V: Druhy.V, nm: x => brk(nm(x)), chem }); } catch (e) { kept = d; $('wait').innerHTML = `${t.loadE}<br><button id="retry">${t.retry}</button>`; $('retry').onclick = () => start(d); return; }
     so.s.forEach(x => { x.c = 's-' + x.c; }); data.forEach(index); so.s.forEach(index); list = data; salts = so.s; STY = so.st; pools = {}; if (!$('wait').dataset.k) $('wait').hidden = true;
     const own = store('own'); if (own && Array.isArray(own.atoms)) try { addOwn({ ...ownRec(own.name, own.atoms), tol: own.tol || .1 }); } catch (e) { /* uložená molekula sa nedá použiť */ }
     if (d) { if (d.lang) L = d.lang; if (d.mol) { S.mol = d.sol || d.mol; } if (TABS.includes(d.tab)) S.tab = d.tab; if (d.F) Object.assign(F, d.F); }

@@ -150,6 +150,7 @@
     ${x.e0 ? `<h3>${t.e0}</h3><table class="txt"><tbody>${x.e0.map(([a, v]) => `<tr><td>${a}</td><td>${num(v, 2)}\u00a0V</td></tr>`).join('')}</tbody></table>${'F Cl Br I O H'.split(' ').includes(x.s) ? '' : `<p class="muted">${x.e0[0][1] < 0 ? t.e0N : t.e0P}</p>`}` : ''}
     ${x.is.length ? `<h3>${t.iso}</h3><table class="txt"><thead><tr>${t.isoH.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${x.is.map(([a, v, r]) => `<tr><td><sup>${a}</sup>${x.s}${r ? ` <small>${t.isoR}</small>` : ''}</td><td>${num(v)}\u00a0%</td></tr>`).join('')}</tbody></table>` : ''}${x.hl ? `<h3>${t.hl}</h3><p>${t.hlT(`<sup>${x.hl[0]}</sup>${x.s}`, half(x.hl))}</p>` : ''}
     <h3>${t.rec}</h3><p>${[x.y, esc(x.w[li])].filter(Boolean).join(', ') || t.anc}</p>
+    ${window.PRE && PRE[x.s] ? `<h3>${L === 'sk' ? 'Reakcie' : 'Reakce'}</h3><p><a href="${DIR}reakcie/?latka=${PRE[x.s][0]}">${L === 'sk' ? 'Reakcie, v ktorých je' : 'Reakce, ve kterých je'} ${chem(PRE[x.s][0])}</a> (${PRE[x.s][1]})</p>` : ''}
     ${lk ? `<h3>${t.cmp(lk[0])}</h3><p class="muted">${t.cmpO}</p><ul class="lks">${lk[1].map(([id, f, a, b, sec, o]) => `<li><a href="${DIR}latka/#${encodeURIComponent(id)}"><b>${chem(f)}</b><span>${nm(L === 'sk' ? a : b)}</span>${o ? `<em class="${/−/.test(o) ? /\+/.test(o) ? 'z' : 'n' : /\+/.test(o) ? 'p' : 'z'}">${o}</em>` : ''}</a></li>`).join('')}</ul>` : ''}`;
   }
 

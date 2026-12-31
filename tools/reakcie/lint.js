@@ -1,0 +1,6 @@
+// jazyková kontrola: predložky pred spoluhláskou, zdvojené koncovky, nedokončené pády
+const L=require('./lib.js'),fs=require('fs');global.MISS=new Set();let n=0;const w=process.argv.slice(2);
+const strip=s=>s.replace(/\{[^}]*\}/g,'X').replace(/<[^>]*>/g,'');
+const SK=[[/(^|[\s(„])z [szšž]/i,'z→zo'],[/(^|[\s(„])s [szšž]/i,'s→so'],[/(^|[\s(„])v [vf]/i,'v→vo'],[/(^|[\s(„])k [kg]/i,'k→ku'],[/uu\b|iu\b(?<!iu)|íi\b/,'koncovka'],[/ortutn/,'ortuť'],[/ammín/,'ammin'],[/[ěřů]/,'české písmeno'],[/\bje je\b|\bsa sa\b|  /,'opakovanie'],[/zásad[ay]? (ý|á)/,'?']];
+const CS=[[/(^|[\s(„])z [szšž]/i,'z→ze'],[/(^|[\s(„])s [szšž]/i,'s→se'],[/(^|[\s(„])v [vf]/i,'v→ve'],[/(^|[\s(„])k [kg]/i,'k→ke'],[/uu\b/,'koncovka'],[/[ľĺŕôä]/,'slovenské písmeno'],[/\bje je\b|\bse se\b|  /,'opakovanie'],[/\b(sa|ako|alebo|ktor|keď|preto|vznikne sa|lebo|iba|pri|zo|vo)\b/,'slovenské slovo']];
+fs.readdirSync(__dirname).filter(f=>/^\d\d-/.test(f)&&(!w.length||w.some(x=>f.startsWith(x)))).sort().forEach(f=>require('./'+f)((e,k,nm,y,o)=>{[[SK,nm[0],y[0],'sk'],[CS,nm[1],y[1],'cs']].forEach(([R,a,b,l])=>[a,b].forEach(t=>{const s=strip(t||'');R.forEach(([r,h])=>{const m=r.exec(s);if(m){n++;console.log(f.slice(0,2),l,h,'…'+s.slice(Math.max(0,m.index-15),m.index+30)+'…')}});if(!/[.!?)]$/.test(s)&&s===strip(b||''))console.log(f,l,'bez bodky',s.slice(-40));}));},L));console.log('nálezov',n);
