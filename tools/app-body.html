@@ -8,8 +8,9 @@
     <div class="find">
       <div class="seg wide" id="dom" role="group"><button data-o="a"></button><button data-o="o"></button></div>
       <div class="row nowrap"><input id="q" type="search" autocomplete="off" spellcheck="false"><button id="lclose" class="ghost"></button></div>
-      <div class="row nowrap"><select id="fc"></select><select id="fg"></select></div>
+      <div class="row nowrap"><select id="fc"></select><button id="fb" aria-haspopup="dialog"><span></span><i hidden></i><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5.5h14M5.5 10h9M8 14.5h4"/></svg></button></div>
       <div class="row between"><span id="cnt" class="muted" role="status"></span><button id="own" class="link"></button></div>
+      <div id="fs"></div>
     </div>
     <div class="items" id="items"></div>
   </aside>
@@ -31,6 +32,7 @@
 </main>
 <footer id="foot"></footer>
 <dialog id="zoom"><div class="row between"><h2 id="zt"></h2><button id="zclose"></button></div><div id="zbody"></div></dialog>
+<dialog id="flt" aria-labelledby="fh"><div class="row between"><h2 id="fh"></h2><button id="fx"></button></div><div id="fbody"></div><div class="ff"><button id="f0"></button><button class="go" id="f1"></button></div></dialog>
 <dialog id="ab"><div class="row between"><h2 id="abh"></h2><button id="abclose"></button></div><div id="abbody"></div></dialog>
 <dialog id="dlg" aria-labelledby="dt"><form method="dialog" id="form">
   <h2 id="dt"></h2><p id="dp"></p>
@@ -42,5 +44,5 @@
   <div class="row"><button id="iok" class="go" value="ok"></button><button id="ino" type="button"></button></div>
 </form></dialog>
 <script src="three.min.js"></script>
-<script src="nav.js"></script><script src="i18n.js"></script><script src="tokens.js"></script><script src="engine.js"></script><script src="lewis.js"></script><script src="vzorce.js"></script><script src="druhy.js"></script><script src="oxidacne.js"></script><script src="izomeria.js"></script><script src="krystal.js"></script><script src="view.js"></script><script src="app.js"></script>
+<script src="nav.js"></script><script src="i18n.js"></script><script src="tokens.js"></script><script src="engine.js"></script><script src="lewis.js"></script><script src="vzorce.js"></script><script src="druhy.js"></script><script src="oxidacne.js"></script><script src="izomeria.js"></script><script src="krystal.js"></script><script src="filtre.js"></script><script src="view.js"></script><script src="app.js"></script>
 </body></html>

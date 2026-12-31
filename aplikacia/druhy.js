@@ -32,6 +32,13 @@ const Druhy = (() => {
     return o;
   }
   const draw = x => { const v = V[x.id] || {}, o = {}; if (x.l) { o.el = 1; if (x.l.e.length > 1 || x.l.h && x.l.h.some(n => n)) o.st = 1; } if (v.cx) { o.ge = 1; o.do = 1; } else if (v.gm) o.ge = 1; if (v.sk) o.sk = 1; return o; };
-  return { init, count, mass, massT, text, draw, dom, org, charge, bare, get V() { return V; }, get AW() { return AW; } };
+  // druhy látok v zozname: skupiny s nadpisom, rovnaké zlúčeniny (molekuly aj tuhé látky) sú spolu
+  const KG = { a: [['zl', ['el', 'hyd', 'oxi', 's-po', 'su', 'hal', 'ni', 's-ka', 'klt']], ['ky', ['acid', 's-oh']], ['so', ['s-si', 's-no', 's-uh', 's-fo', 's-ha', 's-bo', 's-kv', 's-ps', 's-mx']], ['io', ['ion', 'kom', 's-ks']]], o: [['mo', ['uhl', 'aro', 'hdr', 'kys', 'dus', 'het']], ['is', ['ion', 's-og']]] };
+  const KM = { 's-ox': 'oxi', 's-su': 'su', 's-hg': 'hal', 's-ni': 'ni' }, kind = x => { // starý kód skupiny z údajov na druh látky
+    if (KM[x.c]) return KM[x.c]; if (x.c === 's-ka') return /fosfid/.test(x.sk[0]) ? 'ni' : x.c; if (x.c !== 'ox') return x.c;
+    const n = x.sk.slice(0, 2).join(' '); return /nitrid/.test(n) ? 'ni' : /fluorid/.test(n) ? 'hal' : /O(?![a-z])/.test(x.f) ? 'oxi' : 'su';
+  };
+  const kindN = (k, t) => t.kn[k] || (k.startsWith('s-') ? t.sol.cat[k.slice(2)] : t.cat[k]), kindOld = k => k === 'ox' ? 'oxi' : KM[k] || k;
+  return { init, count, mass, massT, text, draw, dom, org, charge, bare, KG, kind, kindN, kindOld, get V() { return V; }, get AW() { return AW; } };
 })();
 if (typeof module !== 'undefined') module.exports = Druhy;
