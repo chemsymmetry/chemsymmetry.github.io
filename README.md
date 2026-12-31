@@ -18,7 +18,7 @@ Geometrie molekúl sú vypočítané alebo idealizované, nie namerané. Použit
 
 - `index.html`, `molekuly/`, `soli/`, `bodove-grupy/`, `lewisove-vzorce/`, `nazvoslovie/`, `periodicka-tabulka/`, `pomocky/`, `o-aplikacii/` a `cs/` sú statické stránky. Vytvára ich `node tools/build.js`, ručne ich neupravujte.
 - `tools/content.js` obsahuje texty stránok v slovenčine a češtine.
-- `aplikacia/` je samotná aplikácia. Má päť častí s vlastnou adresou: `symetria/` (iba látky, ktoré majú aspoň jeden prvok symetrie), `lewisove-vzorce/`, `nazvoslovie/`, `periodicka-tabulka/` a `pomocky/`. Prvé tri majú spoločný kód `app.js`, molekuly sú v `aplikacia/molecules.json`, soli a tuhé látky v `aplikacia/soli.json`. Periodická tabuľka má kód `prvky.js`, texty `prvky-i18n.js` a údaje `prvky.json`; navigáciu medzi časťami robí `nav.js`. Pomôcky majú spoločný základ `pomocky.js`, výpočty so vzorcami `chem.js` a každá svoj súbor `pom-*.js`.
+- `aplikacia/` je samotná aplikácia. Má šesť častí s vlastnou adresou: `latka/` (karta látky, všetko o jednej látke naraz), `symetria/` (iba látky, ktoré majú aspoň jeden prvok symetrie), `lewisove-vzorce/`, `nazvoslovie/`, `periodicka-tabulka/` a `pomocky/`. Prvé tri majú spoločný kód `app.js`, molekuly sú v `aplikacia/molecules.json`, soli a tuhé látky v `aplikacia/soli.json`. Periodická tabuľka má kód `prvky.js`, texty `prvky-i18n.js` a údaje `prvky.json`; navigáciu medzi časťami robí `nav.js`. Pomôcky majú spoločný základ `pomocky.js`, výpočty so vzorcami `chem.js` a každá svoj súbor `pom-*.js`.
 - `assets/` obsahuje štýl, písmo, logo, obrázky a `hero.js` (živé 3D modely na úvodnej stránke).
 - `googlee86a9cf2ea9e2e96.html` je overovací súbor pre Google Search Console, nemazať.
 

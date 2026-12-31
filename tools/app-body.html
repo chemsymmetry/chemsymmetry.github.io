@@ -1,7 +1,7 @@
 <header>
   <h1><a id="homel" href="../../"><svg viewBox="0 0 64 64" aria-hidden="true"><path class="l1" d="M28.5 10 11 20v24l17.5 10z"/><path class="l2" d="M35.5 10 53 20v24L35.5 54"/><path class="l3" d="M32 3v58"/></svg><span>ChemSymmetry</span></a></h1>
   <nav id="tabs"></nav>
-  <div class="end"><button id="about"></button><div class="seg" id="lang" role="group"><button data-l="sk" lang="sk">SK</button><button data-l="cs" lang="cs">CZ</button></div></div>
+  <div class="end"><button id="about"></button><div class="seg" id="lang" role="group"><button data-l="sk" lang="sk">SK</button><button data-l="cs" lang="cs">CZ</button></div>{{tema}}</div>
 </header>
 <main id="main">
   <aside class="list" id="list">
@@ -13,8 +13,9 @@
     </div>
     <div class="items" id="items"></div>
   </aside>
+  <div class="pick"><button id="open"></button><button id="prev">‹</button><button id="next">›</button></div>
+  <div id="ks" role="navigation"></div>
   <section class="stage" id="stage">
-    <div class="pick"><button id="open"></button><button id="prev">‹</button><button id="next">›</button></div>
     <div class="cap"><div><p id="formula"></p><p id="name"></p><p id="mm"></p><p id="links"></p></div><p id="group"></p></div>
     <div class="seg" id="lwv" role="group" hidden></div>
     <div class="view"><canvas id="c" tabindex="0" role="img"></canvas><p id="wait"></p><div id="nomol" hidden></div><div id="lw"></div></div>
@@ -25,7 +26,7 @@
   <section class="side" id="side" tabindex="-1">
     <h2>{{h}}</h2>
     <p>{{p}}</p>
-    <noscript><p>Aplikácia potrebuje zapnutý JavaScript.</p></noscript>
+    <noscript><p>Stránka potrebuje zapnutý JavaScript.</p></noscript>
   </section>
 </main>
 <footer id="foot"></footer>
