@@ -160,7 +160,7 @@ const Izo = (() => {
   const size = d => d.svg.replace('<svg ', `<svg style="width:${(d.w * 1.12).toFixed(0)}px" `);
   const zl = n => C.nm(n).replace(/\)(?=[a-zá-ž])/g, ')<wbr>'); // miesto, kde sa dlhý názov smie zalomiť
   function card(x, li, href) { // jedna karta alebo dvojica zrkadlových obrazov
-    const T = X[li ? 'cs' : 'sk'], in1 = y => { const a = y.id && !y.cur && href(y.id), b = `${y.f ? `<span class="izf">${C.chem(y.f)}</span>` : y.d ? `<span class="izd">${size(y.d())}</span>` : ''}<b>${zl(y.n)}</b>${y.y ? `<small>${zl(y.y)}</small>` : ''}${y.cur ? `<em>${T.cur}</em>` : ''}`; return a ? `<a href="${a}" data-id="${y.id}">${b}</a>` : `<div>${b}</div>`; };
+    const T = X[li ? 'cs' : 'sk'], in1 = y => { const a = y.id && !y.cur && href(y.id), b = `${y.f ? `<span class="izf">${C.chem(y.f)}</span>` : y.d ? `<span class="izd">${size(y.d())}</span>` : ''}<b>${zl(y.n)}</b>${y.y ? `<small>${zl(y.y)}</small>` : ''}${y.cur ? `<em>${T.cur}</em>` : ''}`; return a ? `<a href="${a}" data-id="${y.id}">${b}</a>` : `<div${y.cur ? ' aria-current="true"' : ''}>${b}</div>`; };
     return x.e ? `<li class="izp" title="${T.pair}">${in1(x)}${in1(x.e)}</li>` : `<li>${in1(x)}</li>`;
   }
   const html = (s, li, href) => s.map(x => `<section class="izs"><h3>${x.h}</h3>${x.p.map(p => `<p>${p}</p>`).join('')}${x.i.length ? `<ul class="izg">${x.i.map(y => card(y, li, href)).join('')}</ul>` : ''}</section>`).join('');

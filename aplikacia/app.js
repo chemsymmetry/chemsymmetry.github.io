@@ -203,7 +203,7 @@
   function flow() {
     const st = steps(), done = st.slice(0, S.step), c = st[S.step], score = `<p class="muted">${t.clean(S.solved.length)}</p>`;
     const hist = done.length ? `<ol class="done">${done.map(x => `<li><span>${x.q}</span><b>${x.o[x.a]}</b><small>${x.why}</small></li>`).join('')}</ol>` : '';
-    if (!c) return `<h2>${t.pg}</h2><p class="huge">${grp(s.group)}</p><p class="${S.wrong ? '' : 'good'}">${S.wrong ? t.withErr(S.wrong, pl) : t.noErr}</p><div class="row"><button class="go" id="rnd">${t.rndN}</button><button id="again">${t.again}</button></div><p><a href="#prvky">${t.seeEl}</a></p>${hist}${score}`;
+    if (!c) return `<h2>${t.pg}</h2><p class="huge">${grp(s.group)}</p><p class="${S.wrong ? '' : 'good'}">${S.wrong ? t.withErr(S.wrong, pl) : t.noErr}</p><div class="row"><button class="go" id="rnd">${t.rndN}</button><button id="again">${t.again}</button></div><p><a href="${url('prvky', cur())}">${t.seeEl}</a></p>${hist}${score}`;
     return `<h2>${t.find}</h2><p class="muted">${t.stepN(S.step + 1)}</p><p class="q">${c.q}</p>${S.msg ? `<p class="bad" role="alert">${t.wrong(c.o[c.a])}${c.why}</p><div class="row"><button class="go" id="nxt">${t.nextQ}</button>${c.row >= 0 ? `<button id="hint">${t.show}</button>` : ''}</div>` : `<div class="row">${c.o.map((x, i) => `<button data-ans="${i}">${x}</button>`).join('')}</div>`}${skel(m) && m.a.some(a => a[0] === 'H') ? `<p class="muted">${t.withH}</p>` : ''}${hist}<div class="row"><button id="rnd">${t.rndM}</button></div>${score}`;
   }
 
@@ -384,7 +384,7 @@
   function render() {
     const k = sec(); 
     S.finished = S.tab === 'urcenie' && S.step >= steps().length; head(); $('main').dataset.tab = S.tab;
-    $('side').innerHTML = k === 'kar' ? card() : salt ? saltCard() : (k === 'sym' ? `<div class="seg sub" role="navigation" aria-label="${t.subL}">${SECS.sym.tabs.map(x => `<a href="#${x}"${x === S.tab ? ' aria-current="page"' : ''}>${t.sub[x]}</a>`).join('')}</div>` : '') + (s.ok || k !== 'sym' ? '' : `<p class="bad">${t.bad}</p>`) + { prvky: elements, lewis, nazvy: names, urcenie: flow }[S.tab](); if (salt) cellRows(); paint();
+    $('side').innerHTML = k === 'kar' ? card() : salt ? saltCard() : (k === 'sym' ? `<div class="seg sub" role="navigation" aria-label="${t.subL}">${SECS.sym.tabs.map(x => `<a href="${url(x, cur())}"${x === S.tab ? ' aria-current="page"' : ''}>${t.sub[x]}</a>`).join('')}</div>` : '') + (s.ok || k !== 'sym' ? '' : `<p class="bad">${t.bad}</p>`) + { prvky: elements, lewis, nazvy: names, urcenie: flow }[S.tab](); if (salt) cellRows(); paint();
   }
   function texts() {
     t = T[L]; li = L === 'sk' ? 0 : 1; document.documentElement.lang = L; $('homel').href = DIR + (L === 'sk' ? '../' : '../cs/'); document.title = `${bro ? t.secT.kar : t.secT[sec()]} | ChemSymmetry`; $('homel').title = L === 'sk' ? 'Úvodná stránka' : 'Úvodní stránka';
@@ -405,7 +405,7 @@
   const pick = id => { if (bro) visit('pushState', url('karta', id)); into(tabFor(all().find(x => x.id === id)), id); }; // látka zo zoznamu ostáva v zvolenej záložke, ak ju má
   const keep = k => SECS[k].has(salt || m) ? cur() : def(k); // tá istá látka, ak záložku má
   const go = k => { save(); const tab = want = SECS[k].tabs[0], id = keep(k); visit('pushState', url(tab, id)); into(tab, id); };
-  const route = () => { if (!list.length) return; const { tab: h, id, ox } = fromUrl(); if (!id) { if (!bro) browse(); return; } if (bro) { into(h || 'karta', id); return; } if (!h) return; if (secOf(h) !== sec()) into(h, id || keep(secOf(h))); else if (id && id !== cur()) { S.tab = h; load(id); } else if (h !== S.tab) { S.tab = h; S.row = -1; restart(); View.reset(); home(); render(); note(); toTop(); } else if (ox) { render(); note(); } save(); };
+  const route = () => { if (!list.length) return; const { tab: h, id, ox } = fromUrl(); if (!id && (bro || !TABS.includes(location.hash.slice(1)))) { if (!bro) browse(); return; } if (bro) { into(h || 'karta', id); return; } if (!h) return; if (secOf(h) !== sec()) into(h, id || keep(secOf(h))); else if (id && id !== cur()) { S.tab = h; load(id); } else if (h !== S.tab) { S.tab = h; S.row = -1; restart(); View.reset(); home(); render(); note(); toTop(); } else if (ox) { render(); note(); } save(); };
   addEventListener('hashchange', route); addEventListener('popstate', route);
   const plain = e => !(e.ctrlKey || e.metaKey || e.shiftKey || e.button);
   $('tabs').addEventListener('click', e => { const a = e.target.closest('a'); if (!a || !plain(e) || !list.length || a !== $('tabs').firstElementChild) return; e.preventDefault(); if (!bro) { visit('pushState', a.href); browse(); } else { $('q').value = F.q = F.d = F.c = F.g = ''; filters(); drawList(); } $('items').scrollTop = 0; scrollTo(0, 0); }); // Látky v menu: celý zoznam
