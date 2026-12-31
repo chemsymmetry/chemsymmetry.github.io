@@ -179,7 +179,7 @@
   }
   const cap = s => s[0].toUpperCase() + s.slice(1);
   function side(keep) {
-    const el = S.side === 'el' && S.el; document.body.classList.toggle('sheet', !!el); $('side').innerHTML = `<div class="sub"><a href="#" data-t="tr"${el ? '' : ' aria-current="true"'}>${t.tr}</a>${S.el ? `<a href="#" data-t="el"${el ? ' aria-current="true"' : ''}>${cap(name(S.el))}</a>` : ''}</div><button class="ghost" id="shut">${t.back}</button>${el ? element(S.el) : trend()}`; if (!keep) $('side').scrollTop = 0; document.body.style.overflow = el && phone.matches ? 'hidden' : '';
+    const el = S.side === 'el' && S.el; document.body.classList.toggle('sheet', !!el); $('side').innerHTML = `${S.el ? `<div class="sub"><a href="#" data-t="tr"${el ? '' : ' aria-current="true"'}>${t.tr}</a><a href="#" data-t="el"${el ? ' aria-current="true"' : ''}>${cap(name(S.el))}</a></div>` : ''}<button class="ghost" id="shut">${t.back}</button>${el ? element(S.el) : trend()}`; if (!keep) $('side').scrollTop = 0; document.body.style.overflow = el && phone.matches ? 'hidden' : '';
   }
 
   /* ---------- akcie ---------- */

@@ -102,7 +102,7 @@ main{grid-template-columns:minmax(0,1fr) 25.5rem}
   #props{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:.35rem .5rem .1rem}#props button{min-height:44px;padding:0 .8rem;flex:none}
   #leg{padding:.35rem .9rem}.cats{display:flex;flex-wrap:nowrap;justify-content:start;overflow-x:auto;scrollbar-width:none;gap:0 1.1rem}.cats button{flex:none;min-height:44px}
   .scale{justify-items:stretch;text-align:left;gap:.25rem}.scale .ramp{width:100%}.scale b{font-size:1em}
-  #view{flex:none;margin:0;container-type:normal;height:auto;display:block;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
+  #view{flex:none;margin:0;place-items:normal;container-type:normal;height:auto;display:block;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
   #grid{--c:2.9rem;padding:0 .75rem .75rem 0;grid-template-columns:1.6rem repeat(18,var(--c))}
   .pr{position:sticky;left:0;z-index:2;background:var(--g16);border-radius:0}
   .hd{font-size:.8125rem}
