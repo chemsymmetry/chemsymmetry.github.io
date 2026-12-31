@@ -165,15 +165,14 @@
   function elements() {
     return `<h2>${t.elems}</h2>
     <p>${s.rows.length ? t.order(s.linear ? t.inf : s.h, s.linear ? '' : t.ops(s.h, pl)) : t.noEl}</p>
-    ${s.rows.length ? `<p class="muted">${s.rows.some(r => r.t !== 'C') ? t.achiral : t.chiral}</p>
-    <div class="row"><button id="all" aria-pressed="${S.vis.size === s.rows.length}">${t.all}</button>${movable() ? `<button id="back"${moved() ? '' : ' disabled'}>${t.back}</button>` : ''}</div>` : ''}
+    ${s.rows.length ? `<div class="row"><button id="all" aria-pressed="${S.vis.size === s.rows.length}">${t.all}</button>${movable() ? `<button id="back"${moved() ? '' : ' disabled'}>${t.back}</button>` : ''}</div>` : ''}
     <div>${s.rows.map((r, i) => {
       const on = S.row === i, e = r.els[on ? S.el : 0], n = r.els.length, nm1 = `${r.many ? '∞ ' : n > 1 ? n + ' ' : ''}${rowSym(r)}`, dead = e.ops.every(still);
       return `<div class="el ${on ? 'on' : ''}"><div class="top"><button class="sym" data-row="${i}" aria-expanded="${on}">${nm1} <small>${t.kind[r.t]}${r.note ? ', ' + t.note[r.note] : ''}</small></button>
       <label class="vis" title="${t.vis}"><input type="checkbox" data-vis="${i}" aria-label="${t.vis}: ${nm1.replace(/<[^>]*>/g, '')}"${S.vis.has(i) ? ' checked' : ''}></label></div>
       ${on ? `${n > 1 ? `<div class="row pickel"><span class="seg" role="group"><button data-one="" aria-pressed="${!S.one}">${t.every(n)}</button><button data-one="1" aria-pressed="${S.one}">${t.single}</button></span><span class="row step"><button data-step="-1" aria-label="${t.prevE}">‹</button>${S.el + 1} ${t.of} ${n}<button data-step="1" aria-label="${t.nextE}">›</button></span></div>${S.one ? '' : `<p class="muted">${t.act1}</p>`}` : ''}
-      ${dead ? `<p class="muted">${t.still[r.many ? 'sv' : r.t]}</p>` : ''}<div class="row">${dead && s.linear ? '' : e.ops.map((o, k) => `<button class="go" data-op="${k}">${r.inf && (r.t === 'C' || r.t === 'S') ? t.turn72 + (r.t === 'S' ? t.mir : '') : t.doOp + ' ' + opSym(o)}</button>`).join('')}${r.t === 'i' ? '' : `<button data-look="1">${r.t === 's' ? t.side : t.along}</button>`}</div>` : ''}</div>`;
-    }).join('')}</div>${s.ok ? table() : ''}${m.src || m.tol ? `<p class="muted">${t.src[m.tol ? 'o' : m.src]}</p>` : ''}`;
+      ${dead ? `<p class="muted">${t.still[r.many ? 'sv' : r.t]}</p>` : ''}` : ''}<div class="row acts">${dead && s.linear ? '' : e.ops.map((o, k) => `<button${on ? ' class="go"' : ''} data-op="${k}" data-i="${i}">${r.inf && (r.t === 'C' || r.t === 'S') ? t.turn72 + (r.t === 'S' ? t.mir : '') : t.doOp + ' ' + opSym(o)}</button>`).join('')}${r.t === 'i' ? '' : `<button data-look="1" data-i="${i}">${r.t === 's' ? t.side : t.along}</button>`}</div></div>`;
+    }).join('')}</div>${s.rows.length ? `<p class="muted">${s.rows.some(r => r.t !== 'C') ? t.achiral : t.chiral}</p>` : ''}${s.ok ? table() : ''}${m.src || m.tol ? `<p class="muted">${t.src[m.tol ? 'o' : m.src]}</p>` : ''}`;
   }
 
   /* ---------- určovanie grupy ---------- */
@@ -415,6 +414,10 @@
   const random = () => { const o = pool('sym').filter(x => x.id !== S.mol && !x.fx && !x.tol && !skel(x)), l = o.filter(x => !S.solved.includes(x.id)), p = l.length ? l : o; load(p[Math.floor(Math.random() * p.length)].id); };
   const focusOn = q => { const x = $('side').querySelector(q); x && x.focus({ preventScroll: true }); };
   const see = q => { const x = $('side').querySelector(q); x && x.scrollIntoView({ block: 'nearest' }); return x; };
+  const active = (i, q) => { // tlačidlo pri prvku ho najprv zvolí, riadok ostane na tom istom mieste
+    if (S.row === i) return; const top = () => $('side').querySelector(`[data-row="${i}"]`).getBoundingClientRect().top, y = top(); S.row = i; S.el = 0; S.one = false; S.vis = new Set([i]); render(); focusOn(`.el.on ${q}`);
+    const d = top() - y, sc = $('side'); if (d) { if (sc.scrollHeight > sc.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(sc).overflowY)) sc.scrollTop += d; else scrollBy(0, d); }
+  };
   $('side').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
     if (d.zoom) zoom(d.zoom);
@@ -423,8 +426,8 @@
     else if (d.row) { const i = +d.row; S.row = S.row === i ? -1 : i; S.el = 0; S.one = false; if (S.row >= 0) S.vis = new Set([i]); render(); focusOn(`[data-row="${i}"]`); see('.el.on'); }
     else if (d.step) { const n = s.rows[S.row].els.length; S.el = (S.el + +d.step + n) % n; S.vis.add(S.row); render(); focusOn(`[data-step="${d.step}"]`); }
     else if (d.one !== undefined) { S.one = !!d.one; S.vis.add(S.row); render(); focusOn(`[data-one="${d.one}"]`); }
-    else if (d.op) play(s.rows[S.row].els[S.el].ops[+d.op]);
-    else if (d.look) { const r = s.rows[S.row]; View.look(r.els[S.el].axis, r.t === 's'); }
+    else if (d.op) { active(+d.i, `[data-op="${d.op}"]`); play(s.rows[S.row].els[S.el].ops[+d.op]); }
+    else if (d.look) { active(+d.i, '[data-look]'); const r = s.rows[S.row]; View.look(r.els[S.el].axis, r.t === 's'); }
     else if (d.w) { W[d.w] = !!d.v; if (d.w === 'dots') store('dots', W.dots); { const v = view(); if (v !== 'el' && !(v === 'st' && d.w === 'oct') && views().includes('el')) { W[isCx() ? 'vc' : 'v'] = 'el'; if (v === 'ox') $('side').scrollTop = 0; } } render(); note(); focusOn(`[data-w="${d.w}"][data-v="${d.v}"]`); }
     else if (d.ans) {
       if (+d.ans === steps()[S.step].a) { S.step++; S.msg = ''; if (S.step >= steps().length && !S.wrong && !S.solved.includes(S.mol)) { S.solved.push(S.mol); store('solved', S.solved); } }
