@@ -66,17 +66,11 @@
         };
         const put = a => { S.own = [...a].sort((x, y) => x - y); up(); }, flip = zs => { const s = new Set(S.own), all = zs.every(z => s.has(z)); zs.forEach(z => all ? s.delete(z) : s.add(z)); put(s); };
         // myšou sa dá aj ťahať cez viac prvkov naraz
-        let drag = 0, last = 0; const paint = b => { const z = +b.dataset.z, s = new Set(S.own); if (s.has(z) === (drag > 0)) return; drag > 0 ? s.add(z) : s.delete(z); C.store('prvkyU', 1); put(s); };
+        let drag = 0, last = 0; const paint = b => { const z = +b.dataset.z, s = new Set(S.own); if (s.has(z) === (drag > 0)) return; drag > 0 ? s.add(z) : s.delete(z); put(s); };
         g.onpointerdown = e => { last = 0; const b = e.target.closest('.q'); if (!b || e.pointerType !== 'mouse' || e.button) return; drag = S.own.includes(+b.dataset.z) ? -1 : 1; last = 1; paint(b); }; g.onpointerover = e => { const b = e.target.closest('.q'); if (!drag || !b) return; if (!(e.buttons & 1)) { drag = 0; return; } paint(b); };
         const stop = () => { drag = 0; }; addEventListener('pointerup', stop); done = () => removeEventListener('pointerup', stop);
-        el.querySelector('.play').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.z || d.h && b.matches('.h')) C.store('prvkyU', 1); if (d.z) { if (last && e.detail) last = 0; else flip([+d.z]); } else if (d.h) flip(list(d.h)); else if (d.set) put(list(d.set)); else if (d.none) put([]); });
+        el.querySelector('.play').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.z) { if (last && e.detail) last = 0; else flip([+d.z]); } else if (d.h) flip(list(d.h)); else if (d.set) put(list(d.set)); else if (d.none) put([]); });
         el.querySelector('[data-kind]').addEventListener('change', e => { const v = e.target.value; e.target.value = ''; if (v) flip(list(v)); }); up();
-        // ukážka výberu: ruka klikne na dva prvky a na číslo skupiny; hrá sa, kým človek sám neklikne do tabuľky
-        if (S.own.length || C.store('prvkyU') || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
-        const qv = el.querySelector('.qv'), hand = document.createElement('div'); hand.className = 'hnd'; hand.setAttribute('aria-hidden', 'true'); hand.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 11.5V4.6a1.6 1.6 0 0 1 3.2 0v5.6l5 .9c1.4.3 2.3 1.5 2.1 2.9l-.6 4.2a3.4 3.4 0 0 1-3.4 2.9h-3.2c-1 0-1.9-.4-2.6-1.2l-4.1-4.8c-.6-.7-.5-1.7.2-2.2.6-.5 1.5-.4 2.1.1z"/></svg>'; qv.append(hand);
-        let tm = 0, k = 0; const ghost = a => a.forEach(z => cell[z].classList.add('gh')), wipe = () => g.querySelectorAll('.gh').forEach(b => b.classList.remove('gh')), plan = [[() => cell[6], [6]], [() => cell[8], [8]], [() => g.querySelector('[data-h=g1]'), list('g1')]];
-        const end = () => { clearTimeout(tm); wipe(); hand.remove(); removeEventListener('keydown', end); }, step = () => { if (!hand.isConnected) return; const n = k++ % (plan.length + 1); if (n === plan.length) { hand.classList.remove('in'); tm = setTimeout(() => { wipe(); if (k < 9) tm = setTimeout(step, 700); else end(); }, 1500); return; } const [f, a] = plan[n], r = f().getBoundingClientRect(), v = qv.getBoundingClientRect(); hand.style.translate = `${r.left - v.left + r.width * .5}px ${r.top - v.top + r.height * .55}px`; hand.classList.add('in'); tm = setTimeout(() => { hand.classList.add('dn'); ghost(a); tm = setTimeout(() => { hand.classList.remove('dn'); tm = setTimeout(step, 350); }, 220); }, 750); };
-        tm = setTimeout(step, 500); addEventListener('keydown', end); el.querySelector('.play').addEventListener('pointerdown', end); g.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') end(); }); const d0 = done; done = () => { d0(); end(); };
       }
 
       /* ---------- hra ---------- */
